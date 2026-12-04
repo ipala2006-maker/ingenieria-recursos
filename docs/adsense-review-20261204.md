@@ -114,6 +114,9 @@ CMP access and crawler-style HTTP checks. Run
 the deployment report records the result.
 
 Fixtures isolate account/API access; they do not mutate production accounts.
+The live smoke uses real anonymous public requests without interception. Routing
+live requests in the WebKit harness produced false prefetch access-control errors;
+the direct public navigation did not. Compiled fixtures still isolate requests.
 Browser-engine tests are not a claim of new physical iPhone/Android testing.
 
 ## Next AdSense Review
