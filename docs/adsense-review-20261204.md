@@ -76,6 +76,14 @@ institutional endorsements, activity or review traffic.
    patched 8.23.0 release. Do not bypass the audit, run an indiscriminate forced
    upgrade or change production service dependencies.
 
+The first public check also reproduced Chrome's `ViewTransition opt-in disabled`
+on Home > Planner, despite all controls working. Linked CSS was too late for the
+arriving document's opt-in. A small CSS opt-in in the three study-view HTML heads
+fixes it before external fonts/styles load; the existing reduced-motion styling
+still applies. This was reproduced and corrected in an isolated live-response
+experiment before changing the published pages. Reference:
+https://developer.chrome.com/docs/web-platform/view-transitions/cross-document
+
 ## Boundaries and Cost
 
 - AdSense remains **off**; `siteReady`, placement review, consent/audience and
