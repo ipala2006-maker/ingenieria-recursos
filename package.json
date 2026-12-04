@@ -18,5 +18,10 @@
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
     "wrangler": "4.154.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.0"
+    }
   }
 }

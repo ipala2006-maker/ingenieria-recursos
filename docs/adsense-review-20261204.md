@@ -71,6 +71,10 @@ institutional endorsements, activity or review traffic.
 6. **Safe updates.** The new planner script tolerates previously prefetched HTML;
    internal navigation keeps consistent cross-document/reduced-motion behavior.
    The disabled AI block is hidden before its first render as well as at runtime.
+7. **Build security.** CI identified GHSA-37g9-w4hg-h9qr in Miniflare's development
+   WebSocket dependency. Pin its compatible `ws` dependency to the maintainer's
+   patched 8.23.0 release. Do not bypass the audit, run an indiscriminate forced
+   upgrade or change production service dependencies.
 
 ## Boundaries and Cost
 
