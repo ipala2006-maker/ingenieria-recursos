@@ -2,6 +2,20 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const load = () => import('../cloudflare/frontdoor.mjs');
 const appPaths = ['/', '/index.html', '/mi-espacio', '/mi-espacio/', '/mi-espacio.html', '/materias', '/materias/', '/materias.html', '/semana', '/progreso'];
 
+test('retired guides return an honest 410 to visitors and crawlers without reading any account',async()=>{
+  const {default:worker}=await load();
+  for(const route of ['/guias','/guias/','/guias/index.html','/guias/preparar-un-parcial','/guias/derivadas-y-tasa-de-cambio.html','/guias/cinematica-mrua/']){
+    for(const agent of ['Mozilla/5.0','Googlebot','Mediapartners-Google']){
+      const response=await worker.fetch(new Request('https://estudiemos.ar'+route,{headers:{'User-Agent':agent}}),{
+        ASSETS:{fetch:async request=>{assert.equal(new URL(request.url).pathname,'/recurso-retirado.html');return new Response('recurso retirado',{headers:{'Content-Type':'text/html'}});}},
+        BACKEND:{fetch:()=>assert.fail('Retired public content never reads account data')}
+      });
+      assert.equal(response.status,410);assert.equal(response.headers.get('x-robots-tag'),'noindex, follow');
+      assert.equal(await response.text(),'recurso retirado');
+    }
+  }
+});
+
 test('stable frontdoor forwards the original API request only to its internal service binding', async () => {
   const { default: worker } = await load();
   const request = new Request('https://estudiemos.estudiemos-services.workers.dev/api/account-config?drive=status', { headers: { Authorization: 'Bearer fixture-only', Origin: 'https://estudiemos.estudiemos-services.workers.dev', Cookie: 'fixture=1' } });
@@ -75,7 +89,7 @@ test('production configurations preserve the existing secret-bearing worker and 
   assert.equal(backend.vars.PUBLIC_APP_ORIGIN, 'https://estudiemos.ar');
   assert.equal(backend.vars.PUSH_DISPATCH_ENABLED, 'true', 'ordinary deployments preserve the already-authorized live transport');
   const consentPaths = ['/consentimiento', '/consentimiento/', '/consentimiento.html'];
-  assert.deepEqual(frontend.assets, {...backend.assets, run_worker_first: [...backend.assets.run_worker_first, ...consentPaths, ...appPaths]});
+  assert.deepEqual(frontend.assets, {...backend.assets, run_worker_first: [...backend.assets.run_worker_first, ...consentPaths, ...appPaths, '/guias', '/guias/*']});
 });
 
 test('the standalone CMP settings page excludes ad hosts and cannot be indexed', async () => {

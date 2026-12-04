@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <script defer src="/scripts/inmobi-choice-tag.js?v=20261104-global"></script>
+    <script defer src="/scripts/inmobi-choice-tag.js?v=20261204-on-demand"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Estudiemos es tu organizador universitario gratuito: horarios, tareas, fechas de cátedra y sesiones de estudio. Probá el planificador sin registro." />
     <meta name="application-name" content="Estudiemos" />
@@ -116,7 +116,7 @@
             <input class="study-progress__scrubber" type="range" min="0" max="6" step="1" value="6" data-home-day-scrubber aria-label="Seleccionar día de estudio">
             <div class="study-progress__foot"><span class="study-progress__streak"><span data-home-flame aria-hidden="true"></span><span data-home-streak>0 días de racha</span></span><span data-home-chart-detail role="status">Todavía sin sesiones</span></div>
           </section>
-          <section class="study-assistant" aria-labelledby="homeAssistantTitle" data-home-space="assistant">
+          <section class="study-assistant" aria-labelledby="homeAssistantTitle" data-home-space="assistant" data-release-unavailable>
             <header class="study-tool-head"><h2 id="homeAssistantTitle">Organizador IA</h2><div class="study-model-controls"><button type="button" class="study-icon" data-home-motion aria-label="Pausar movimiento 3D" title="Pausar movimiento 3D" aria-pressed="true" hidden></button><button type="button" class="study-icon" data-home-open="assistant" aria-label="Abrir chat del organizador" title="Abrir chat">↗</button></div></header>
             <div class="study-assistant__route" aria-label="Herramientas conectadas"><span class="study-assistant__hub" data-home-ai-icon aria-hidden="true"></span><div class="study-assistant__destinations"><button type="button" data-home-destination="inbox" title="Abrir Inbox"><span data-home-node="inbox" aria-hidden="true"></span><span>Inbox</span></button><button type="button" data-home-destination="calendar" title="Abrir calendario"><span data-home-node="calendar" aria-hidden="true"></span><span>Calendario</span></button><button type="button" data-home-destination="space" title="Abrir Mi espacio"><span data-home-node="space" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10v10H3v-12Z"/></svg></span><span>Mi espacio</span></button></div></div>
             <form data-home-ai-form class="study-assistant__composer"><label for="homeAiPrompt">¿Qué organizamos?</label><textarea id="homeAiPrompt" maxlength="1200" rows="2" placeholder="Anotá un repaso de Física para mañana..."></textarea><button type="submit" class="study-icon" aria-label="Abrir chat con esta indicación" title="Continuar en el chat">↑</button></form>

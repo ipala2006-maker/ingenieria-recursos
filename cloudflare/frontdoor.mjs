@@ -4,6 +4,7 @@ import courseLinks from '../shared/course-app-links.js';
 const dynamicPath = pathname => pathname.startsWith('/api/') || pathname.startsWith('/materia/') || pathname.startsWith('/amistad/');
 const consentPaths = new Set(['/consentimiento', '/consentimiento/', '/consentimiento.html']);
 const appPaths = new Set(['/', '/index.html', '/mi-espacio', '/mi-espacio/', '/mi-espacio.html', '/materias', '/materias/', '/materias.html', '/semana', '/progreso']);
+const retiredGuides = new Set(['/guias', '/guias/', ...['index','preparar-un-parcial','derivadas-y-tasa-de-cambio','cinematica-mrua'].flatMap(name => ['/guias/'+name, '/guias/'+name+'.html', '/guias/'+name+'/'])]);
 const cmpSources = {
   'script-src': ['https://cmp.inmobi.com'],
   'img-src': ['https://cmp.inmobi.com', 'https://supply.inmobicdn.net'],
@@ -49,6 +50,16 @@ export default {
     try {
       if (!binding || typeof binding.fetch !== 'function') throw new Error('UNAVAILABLE_BINDING');
       const canonical = url.origin === 'https://estudiemos.ar';
+      if (retiredGuides.has(url.pathname) && ['GET','HEAD'].includes(request.method)) {
+        const retired = new URL(request.url);
+        retired.pathname = '/recurso-retirado.html';
+        retired.search = '';
+        const page = await env.ASSETS.fetch(new Request(retired, {method:request.method}));
+        const headers = new Headers(page.headers);
+        headers.set('X-Robots-Tag', 'noindex, follow');
+        headers.set('Cache-Control', 'public, max-age=3600');
+        return new Response(request.method === 'HEAD' ? null : page.body, {status:410, headers});
+      }
       const preferences = consentPaths.has(url.pathname);
       if (preferences && !canonical) return new Response(null, { status: 404 });
       const response = await binding.fetch(request);

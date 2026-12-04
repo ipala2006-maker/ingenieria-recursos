@@ -4,7 +4,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist-cloudflare');
 const config = require('../vercel.json');
-const directories = new Set(['assets', 'data', 'downloads', 'guias', 'pages', 'pdfs', 'scripts', 'shared', 'styles', 'widgets', '.well-known']);
+const directories = new Set(['assets', 'data', 'downloads', 'pages', 'pdfs', 'scripts', 'shared', 'styles', 'widgets', '.well-known']);
 const extensions = new Set(['.html', '.css', '.js', '.json', '.webmanifest', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.ico', '.woff', '.woff2', '.ttf', '.mp3', '.wav', '.mp4', '.webm', '.pdf', '.exe', '.apk', '.rmskin', '.txt', '.xml', '.sha256']);
 const operationalScripts = new Set(['scripts/security-check.js', 'scripts/csp-check.js']);
 
@@ -37,8 +37,6 @@ function build() {
     `/pages/${section}/*\n  X-Robots-Tag: noindex, follow`
   ).join('\n\n');
   fs.writeFileSync(path.join(output, '_headers'), rules + '\n\n' + catalogRules +
-    // Keep public study guides free of automatic Cloudflare beacon injection.
-    '\n\n/guias/*\n  Cache-Control: public, must-revalidate, max-age=0, no-transform\n  X-Robots-Tag: noindex, follow' +
     '\n\n/planificador\n  Cache-Control: public, must-revalidate, max-age=0, no-transform' +
     '\n\n/semana\n  Cache-Control: public, must-revalidate, max-age=0, no-transform\n  X-Robots-Tag: noindex, follow' +
     '\n\n/progreso\n  Cache-Control: public, must-revalidate, max-age=0, no-transform\n  X-Robots-Tag: noindex, follow' +

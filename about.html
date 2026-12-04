@@ -34,15 +34,15 @@
         <span class="brand__text">Estudiemos</span>
       </a>
 
-      <nav class="topbar__nav" aria-label="Herramientas de Estudiemos"></nav>
+      <nav class="topbar__nav" aria-label="Navegación de Estudiemos"><a class="topbar__link" href="/planificador">Planificador</a><a class="topbar__link" href="/">Abrir Estudiemos</a></nav>
     </header>
 
     <main class="container">
       <section class="panel">
-        <h1>Acerca de</h1>
+        <h1>Estudiemos</h1>
         <p class="muted">
-          Estudiemos es una aplicación de productividad para organizar el estudio diario
-          de forma clara y sin distracciones.
+          Organización universitaria para reunir lo que tenés que cursar, entregar y preparar.
+          Es un proyecto independiente desarrollado por un estudiante, sin afiliación oficial con una universidad.
         </p>
         <ul class="list">
           <li>Inbox y calendario para ordenar tareas y fechas de cursada.</li>
@@ -51,11 +51,23 @@
         </ul>
         <p><a class="btn" href="/planificador">Abrir el planificador semanal</a></p>
 
+        <section class="about-legal" aria-labelledby="about-course-title">
+          <h2 id="about-course-title">Una cursada, tres tipos de información</h2>
+          <p>Un horario de clase se repite; un parcial ocurre en una fecha concreta; una tarea puede estar todavía sin fecha. Estudiemos mantiene esa diferencia: los horarios alimentan el calendario sin multiplicarse en el Inbox, las evaluaciones conservan su día y las tareas pendientes siguen visibles hasta que las completes.</p>
+          <p>Podés empezar sin cuenta creando tareas en <a href="/">la app</a>, o comparar comisiones en el <a href="/planificador">planificador público</a>. Allí calculás la carga semanal, revisás cruces y exportás un período de cursada. Los ejemplos están identificados como ficticios: no son horarios publicados por una facultad ni reemplazan la información oficial.</p>
+          <h3>Lo personal y lo compartido no se mezclan</h3>
+          <p>En una cátedra, el profesor o colaborador publica fechas y enlaces que los demás miembros consultan desde su cuenta. Los moderadores solo editan lo que les permita el responsable; cualquier alumno puede compartir la invitación. Cada integrante decide si incorpora esas fechas a su calendario personal, con la opción activada por defecto. Los cambios publicados se reflejan en la cátedra, no en las notas privadas de sus compañeros.</p>
+          <p>La cátedra no vuelve público todo el Drive de quien comparte un archivo. Un enlace conserva los permisos del documento original. Guardar una copia ocupa espacio en el Drive del alumno; un acceso directo sigue dependiendo de que el original permanezca accesible.</p>
+          <h3>Sin registro para probar; con cuenta para sincronizar</h3>
+          <p>Los datos de una visita sin cuenta se guardan en ese navegador. Iniciar sesión permite sincronizar los datos personales compatibles entre dispositivos y participar en cátedras; no hace falta conectar Drive para crear tareas o usar el calendario. La conexión a Google se solicita únicamente cuando elegís usar Mi espacio.</p>
+          <p>Pomodoro alterna bloques de estudio y descanso y registra tiempo transcurrido, no horas previstas. Las alarmas requieren permiso del dispositivo y su entrega depende de las capacidades del navegador o del complemento instalado. Exportar un horario como .ics es una copia para importar: no es una conexión continua con Google Calendar.</p>
+        </section>
+
         <section class="about-legal" aria-labelledby="legal-title">
           <div class="about-legal__head">
             <p class="about-legal__eyebrow">Información legal</p>
             <h2 id="legal-title">Uso de Estudiemos</h2>
-            <p class="muted">Condiciones vigentes durante la etapa gratuita de prueba.</p>
+            <p class="muted">Condiciones del servicio y tratamiento de los datos.</p>
           </div>
 
           <details class="legal-disclosure" id="terminos">
@@ -64,9 +76,9 @@
               <span class="legal-disclosure__hint">Leer</span>
             </summary>
             <div class="legal-copy">
-              <p><strong>Última actualización:</strong> 26 de octubre de 2026.</p>
+              <p><strong>Última actualización:</strong> 4 de diciembre de 2026.</p>
               <h3>1. Alcance</h3>
-              <p>Estudiemos es una herramienta de productividad académica en etapa de prueba. Esta versión permite organizar tareas, calendario y sesiones de estudio, consultar el progreso y conectar con amigos. Mi espacio permite conectar opcionalmente Google Drive cuando la integración esté habilitada; la IA no está disponible en esta etapa. El uso de la aplicación implica aceptar estas condiciones.</p>
+              <p>Estudiemos permite organizar tareas, horarios, fechas y sesiones de estudio, consultar el progreso, conectar con amigos y compartir información en cátedras. Mi espacio permite conectar Google Drive de forma opcional. La organización mediante IA está deshabilitada; no se ofrece como una función disponible. El uso de la aplicación implica aceptar estas condiciones.</p>
               <p>Estudiemos es un proyecto independiente desarrollado por un estudiante y se encuentra en etapa de lanzamiento. El acceso gratuito actual acompaña esta primera etapa y no se ofrece con carácter permanente. Para sostener su desarrollo y mantenimiento, podrán incorporarse suscripciones o funciones de pago, cuyas condiciones se comunicarán con anticipación. Ningún cobro se realizará sin la aceptación expresa del usuario. Gracias por acompañar el crecimiento del proyecto.</p>
 
               <h3>2. Cuenta y seguridad</h3>
@@ -75,17 +87,17 @@
               <h3>3. Contenido del usuario</h3>
               <p>Los archivos, anotaciones y datos cargados continúan perteneciendo al usuario. Al utilizar Estudiemos se autoriza únicamente el procesamiento necesario para guardar, sincronizar, mostrar y organizar ese contenido.</p>
 
-              <h3>4. Organizador con IA</h3>
-              <p>Las respuestas de la inteligencia artificial pueden contener errores. El usuario debe revisar fechas, horarios, materias y acciones antes de confirmarlas. Estudiemos no reemplaza asesoramiento docente, profesional, médico, legal ni financiero.</p>
+              <h3>4. Fechas y automatizaciones</h3>
+              <p>Las repeticiones y recordatorios se ejecutan según lo que configure el usuario. Las fechas y materiales de una cátedra son publicados por su responsable o delegados autorizados y deben contrastarse con los avisos oficiales de la institución. Estudiemos no certifica esa información ni reemplaza el asesoramiento docente.</p>
 
               <h3>5. Uso permitido</h3>
               <p>No se puede utilizar el servicio para alojar contenido ilegal, vulnerar derechos de terceros, distribuir software malicioso, intentar obtener datos ajenos o sobrecargar deliberadamente la plataforma.</p>
 
               <h3>6. Disponibilidad</h3>
-              <p>Al tratarse de una versión en desarrollo, algunas funciones pueden cambiar, interrumpirse temporalmente o requerir actualización. Se aplicarán medidas razonables para proteger la información y mantener el servicio disponible, sin prometer funcionamiento ininterrumpido.</p>
+              <p>El servicio se mantiene y actualiza de forma continua. Algunas funciones pueden interrumpirse temporalmente, cambiar o requerir una actualización, y las integraciones dependen también de sus proveedores. Se aplicarán medidas razonables para proteger la información y mantener el servicio disponible, sin prometer funcionamiento ininterrumpido.</p>
 
-              <h3>7. Precios de demostración</h3>
-              <p>Las tarjetas de planes que puedan mostrarse actualmente son una vista previa. No existe contratación, renovación automática ni cobro habilitado. Antes de un lanzamiento comercial se informarán el proveedor, precio final, impuestos, medios de pago, renovación, cancelación y derecho de arrepentimiento.</p>
+              <h3>7. Planes y pagos</h3>
+              <p>Actualmente no existe contratación, renovación automática ni cobro habilitado. No se ofrece una suscripción de pago ni beneficios que requieran comprarla. Antes de habilitarla se informarán el proveedor, precio final, impuestos, medios de pago, renovación, cancelación y condiciones aplicables.</p>
 
               <h3>8. Referidos</h3>
               <p>Los planes, descuentos y referidos no están activos comercialmente. Su eventual habilitación se informará antes de contratar. La versión actual utiliza confirmación por correo electrónico, sin exigir teléfono ni verificación por SMS.</p>
@@ -104,7 +116,7 @@
               <span class="legal-disclosure__hint">Leer</span>
             </summary>
             <div class="legal-copy">
-              <p><strong>Última actualización:</strong> 25 de octubre de 2026.</p>
+              <p><strong>Última actualización:</strong> 4 de diciembre de 2026.</p>
               <h3>1. Datos utilizados</h3>
               <p>Estudiemos procesa el correo electrónico, identificador de cuenta y fechas de registro, confirmación y acceso; los archivos, carpetas, tareas, notas, eventos, alarmas, sesiones de estudio, preferencias e instrucciones que el usuario ingresa; y datos técnicos de funcionamiento y seguridad, como direcciones IP y datos del navegador tratados por los proveedores. También recibe las consultas enviadas voluntariamente mediante Sugerencias. La autenticación y las contraseñas son gestionadas por Supabase; las contraseñas no se exportan al registro administrativo.</p>
               <p>El registro actual no solicita teléfono ni SMS. Pueden conservarse teléfonos y relaciones de invitación facilitados en versiones anteriores, sujetos a las mismas opciones de acceso, corrección y eliminación.</p>
@@ -114,17 +126,17 @@
               <p>Si activás notificaciones móviles, se guarda la suscripción de ese navegador y su zona horaria para entregar tus alarmas. Los avisos web se envían cifrados al servicio de notificaciones de Apple, Google o Mozilla; pueden mostrar el título de la tarea en la pantalla bloqueada según tus ajustes. La suscripción vence a los 90 días si no se renueva al usar la app. En Android instalado, las alarmas se programan localmente. Podés revocar los avisos desde los ajustes del dispositivo; al cerrar sesión, Estudiemos desconecta las notificaciones móviles de esa cuenta.</p>
 
               <h3>2. Finalidad</h3>
-              <p>Los datos se usan para crear y proteger la cuenta, guardar y sincronizar la información, ejecutar las funciones de organización y alarmas solicitadas, responder consultas, prevenir abusos y corregir fallos. Cuando se usa el asistente, la instrucción y el contexto necesario se envían al proveedor de IA. No se venden datos personales.</p>
+              <p>Los datos se usan para crear y proteger la cuenta, guardar y sincronizar la información, ejecutar las funciones de organización y alarmas solicitadas, responder consultas, prevenir abusos y corregir fallos. La organización mediante IA está deshabilitada y no envía instrucciones a un proveedor de IA. No se venden datos personales.</p>
 
               <h3>3. Servicios necesarios</h3>
-              <p>La plataforma utiliza proveedores tecnológicos para alojamiento, autenticación, almacenamiento, inteligencia artificial y gestión administrativa. El registro mínimo de cuentas puede sincronizarse con una hoja privada de Google accesible únicamente por el responsable. Solo se comparte la información necesaria para ejecutar cada función y bajo las condiciones de esos proveedores.</p>
+              <p>La plataforma utiliza Cloudflare para alojamiento, Supabase para autenticación y datos de cuenta, Brevo para correos de acceso y Google Drive cuando el usuario decide conectarlo. El registro mínimo de cuentas puede sincronizarse con una hoja privada de Google accesible únicamente por el responsable. Solo se comparte la información necesaria para ejecutar cada función y bajo las condiciones de esos proveedores.</p>
 
               <h3>4. Almacenamiento local</h3>
               <p>Algunas preferencias, como el tema visual o la configuración del temporizador, pueden guardarse en el dispositivo. Esos datos pueden permanecer hasta borrar la información del sitio o desinstalar la aplicación.</p>
               <p>El complemento de alarmas de Windows 2.0 guarda localmente los títulos, horarios y repeticiones habilitados y el progreso del objetivo del día. El navegador pide permiso para actualizar un archivo específico de programación en Documentos/Estudiemos; ese archivo no contiene contraseñas ni credenciales de acceso al servidor. El proceso de Windows no consulta periódicamente el servidor: ejecuta la última programación sincronizada, incluso con la app cerrada. Los cambios hechos desde otro dispositivo llegan a esta PC al abrir o sincronizar Estudiemos en ella. Al cerrar sesión, la app intenta vaciar la programación de esa cuenta; si el permiso fue revocado, debe quitarse el archivo local o la tarea de Windows para detenerla. Las instalaciones antiguas deben actualizarse y reconectarse: pueden conservar su conexión cifrada anterior de solo lectura, válida por 90 días, hasta completar esa migración.</p>
 
               <h3>5. Métricas y cookies</h3>
-              <p>Estudiemos usa InMobi Choice para guardar tu decisión sobre publicidad. Podés cambiarla o retirarla en <a href="https://estudiemos.ar/consentimiento?preferencias=1">Preferencias de cookies</a>. La publicidad está pausada mientras Google revisa el sitio. Si se habilita, AdSense solo se cargará en vistas seleccionadas con una autorización válida; las cuentas con Pro o Sin anuncios activo quedan excluidas. No usamos datos de Google Drive para mostrar publicidad.</p>
+              <p>La publicidad está pausada mientras Google revisa el sitio y no se carga su código ni se abre automáticamente su solicitud de consentimiento. Las decisiones anteriores se conservan y podés cambiarlas o retirarlas con InMobi Choice en <a href="https://estudiemos.ar/consentimiento?preferencias=1">Preferencias de cookies</a>. Si se habilita publicidad, la solicitud de consentimiento se activará antes de cargar AdSense; solo se utilizarán vistas seleccionadas y una autorización válida. No usamos datos de Google Drive para mostrar publicidad.</p>
               <p>Cuando se autorice su carga, Google podrá procesar identificadores del navegador, cookies, dirección IP e información de uso conforme a sus políticas. Podés consultar <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">cómo usa Google los datos de sitios asociados</a>. Sin una autorización válida no se carga el código publicitario. Las métricas técnicas de Estudiemos, si se habilitan, se utilizan para detectar fallos y mejorar el rendimiento.</p>
 
               <h3>6. Control del usuario</h3>
@@ -133,7 +145,7 @@
               <h3>7. Seguridad y menores</h3>
               <p>Se aplican medidas razonables para separar y proteger los datos de cada cuenta. Estudiemos está orientado principalmente a estudiantes universitarios y no busca recopilar deliberadamente información de niños.</p>
 
-              <p class="legal-copy__notice">Antes de habilitar pagos, esta política se completará con la identidad del responsable, CUIT, domicilio y correo específico de privacidad.</p>
+              <p class="legal-copy__notice">Estudiemos es un proyecto independiente, sin afiliación institucional. Para consultas sobre tus datos, acceso o eliminación de información, escribí a <a href="mailto:estudiemosapp@gmail.com">estudiemosapp@gmail.com</a>.</p>
             </div>
           </details>
 
@@ -141,7 +153,7 @@
             <div>
               <p class="about-legal__eyebrow">Contacto</p>
               <h2 id="contact-title">¿Encontraste un problema?</h2>
-              <p class="muted">Enviá una consulta o sugerencia desde el formulario oficial.</p>
+              <p class="muted">El contacto del proyecto es <a href="mailto:estudiemosapp@gmail.com">estudiemosapp@gmail.com</a>. También podés enviar una consulta o sugerencia desde el formulario oficial.</p>
             </div>
             <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSc8KLH9N0kcYRryZa0tNtLSRIMe0ol_wKWVUwBt9T-3m9WD1A/viewform?usp=header" target="_blank" rel="noopener noreferrer">Abrir formulario</a>
           </section>
@@ -163,8 +175,6 @@
       </footer>
     </main>
 
-    <script src="./scripts/page-shell.js?v=20260831-launch-audit"></script>
-    <script src="./data/data.js?v=20260804-ai-profesores"></script>
-    <script src="./scripts/global-search.js?v=20261107-jakarta"></script>
+    <script src="./scripts/page-shell.js?v=20261204-public-content"></script>
   </body>
 </html>

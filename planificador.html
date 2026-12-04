@@ -8,22 +8,22 @@
   <meta name="google-adsense-account" content="ca-pub-9605920128105982">
   <link rel="canonical" href="https://estudiemos.ar/planificador">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles/study-views.css?v=20261113">
+  <link rel="stylesheet" href="/styles/study-views.css?v=20261204-planner">
   <title>Planificador semanal universitario | Estudiemos</title>
   <script src="/shared/timetable.js?v=20261023-repeat" defer></script>
-  <script src="/shared/study-views.js?v=20261113" defer></script>
-  <script src="/scripts/weekly-planner.js?v=20261113" defer></script>
+  <script src="/shared/study-views.js?v=20261204-planner" defer></script>
+  <script src="/scripts/weekly-planner.js?v=20261204-planner" defer></script>
 </head>
 <body data-study-view="planner">
   <a class="study-skip" href="#contenido">Ir al contenido</a>
   <header class="study-view-header"><div class="study-wrap">
     <a class="study-brand" href="/"><img src="/assets/favicon.svg" width="32" height="32" alt="">Estudiemos</a>
-    <nav aria-label="Principal"><a href="/planificador" aria-current="page">Planificador</a><a href="/">Abrir Estudiemos</a></nav>
+    <nav aria-label="Principal"><a href="/planificador" aria-current="page">Planificador</a><a href="/about">Qué es Estudiemos</a><a href="/">Abrir Estudiemos</a></nav>
   </div></header>
   <main class="study-wrap study-main" id="contenido">
     <header class="study-intro">
       <div><p class="study-kicker">ESTUDIEMOS · CALENDARIO</p><h1>Planificador semanal</h1>
-        <p>Ordená tus clases y bloques de estudio, detectá horarios que se pisan y llevá tu semana a tu calendario. No necesitás cuenta.</p></div>
+        <p>Combiná los horarios de tus materias antes de elegir comisión. Calculá tu carga semanal, detectá superposiciones y exportá solo las semanas de tu cursada. Gratis y sin registro.</p></div>
       <button class="study-button study-primary" type="button" data-planner-add hidden><img src="/assets/icons/plus.svg" alt="">Agregar horario</button>
     </header>
     <div class="study-toolbar">
@@ -33,8 +33,14 @@
         <button class="study-button" type="button" data-planner-blank>Empezar en blanco</button>
         <button class="study-button" type="button" data-planner-example hidden>Ver ejemplo</button>
         <button class="study-button" type="button" data-planner-export hidden>Exportar .ics</button>
+        <button class="study-button" type="button" data-planner-print hidden>Imprimir</button>
       </div>
     </div>
+    <dl class="study-totals planner-totals" aria-label="Resumen del horario">
+      <div><dt>Tiempo reservado por semana</dt><dd data-planner-hours>11 h</dd></div>
+      <div><dt>Días con actividades</dt><dd><span data-planner-days>5</span> de 7</dd></div>
+      <div><dt>Tiempo superpuesto</dt><dd data-planner-overlap>Sin cruces</dd></div>
+    </dl>
     <div class="study-week" data-planner-grid aria-label="Horario de la semana">
       <section><h2>Lunes</h2><ul><li class="study-event tone-blue"><strong>Análisis Matemático</strong><span>08:00–10:00 · Clase</span></li><li class="study-event tone-amber"><strong>Repaso de ejercicios</strong><span>16:00–17:00 · Estudio</span></li></ul></section>
       <section><h2>Martes</h2><ul><li class="study-event tone-teal"><strong>Física I</strong><span>10:00–12:00 · Laboratorio</span></li></ul></section>
@@ -46,9 +52,32 @@
     </div>
     <p class="study-status" data-planner-status role="status">Ejemplo ficticio de una cursada de ingeniería.</p>
     <noscript><p>Podés consultar el ejemplo sin JavaScript. Activá JavaScript para crear y exportar tu semana.</p></noscript>
+    <section class="planner-analysis" aria-labelledby="planner-analysis-title">
+      <div><h2 id="planner-analysis-title" data-planner-summary-label>Carga del ejemplo</h2>
+        <p data-planner-analysis-description>El lunes reúne dos horas de clase y una de repaso. En total, el ejemplo reserva once horas en cinco días. Cambiá las actividades para comparar tus propias comisiones sin tocar tu agenda de Estudiemos.</p>
+        <table class="planner-load"><caption>Tiempo reservado por día; los intervalos coincidentes se cuentan una sola vez.</caption><thead><tr><th scope="col">Día</th><th scope="col">Reservado</th><th scope="col">Superpuesto</th></tr></thead>
+          <tbody data-planner-analysis><tr><th scope="row">Lunes</th><td>3 h</td><td>-</td></tr><tr><th scope="row">Martes</th><td>2 h</td><td>-</td></tr><tr><th scope="row">Miércoles</th><td>2 h</td><td>-</td></tr><tr><th scope="row">Jueves</th><td>2 h</td><td>-</td></tr><tr><th scope="row">Viernes</th><td>2 h</td><td>-</td></tr><tr><th scope="row">Sábado</th><td>Sin horarios</td><td>-</td></tr><tr><th scope="row">Domingo</th><td>Sin horarios</td><td>-</td></tr></tbody>
+        </table>
+      </div>
+      <div class="planner-findings"><h2>Antes de confirmar tu semana</h2><p data-planner-conflict-label>No hay superposiciones en esta semana.</p><ul data-planner-conflicts></ul>
+        <p>Una clase que termina a las 10:00 no se superpone con otra que empieza a las 10:00, pero el planificador no presupone tiempo de traslado. Agregá ese bloque si cambiás de sede o necesitás un margen entre actividades.</p>
+        <p>Los huecos sin horarios no equivalen necesariamente a tiempo libre: todavía podés necesitar viajar, trabajar o preparar una entrega. La carga calculada incluye únicamente lo que anotaste.</p>
+      </div>
+    </section>
+    <section class="study-context planner-period" data-planner-period hidden aria-labelledby="planner-period-title">
+      <div><h2 id="planner-period-title">Período de cursada</h2><p>El archivo repite tus horarios cada semana hasta esta fecha de fin, inclusive. No agrega clases fuera del período elegido.</p></div>
+      <div class="study-form-pair"><label>Inicio<input type="date" data-planner-from required></label><label>Fin<input type="date" data-planner-until required></label></div>
+      <p class="study-status" role="alert" data-planner-period-error></p>
+    </section>
     <section class="study-context" aria-labelledby="planner-context">
-      <div><h2 id="planner-context">De tu semana a tu cursada</h2><p>El planificador guarda horarios semanales en este navegador. En la app, el Calendario también reúne fechas únicas, tareas del Inbox y fechas publicadas por tus cátedras. Los archivos de Drive y los datos de tu cuenta no aparecen en esta página.</p></div>
+      <div><h2 id="planner-context">Tu horario, sin pedir permisos</h2><p>Este planificador funciona en el navegador: no necesita tu correo ni acceso a Google Drive. Conserva tu borrador en este dispositivo, separado de tus notas y cátedras. Si borrás los datos del sitio, usás navegación privada u otro navegador, ese borrador puede no estar disponible; exportalo para conservar una copia.</p></div>
       <a href="/">Ir a Estudiemos</a>
+    </section>
+    <section class="study-context planner-answers" aria-labelledby="planner-export-title">
+      <div><h2 id="planner-export-title">Llevá el resultado a tu calendario</h2>
+        <p>El archivo .ics es compatible con calendarios que permiten importar eventos, como Google Calendar, Apple Calendar u Outlook. Importalo en un calendario separado y revisá la zona horaria del destino: los horarios se exportan como horas locales. No es una sincronización continua ni actualiza por sí solo los archivos que ya importaste.</p>
+        <p>Si cambiás de comisión, revisá o quitá primero la importación anterior para evitar duplicados. El planificador no conoce feriados, semanas sin clase ni cambios publicados por una facultad: confirmá las excepciones con tu institución y ajustalas en tu calendario.</p>
+      </div>
     </section>
     <section class="study-context" aria-labelledby="planner-course">
       <div><p class="study-kicker">CÁTEDRA DE EJEMPLO</p><h2 id="planner-course">Física I · Comisión A</h2><p>Una misma comisión puede compartir horarios y fechas de evaluación. Agregá el laboratorio a tu semana de prueba para ver cómo convive con tus otros horarios.</p></div>
@@ -78,6 +107,6 @@
       </form>
     </dialog>
   </main>
-  <footer class="study-view-footer"><div class="study-wrap"><span>Estudiemos</span><nav aria-label="Información"><a href="/about#privacidad">Privacidad</a><a href="/consentimiento?preferencias=1" data-cmp-preferences>Preferencias de cookies</a><a href="/about#contacto">Contacto</a></nav></div></footer>
+  <footer class="study-view-footer"><div class="study-wrap"><span>Estudiemos · Organización universitaria</span><nav aria-label="Información"><a href="/about">Acerca de Estudiemos</a><a href="/about#privacidad">Privacidad</a><a href="/about#terminos">Términos</a><a href="/consentimiento?preferencias=1" data-cmp-preferences>Preferencias de cookies</a><a href="/about#contacto">Contacto</a></nav></div></footer>
 </body>
 </html>

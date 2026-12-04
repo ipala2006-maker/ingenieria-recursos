@@ -4,12 +4,22 @@
   const q=selector=>document.querySelector(selector);
   const grid=q('[data-planner-grid]'), editor=q('[data-planner-editor]'), form=q('[data-planner-form]');
   const error=q('[data-planner-error]'), status=q('[data-planner-status]');
+  const fromControl=q('[data-planner-from]'),untilControl=q('[data-planner-until]');
+  const periodError=q('[data-planner-period-error]')||status;
   let draft=null, editing='', example=true;
+  const periodKey=key+'_period';
+  const first=views.week(new Date())[0];
+  let period={startDate:rules.dateKey(first),endDate:rules.dateKey(views.offset(first,111))};
   try{
     const saved=localStorage.getItem(key);
     if(saved!==null){draft=rules.list(JSON.parse(saved));example=false;}
     if(localStorage.getItem('estudiemos_theme')==='light')document.documentElement.dataset.theme='light';
+    const savedPeriod=JSON.parse(localStorage.getItem(periodKey)||'null');
+    if(savedPeriod&&rules.date(savedPeriod.startDate)&&rules.date(savedPeriod.endDate)&&savedPeriod.startDate<=savedPeriod.endDate)period=savedPeriod;
   }catch(_){}
+  // A prefetched page can keep the previous markup across a deployment.
+  if(fromControl)fromControl.value=period.startDate;
+  if(untilControl)untilControl.value=period.endDate;
   function element(tag,text,style){
     const node=document.createElement(tag);
     if(text)node.textContent=text;
@@ -44,6 +54,25 @@
       cell.append(list.children.length?list:element('p','Sin horarios'));
       return cell;
     }));
+    if(q('[data-planner-analysis]')){
+      const result=views.summary(items);
+      q('[data-planner-hours]').textContent=views.duration(result.minutes);
+      q('[data-planner-days]').textContent=String(result.days);
+      q('[data-planner-overlap]').textContent=result.overlap?views.duration(result.overlap):'Sin cruces';
+      q('[data-planner-summary-label]').textContent=example?'Carga del ejemplo':'Tu carga semanal';
+      q('[data-planner-analysis-description]').textContent=example
+        ?'El lunes reúne dos horas de clase y una de repaso. En total, el ejemplo reserva once horas en cinco días. Cambiá las actividades para comparar tus propias comisiones sin tocar tu agenda de Estudiemos.'
+        :result.activities?'Tus '+result.activities+' actividades reservan '+views.duration(result.minutes)+' por semana en '+result.days+' '+(result.days===1?'día':'días')+'. Este cálculo no modifica tu agenda de Estudiemos.':'Tu horario está en blanco. La carga se calcula con las actividades que agregues, sin modificar tu agenda de Estudiemos.';
+      q('[data-planner-analysis]').replaceChildren(...result.rows.map(row=>{
+        const line=element('tr');
+        const label=element('th',views.names[row.day]);label.scope='row';
+        line.append(label,element('td',row.count?views.duration(row.minutes):'Sin horarios'),element('td',row.overlap?views.duration(row.overlap):'-'));
+        return line;
+      }));
+      const conflicts=q('[data-planner-conflicts]');
+      conflicts.replaceChildren(...result.conflicts.slice(0,8).map(row=>element('li',views.names[row.day]+' '+row.start+'–'+row.end+': '+row.titles.join(' y '))));
+      q('[data-planner-conflict-label]').textContent=result.conflicts.length?'Revisá '+result.conflicts.length+' '+(result.conflicts.length===1?'cruce de horarios':'cruces de horarios')+(result.conflicts.length>8?'. Se muestran los primeros ocho.':'.'):(items.length?'No hay superposiciones en esta semana.':'Agregá horarios para calcular tu semana.');
+    }
   }
   function personal(copy=false){
     if(!draft)draft=copy?rules.list(views.example):[];
@@ -93,11 +122,22 @@
   });
   q('[data-planner-export]').addEventListener('click',()=>{
     if(example||!draft?.length)return;
-    const url=URL.createObjectURL(new Blob([views.ics(draft)],{type:'text/calendar;charset=utf-8'}));
+    const startDate=fromControl?fromControl.value:period.startDate,endDate=untilControl?untilControl.value:period.endDate;
+    if(!rules.date(startDate)||!rules.date(endDate)||startDate>endDate){
+      periodError.textContent='Elegí fechas válidas y una fecha de fin igual o posterior al inicio.';
+      untilControl?.focus();return;
+    }
+    period={startDate,endDate};
+    periodError.textContent='';
+    try{localStorage.setItem(periodKey,JSON.stringify(period));}catch(_){}
+    const calendar=views.ics(draft,new Date(),()=>crypto.randomUUID(),period);
+    if(!calendar.includes('BEGIN:VEVENT')){periodError.textContent='No hay clases en ese período. Revisá las fechas y los días elegidos.';return;}
+    const url=URL.createObjectURL(new Blob([calendar],{type:'text/calendar;charset=utf-8'}));
     const link=element('a');link.href=url;link.download='estudiemos-semana.ics';document.body.append(link);
     link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-    status.textContent='Exportamos tu semana como un calendario de horarios recurrentes.';
+    status.textContent='Exportamos tus horarios desde '+startDate+' hasta '+endDate+'. El archivo no mantiene una sincronización automática.';
   });
+  q('[data-planner-print]')?.addEventListener('click',()=>window.print());
   grid.addEventListener('click',event=>{
     const entry=event.target.closest('[data-planner-item]');
     const item=entry&&draft?.find(row=>row.id===entry.dataset.plannerItem);
@@ -106,5 +146,9 @@
   q('[data-planner-add]').hidden=false;
   q('[data-planner-course]').hidden=false;
   q('[data-planner-tools]').hidden=false;
+  for(const selector of ['[data-planner-period]','[data-planner-print]']){
+    const control=q(selector);
+    if(control)control.hidden=selector==='[data-planner-print]'&&(typeof window.print!=='function'||!!window.EstudiemosAndroid);
+  }
   render();
 })();
