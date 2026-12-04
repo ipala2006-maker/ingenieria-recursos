@@ -2,6 +2,9 @@
 (function() {
 if (window.top !== window || window.location.origin !== 'https://estudiemos.ar') return;
 if (window.EstudiemosAndroid || typeof window.__tcfapi === 'function') return;
+// No advertising SDK runs during review. Keep existing preferences accessible on demand.
+var preferencesPage = /^\/consentimiento(?:\.html|\/)?$/.test(window.location.pathname);
+if (!preferencesPage && window.EstudiemosRelease?.enabled?.('ads') !== true) return;
 var host = window.location.hostname;
 var element = document.createElement('script');
 var firstScript = document.getElementsByTagName('script')[0];

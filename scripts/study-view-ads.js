@@ -88,7 +88,7 @@ if (host && marker && placement() && browser() && typeof IntersectionObserver===
   observer.observe(marker);
   // The existing CMP writes its own consent; never synthesize a signal or treat false as opt-in.
   const cmp=document.createElement('script');
-  cmp.src='/scripts/inmobi-choice-tag.js?v=20261104-global';
+  cmp.src='/scripts/inmobi-choice-tag.js?v=20261204-on-demand';
   cmp.onload=start;
   document.head.append(cmp);
 }
