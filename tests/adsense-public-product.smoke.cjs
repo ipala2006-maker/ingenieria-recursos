@@ -17,11 +17,12 @@ const headers=Object.fromEntries(require('../vercel.json').headers.find(rule=>ru
         const supports=HTMLScriptElement.supports?.bind(HTMLScriptElement);
         HTMLScriptElement.supports=type=>type==='speculationrules'?false:!!supports?.(type);
       });
-      await context.route('**/*',async route=>{
-        const url=new URL(route.request().url());requests.push(url);
+      context.on('request',request=>requests.push(new URL(request.url())));
+      // Do not intercept live traffic: WebKit's force-cache prefetch can fail under routing.
+      if(!live)await context.route('**/*',async route=>{
+        const url=new URL(route.request().url());
         if(url.origin!==origin)return route.abort();
         if(url.pathname.startsWith('/api/'))return route.fulfill({json:{enabled:false}});
-        if(live)return route.continue();
         const response=await worker.fetch(new Request(url),{ASSETS:{fetch:async request=>{
           const pathname=new URL(request.url).pathname;
           const name=pathname==='/'?'/index.html':path.extname(pathname)?pathname:pathname+'.html';
