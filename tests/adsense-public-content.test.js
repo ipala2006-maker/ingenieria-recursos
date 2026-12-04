@@ -21,3 +21,12 @@ test('static planner content presents a real result with honest export and stora
   assert.match(html,/No es una sincronización continua/);assert.match(html,/zona horaria/);
   assert.doesNotMatch(html,/adsbygoogle|pagead2\.googlesyndication/);
 });
+
+test('public study views opt into document transitions before linked styles and fonts load',()=>{
+  for(const file of ['planificador.html','semana.html','progreso.html']){
+    const html=read(file),rule='<style>@view-transition{navigation:auto;}</style>';
+    assert.ok(html.includes(rule),file);
+    assert.ok(html.indexOf(rule)<html.indexOf('rel="stylesheet"'),file);
+  }
+  assert.match(read('styles/study-views.css'),/prefers-reduced-motion: reduce/);
+});
