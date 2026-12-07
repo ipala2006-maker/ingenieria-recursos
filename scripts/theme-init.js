@@ -97,6 +97,28 @@
     document.head.appendChild(link);
   }
 
+  function loadWorkspaceChrome() {
+    if (/\/widget(?:\.html)?\/?$/.test(location.pathname) || root.classList.contains('rainmeter-widget')) return;
+    root.classList.add('workspace-ui');
+    if (navigator.windowControlsOverlay?.visible) root.classList.add('has-window-controls-overlay');
+    try { root.dataset.workspaceNavigation = localStorage.getItem('estudiemos_workspace_navigation_v1') === 'collapsed' ? 'collapsed' : 'expanded'; }
+    catch (_) { root.dataset.workspaceNavigation = 'expanded'; }
+    if (!/\/(?:instalar|404|amistad|consentimiento)(?:\.html)?\/?$/.test(location.pathname)) root.classList.add('workspace-frame');
+    var frame = document.createElement('style'); frame.id = 'workspaceFrameMetrics';
+    frame.textContent = 'html.workspace-frame{--workspace-rail-width:232px;--workspace-caption-height:0px;--home-topbar-height:var(--workspace-caption-height)}html.workspace-frame.has-window-controls-overlay{--workspace-caption-height:env(titlebar-area-height,32px)}html.workspace-frame[data-workspace-navigation=collapsed]{--workspace-rail-width:72px}html.workspace-frame body{padding-inline-start:var(--workspace-rail-width);padding-top:var(--workspace-caption-height)}@media(max-width:900px){html.workspace-frame{--workspace-rail-width:0px;--home-topbar-height:calc(64px + var(--workspace-caption-height))}html.workspace-frame body{padding-inline-start:0;padding-top:calc(64px + var(--workspace-caption-height))}}';
+    document.head.appendChild(frame);
+    var base = getRootPath();
+    function unavailable() {
+      root.dataset.workspaceChromeUnavailable = 'true';
+      root.classList.remove('workspace-frame', 'workspace-ui');
+      applyTheme(readTheme(), false);
+    }
+    var link = document.createElement('link'); link.rel = 'stylesheet';
+    link.href = base + 'styles/workspace-chrome.css?v=20261207'; link.onerror = unavailable; document.head.appendChild(link);
+    var script = document.createElement('script'); script.defer = true;
+    script.src = base + 'scripts/workspace-chrome.js?v=20261207'; script.onerror = unavailable; document.head.appendChild(script);
+  }
+
   function installSpeculationRules() {
     if (document.getElementById("estudiemosSpeculationRules")) return;
     if (!HTMLScriptElement.supports || !HTMLScriptElement.supports("speculationrules")) return;
@@ -129,7 +151,7 @@
     root.classList.toggle("theme-light", next === "light");
     root.dataset.theme = next;
     var themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute("content", next === "dark" ? "#0f172a" : "#edf1f5");
+    if (themeColor) themeColor.setAttribute("content", root.classList.contains('workspace-ui') ? next === 'dark' ? '#090c10' : '#f4f5f7' : next === "dark" ? "#0f172a" : "#edf1f5");
     if (instant) {
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -185,6 +207,7 @@
 
   normalizeAppLaunch();
   installEarlyThemeStyles();
+  loadWorkspaceChrome();
   applyTheme(readTheme(), false);
   if (!document.querySelector('script[data-app-feedback]')) {
     var feedback = document.createElement('script');

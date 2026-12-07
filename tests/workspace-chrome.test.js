@@ -1,0 +1,28 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+test('workspace navigation reuses real controls without account/network or timer work',()=>{
+  const source=read('scripts/workspace-chrome.js');new vm.Script(source);
+  assert.doesNotMatch(source,/\bfetch\s*\(|setInterval\s*\(|innerHTML|cloneNode|removeItem/);
+  for(const selector of ['data-account-open','data-pomodoro-open','data-classes-open','data-friends-open','data-quick-note-open'])assert.ok(source.includes(selector));
+  assert.match(source,/key === 'account' \? accountSlot : sections\.get\(section\)/);
+  assert.match(source,/inertBefore\.get\(main\)/);
+});
+test('navigation respects release gates, reduced motion and its own local preference',()=>{
+  const css=read('styles/workspace-chrome.css'),source=read('scripts/workspace-chrome.js');
+  assert.match(css,/\[data-nav-label\]\[data-release-unavailable\]/);
+  assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/flex-wrap:nowrap/);
+  assert.match(css,/backdrop-filter:none/);assert.match(source,/estudiemos_workspace_navigation_v1/);
+  assert.doesNotMatch(source,/bandeja_agenda|drive_connections|estudiemos_home_layout_local/);
+});
+test('native widgets remain separate and initial home geometry reserves the sidebar',()=>{
+  const source=read('scripts/theme-init.js'),boot=read('scripts/home-boot.js');
+  assert.match(source,/widget\(\?:/);assert.match(source,/workspaceFrameMetrics/);
+  assert.match(boot,/innerWidth-rail-40/);assert.match(boot,/workspaceNavigation==='collapsed'\?72:232/);
+  assert.match(source,/loadWorkspaceChrome\(\);\s*applyTheme\(readTheme\(\), false\);/);
+});
+test('a missing design asset falls back instead of leaving a half-mounted navigation',()=>{
+  const source=read('scripts/theme-init.js'),chrome=read('scripts/workspace-chrome.js');
+  assert.match(source,/link\.onerror = unavailable/);assert.match(source,/script\.onerror = unavailable/);
+  assert.match(source,/root\.classList\.remove\('workspace-frame', 'workspace-ui'\)/);
+  assert.match(chrome,/workspaceChromeUnavailable === 'true'/);assert.match(chrome,/sheet && !sheet\.sheet/);
+});

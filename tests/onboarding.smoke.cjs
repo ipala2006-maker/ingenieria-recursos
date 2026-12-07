@@ -1,4 +1,5 @@
 const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {clickTool}=require('./helpers/workspace-actions.cjs');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'tmp/onboarding');
 const assets=process.argv.includes('--built')?path.join(root,'dist-cloudflare'):root;
@@ -91,7 +92,7 @@ const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)'
       await page.reload();await page.waitForFunction(()=>window.EstudiemosOnboarding&&window.EstudiemosStudy);
       assert.equal(await layer.count(),0,'No repeat on next launch');
       if(await page.locator('[data-study-goal-dialog]').isVisible())await page.locator('[data-study-goal-close]').click();
-      await page.locator('[data-account-open]').click();await page.locator('.account-shell [data-onboarding-replay]').click();await layer.waitFor({state:'visible'});
+      await clickTool(page,'[data-account-open]');await page.locator('.account-shell [data-onboarding-replay]').click();await layer.waitFor({state:'visible'});
       await popover.waitFor({state:'visible'});await page.waitForTimeout(230);await turn(width-4);
       await page.waitForFunction(()=>document.querySelector('.onboarding-layer')?.dataset.step==='note');await page.waitForTimeout(250);
       await turn(4);await page.waitForFunction(()=>document.querySelector('.onboarding-layer')?.dataset.step==='welcome');await page.waitForTimeout(250);

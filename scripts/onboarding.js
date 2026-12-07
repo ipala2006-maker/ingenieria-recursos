@@ -163,6 +163,7 @@
       }
       if (!active||closing||version!==transitionVersion) return;
       current = index; layer.dataset.step = step.id;
+      window.EstudiemosWorkspaceNav?.preview(step.target ? q(step.target) : null);
       tour.moveTo(index);
       positionSpotlight();
     } catch (_) { if(version===transitionVersion)finish('interrupted'); }
@@ -215,6 +216,7 @@
     if(!active)return;
     clearTimeout(exitTimer);transitionVersion++;targetObserver?.disconnect();cancelAnimationFrame(resizeFrame);
     restorePreview();
+    window.EstudiemosWorkspaceNav?.preview(null);
     active = false; pending = resume; busy = false; closing = false;
     tour?.destroy(); layer?.close(); layer?.remove();
     if (status !== 'interrupted') remember(status);

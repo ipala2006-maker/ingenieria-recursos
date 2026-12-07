@@ -16,7 +16,10 @@
       style.textContent=keys.filter(key=>!visible[key]).map(key=>`html.home-starting body.workspace-home [data-home-space="${key}"]{display:none!important}`).join('\n');
       return;
     }
-    const width=Math.max(1,Math.min(1800,innerWidth-24)),height=Math.max(1,innerHeight-57-64);
+    const framed=root.classList.contains('workspace-frame'),compact=matchMedia('(max-width:900px)').matches;
+    const rail=framed&&!compact?(root.dataset.workspaceNavigation==='collapsed'?72:232):0;
+    const caption=framed&&root.classList.contains('has-window-controls-overlay')?(parseFloat(getComputedStyle(root).getPropertyValue('--workspace-caption-height'))||32):0;
+    const width=Math.max(1,framed?innerWidth-rail-40:Math.min(1800,innerWidth-24)),height=Math.max(1,innerHeight-(framed?compact?64:0:57)-caption-64);
     const layout=board.freeLayout(saved.placement,board.sanitize(saved.tree),width,height,visible);
     style.textContent=keys.map(key=>{
       const selector=`html.home-starting body.workspace-home [data-home-space="${key}"]`;

@@ -122,10 +122,18 @@ test('a stale step cannot reopen or advance a later replay after its preview was
 
 test('steps sharing a preview update immediately without closing the tour or waiting for a fade',async()=>{
   const moved=[],context={active:true,busy:false,closing:false,current:0,transitionVersion:0,steps:[{id:'note',view:'inbox',preview:'note'},{id:'alarms',view:'inbox',preview:'note'}],
-    layer:{dataset:{step:'note'},classList:{add(){}}},tour:{moveTo:index=>moved.push(index)},positionSpotlight(){},finish(){throw Error('Step update interrupted');}};
+    window:{},layer:{dataset:{step:'note'},classList:{add(){}}},tour:{moveTo:index=>moved.push(index)},positionSpotlight(){},finish(){throw Error('Step update interrupted');}};
   vm.runInNewContext(source.slice(source.indexOf('  async function go(index)'),source.indexOf('  function next()')),context);
   const next=context.go(1);
   assert.equal(context.layer.dataset.step,'alarms');assert.deepEqual(moved,[1]);await next;
+});
+
+test('a tutorial navigation target is exposed before the spotlight reads its geometry',async()=>{
+  const calls=[],target={},context={active:true,busy:false,closing:false,current:0,transitionVersion:0,steps:[{id:'friends'},{id:'classes',target:'[data-classes-open]'}],
+    q:()=>target,window:{EstudiemosWorkspaceNav:{preview:node=>calls.push(['preview',node])}},layer:{dataset:{},classList:{add(){}}},
+    tour:{moveTo:index=>calls.push(['move',index])},positionSpotlight(){},finish(){throw Error('Step update interrupted');}};
+  vm.runInNewContext(source.slice(source.indexOf('  async function go(index)'),source.indexOf('  function next()')),context);
+  await context.go(1);assert.deepEqual(calls,[['preview',target],['move',1]]);
 });
 
 function privacyFixture() {

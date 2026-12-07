@@ -870,7 +870,8 @@
     if (!button || !panel || !isStreakOpen()) return;
     const buttonRect = button.getBoundingClientRect();
     const width = Math.min(340, window.innerWidth - 20);
-    const left = Math.min(window.innerWidth - width - 10, Math.max(10, buttonRect.right - width));
+    const rail = document.documentElement.classList.contains('workspace-frame') && window.innerWidth > 900;
+    const left = Math.min(window.innerWidth - width - 10, Math.max(10, rail ? buttonRect.right + 12 : buttonRect.right - width));
     panel.style.width = `${width}px`;
     panel.style.left = `${left}px`;
     panel.style.top = `${Math.min(buttonRect.bottom + 8, Math.max(10, window.innerHeight - panel.offsetHeight - 10))}px`;
@@ -959,8 +960,11 @@
     }
 
     const rect = button.getBoundingClientRect();
-    const top = Math.min(rect.bottom + 10, window.innerHeight - 90);
-    const right = Math.max(10, window.innerWidth - rect.right);
+    const rail = document.documentElement.classList.contains('workspace-frame') && window.innerWidth > 900;
+    const width = menu.offsetWidth;
+    const left = Math.min(window.innerWidth - width - 10, Math.max(10, rail ? rect.right + 12 : rect.right - width));
+    const top = Math.max(10, Math.min(rail ? rect.top : rect.bottom + 10, window.innerHeight - menu.offsetHeight - 10));
+    const right = Math.max(10, window.innerWidth - left - width);
     menu.style.setProperty("--pomodoro-top", `${Math.round(top)}px`);
     menu.style.setProperty("--pomodoro-right", `${Math.round(right)}px`);
   }

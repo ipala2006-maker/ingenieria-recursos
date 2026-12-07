@@ -14,7 +14,10 @@
   let topbarFrame=0;
   if(topbar) new ResizeObserver(() => {
     cancelAnimationFrame(topbarFrame);
-    topbarFrame=requestAnimationFrame(()=>document.documentElement.style.setProperty('--home-topbar-height',`${topbar.getBoundingClientRect().height}px`));
+    topbarFrame=requestAnimationFrame(()=>{
+      const rail=document.documentElement.classList.contains('workspace-frame')&&!matchMedia('(max-width:900px)').matches;
+      document.documentElement.style.setProperty('--home-topbar-height',`${rail?0:topbar.getBoundingClientRect().height}px`);
+    });
   }).observe(topbar);
   const nav = document.createElement('nav');
   nav.className = 'product-home-navigation';
