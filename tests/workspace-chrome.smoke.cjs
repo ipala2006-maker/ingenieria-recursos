@@ -123,6 +123,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       }
       await action('[data-quick-note-open]');
       const note=page.locator('[data-quick-panel=note]');await note.waitFor({state:'visible'});await fit(note.locator('.quick-panel'));
+      if(width<=900){const close=await note.locator('[data-quick-panel-close]').boundingBox();assert.ok(close.width>=44&&close.height>=44,'mobile dismissal keeps a comfortable touch target');}
       await note.locator('[name=title]').fill('Preparar las dudas para la pr\u00f3xima clase');
       await note.locator('[name=title]').press('Enter');await note.waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bandeja_agenda')||'[]').length),1);
@@ -133,7 +134,9 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       assert.equal(await page.evaluate(()=>EstudiemosStudy.snapshot().running),true);
       await page.locator('[data-pomodoro-toggle]').click();await page.locator('[data-pomodoro-close]').click();
       await action('[data-classes-open]');
-      const classes=page.locator('.classroom-dialog');await classes.waitFor({state:'visible'});await fit(classes);await shot('classes');await classes.press('Escape');
+      const classes=page.locator('.classroom-dialog');await classes.waitFor({state:'visible'});await fit(classes);await shot('classes');
+      for(const action of await classes.locator('[data-class-create],[data-class-join]').all())assert.equal(await action.evaluate(node=>node.scrollWidth<=node.clientWidth+1&&node.scrollHeight<=node.clientHeight+1),true,'text commands cannot inherit the small circular close-button box');
+      await classes.press('Escape');
       await action('[data-friends-open]');
       const friends=page.locator('.friends-dialog');await friends.waitFor({state:'visible'});await fit(friends);await friends.press('Escape');
       if(await page.locator('[data-home-view=calendar]').isVisible())await page.locator('[data-home-view=calendar]').click();

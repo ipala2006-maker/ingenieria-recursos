@@ -155,6 +155,7 @@ html.workspace-ui .dashboard-agenda__item { background:transparent; border-botto
 html.workspace-ui :is(.dashboard-calendar__views,.dashboard-calendar__view,.study-chart-modes) { background:var(--bg); border-radius:8px; padding:3px; }
 html.workspace-ui :is(.dashboard-calendar__views,.dashboard-calendar__view,.study-chart-modes) button:is(.is-active,[aria-pressed=true]) { background:var(--workspace-active); color:var(--workspace-active-ink); border-color:transparent; box-shadow:none; }
 html.workspace-ui :is(.quick-panel,.account-panel,.pomodoro-menu__panel,.streak-menu__panel,.classroom-dialog,.friends-dialog,.home-customizer,.study-session-dialog,.calendar-reader) { background:var(--panel); border-color:var(--border); border-radius:20px; box-shadow:var(--shadow); }
+html.workspace-ui .quick-panel-shell { overflow:hidden; }
 html.workspace-ui :is(.classroom-sidebar,.pomodoro-config-section) { background:transparent; }
 html.workspace-ui .account-panel .account-group { padding:18px 0; border:0; border-top:1px solid var(--border); border-radius:0; background:transparent; box-shadow:none; }
 html.workspace-ui .classroom-sidebar { background:var(--bg); }
@@ -185,7 +186,7 @@ html.workspace-ui :is(.classroom-tabs,.classroom-settings-tabs,.calendar-reader_
 html.workspace-ui :is(.quick-panel,.account-panel,.friends-dialog,.classroom-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea) { transition:border-color .15s ease,box-shadow .15s ease; }
 html.workspace-ui :is(.quick-panel,.account-panel,.friends-dialog,.classroom-dialog) :is(input,select,textarea):focus-visible { outline:0; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent); }
 html.workspace-ui :is(.account-group,.classroom-list,.workspace-browser,.friends-list) :is(button,a) { transition:background-color .15s ease,color .15s ease,border-color .15s ease; }
-html.workspace-ui :is(.account-head,.quick-panel__head,.classroom-head,.friends-head) button { width:36px; height:36px; display:grid; place-items:center; flex:none; border:0; border-radius:50%; background:var(--panel-2); color:var(--muted); }
+html.workspace-ui :is([data-account-close],[data-quick-panel-close],[data-class-close],.friends-head [data-close]) { width:36px; height:36px; min-width:36px; min-height:36px; padding:0; display:grid; place-items:center; flex:none; border:0; border-radius:50%; background:var(--panel-2); color:var(--muted); }
 html.workspace-ui :is(.study-icon,.workspace-tool-icon,.dashboard-widget__action,.calendar-expand,.quick-panel__close) svg[fill=none] { stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 @media (prefers-reduced-motion:no-preference) {
   ::view-transition-old(workspace-navigation),::view-transition-new(workspace-navigation) { animation:none; }
@@ -214,6 +215,7 @@ html.workspace-ui :is(.study-icon,.workspace-tool-icon,.dashboard-widget__action
   }
 }
 @media (max-width:900px) {
+  html.workspace-ui :is([data-account-close],[data-quick-panel-close],[data-class-close],.friends-head [data-close]) { width:44px; height:44px; min-width:44px; min-height:44px; }
   html.workspace-frame { --workspace-rail-width:0px!important; --home-topbar-height:calc(64px + var(--workspace-caption-height))!important; }
   html.workspace-frame body { padding-inline-start:0; padding-top:calc(64px + var(--workspace-caption-height)); }
   html.workspace-ui.workspace-frame .topbar { inset:0 0 auto; display:flex; flex-direction:row; align-items:center; width:100%; height:calc(64px + var(--workspace-caption-height)); padding:calc(10px + var(--workspace-caption-height)) 16px 10px; border-inline-end:0; border-bottom:1px solid var(--border); transition:none; }
