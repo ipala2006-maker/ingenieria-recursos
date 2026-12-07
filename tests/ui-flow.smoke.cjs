@@ -20,7 +20,14 @@ function contrast(a,b){
         localStorage.setItem('estudiemos_pomodoro_streak','{"days":{},"goal":{"minutes":25,"updatedAt":1}}');
       },theme);
       await page.goto(base,{waitUntil:'networkidle'});await page.waitForFunction(()=>window.EstudiemosStudy&&window.EstudiemosClasses&&window.EstudiemosAccount);
-      async function fit(node){const r=await node.boundingBox();assert.ok(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=width+1&&r.y+r.height<=height+1,JSON.stringify(r));}
+      async function fit(node){
+        await node.evaluate(async element=>{
+          const animations=[];
+          for(let current=element;current&&current!==document.body;current=current.parentElement)animations.push(...current.getAnimations().filter(animation=>animation.effect?.getComputedTiming().iterations!==Infinity));
+          await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+        });
+        const r=await node.boundingBox();assert.ok(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=width+1&&r.y+r.height<=height+1,JSON.stringify(r));
+      }
       async function close(node,selector){await node.locator(selector).click();await node.waitFor({state:'hidden'});}
       async function screenshot(name){await page.waitForTimeout(reduced?30:230);await page.screenshot({path:`${out}/${process.env.TEST_WEBKIT?'webkit':'chrome'}-${width}-${name}.png`});}
       await clickTool(page,'.topbar [data-quick-note-open]');const quick=page.locator('[data-quick-panel=note]');await quick.waitFor();await fit(quick.locator('.quick-panel'));

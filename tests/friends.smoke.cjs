@@ -1,4 +1,5 @@
 const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {clickTool}=require('./helpers/workspace-actions.cjs');
 const {PGlite}=require('@electric-sql/pglite');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),output=path.join(root,'tmp/friends-check');
@@ -42,15 +43,16 @@ const ids=['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000
       const context=await browser.newContext({serviceWorkers:'block',timezoneId:'UTC',viewport:i?{width:390,height:844}:{width:1366,height:768}});
       await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
       await context.addInitScript(id=>{window.EstudiemosAccount={getUser:()=>({id}),getSession:()=>({access_token:id}),getClient:()=>null,whenReady:async()=>({session:{user:{id}}}),isSynchronized:()=>true,open:()=>{}};localStorage.setItem('estudiemos_theme','dark');localStorage.setItem('estudiemos_pomodoro_streak',JSON.stringify({days:{},goal:{minutes:25,updatedAt:1}}));Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedInvitation=text;}}});Object.defineProperty(navigator,'share',{writable:true,value:async data=>{window.sharedInvitation=data;}});},id);
-      const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base);await page.locator('[data-friends-open]').click();await page.locator('[data-content]').waitFor({state:'visible'});pages.push(page);
+      const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base);await clickTool(page,'[data-friends-open]');await page.locator('[data-content]').waitFor({state:'visible'});pages.push(page);
     }
     const [alice,bob]=pages;
     await bob.getByRole('tab',{name:'Privacidad',exact:true}).click();
+    await bob.waitForFunction(()=>document.querySelector('.friends-tabs')?.dataset.motionTabs==='ready');
     const automaticUsername=await bob.locator('#friendName').inputValue();
     await bob.locator('[data-friend-tab=settings]').press('ArrowLeft');assert.equal(await bob.locator('[data-friend-tab=invite]').getAttribute('aria-selected'),'true');
     await bob.locator('#friendContact').fill('draft_friend');await bob.locator('[data-friend-tab=friends]').click();await bob.locator('[data-friend-tab=invite]').click();assert.equal(await bob.locator('#friendContact').inputValue(),'draft_friend');
     assert.match(automaticUsername,/^[a-z]+\d{2,3}$/,'unnamed students get a readable English username');
-    await bob.reload();await bob.locator('[data-friends-open]').click();await bob.locator('[data-content]').waitFor({state:'visible'});
+    await bob.reload();await clickTool(bob,'[data-friends-open]');await bob.locator('[data-content]').waitFor({state:'visible'});
     await bob.getByRole('tab',{name:'Privacidad',exact:true}).click();
     assert.equal(await bob.locator('#friendName').inputValue(),automaticUsername,'the generated username survives reload');
     await bob.locator('#friendName').fill('@BRUNO_ESTUDIA');
@@ -75,7 +77,7 @@ const ids=['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000
     assert.equal(await alice.getByRole('button',{name:'Aceptar',exact:true}).count(),0,'sender never sees an accept action for their own email request');
     assert.equal(await alice.getByRole('button',{name:'Rechazar',exact:true}).count(),0);
     assert.equal(await alice.locator('[data-install-suggestion]').isVisible(),false,'manual contact requests do not interrupt with an install suggestion');
-    await bob.locator('[data-friends-open]').click();await bob.locator('[data-incoming] .friends-request').waitFor();
+    await clickTool(bob,'[data-friends-open]');await bob.locator('[data-incoming] .friends-request').waitFor();
     assert.equal(await bob.locator('[data-incoming] .friends-request').count(),1,'email request arrives in the recipient app without a link or manual refresh');
     await bob.locator('[data-incoming]').getByRole('button',{name:'Aceptar',exact:true}).waitFor();
     await alice.getByRole('button',{name:'Cancelar',exact:true}).click();await alice.getByText('Solicitud cancelada.',{exact:true}).waitFor();
@@ -85,7 +87,7 @@ const ids=['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000
     await alice.getByText('Si corresponde a una cuenta confirmada',{exact:false}).waitFor();
     await alice.locator('[data-outgoing]').getByText('@bruno_estudia',{exact:true}).waitFor();
     assert.equal(await alice.getByRole('button',{name:'Aceptar',exact:true}).count(),0,'sender only has Cancelar for username requests');
-    await alice.reload();await alice.locator('[data-friends-open]').click();await alice.locator('[data-outgoing] .friends-request').waitFor();
+    await alice.reload();await clickTool(alice,'[data-friends-open]');await alice.locator('[data-outgoing] .friends-request').waitFor();
     assert.equal(await alice.locator('[data-incoming] .friends-request').count(),0,'outgoing requests stay outgoing after a reload');
     await alice.screenshot({path:path.join(output,'friend-request-sender.png')});
     await bob.locator('[data-refresh]').click();await bob.locator('[data-incoming] .friends-request').waitFor();
@@ -133,7 +135,9 @@ const ids=['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000
     await bob.locator('[data-view="ranking"]').click();await bob.getByText('Todavía no hay rachas compartidas.',{exact:true}).waitFor();await bob.locator('[data-view="all"]').click();await bob.getByText('Racha privada',{exact:true}).waitFor();
     await bob.evaluate(()=>window.EstudiemosTheme.set('light'));
     await bob.waitForFunction(()=>{const style=getComputedStyle(document.querySelector('.friends-dialog'));return style.backgroundColor==='rgb(255, 255, 255)'||style.backgroundImage.includes('rgb(255, 255, 255)');});
-    await bob.waitForFunction(()=>getComputedStyle(document.querySelector('.friends-tabs')).backgroundColor==='rgb(244, 247, 251)'&&getComputedStyle(document.querySelector('.friends-tabs [aria-selected=true]')).backgroundColor==='rgb(255, 255, 255)');
+    await bob.waitForFunction(()=>document.querySelector('.friends-tabs')?.dataset.motionTabs==='ready'&&document.documentElement.classList.contains('theme-light'));
+    await bob.waitForTimeout(300);
+    assert.deepEqual(await bob.locator('.friends-tabs').evaluate(tabs=>({background:getComputedStyle(tabs).backgroundColor,indicator:getComputedStyle(tabs,'::before').backgroundColor,text:getComputedStyle(tabs.querySelector('[aria-selected=true]')).color})),{background:'rgb(244, 247, 251)',indicator:'rgb(27, 34, 45)',text:'rgb(255, 255, 255)'});
     await bob.screenshot({path:path.join(output,'friends-mobile-light.png')});
     await bob.setViewportSize({width:320,height:640});assert.ok(await bob.locator('.friends-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await bob.evaluate(()=>{window.EstudiemosAccount.getUser=()=>null;window.EstudiemosAccount.getSession=()=>null;window.dispatchEvent(new CustomEvent('estudiemos:account-change'));});
@@ -157,7 +161,7 @@ const ids=['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000
     await guest.getByText('Incluye la app, los widgets y el soporte de alarmas.',{exact:false}).waitFor();
     await guest.locator('.friends-dialog').waitFor({state:'hidden'});
     assert.equal((await db.query('select count(*)::int as n from friend_links where accepted')).rows[0].n,1,'the friendship stays saved after choosing installation');
-    await guest.getByRole('button',{name:'Entendido',exact:true}).click();await guest.locator('[data-friends-open]').click();await guest.locator('.friends-row').waitFor();
+    await guest.getByRole('button',{name:'Entendido',exact:true}).click();await clickTool(guest,'[data-friends-open]');await guest.locator('.friends-row').waitFor();
     guest.once('dialog',dialog=>dialog.accept());await guest.locator('.friends-row-menu summary').click();await guest.getByRole('button',{name:'Quitar',exact:true}).click();await guest.getByText('Amigo eliminado.',{exact:true}).waitFor();
     // Retry retains the invitation if the request fails, but not after a successful retry.
     await guest.route('**/api/account-config?friends=1',route=>route.request().postDataJSON()?.action==='accept_invite'?route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({message:'Conexión interrumpida.'})}):route.continue());

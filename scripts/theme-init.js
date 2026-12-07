@@ -119,6 +119,8 @@
     link.href = base + 'styles/workspace-chrome.css?v=20261207'; link.onerror = unavailable; document.head.appendChild(link);
     var script = document.createElement('script'); script.defer = true;
     script.src = base + 'scripts/workspace-chrome.js?v=20261207'; script.onerror = unavailable; document.head.appendChild(script);
+    var interactions = document.createElement('script'); interactions.defer = true;
+    interactions.src = base + 'scripts/workspace-interactions.js?v=20261207'; document.head.appendChild(interactions);
   }
 
   function installSpeculationRules() {

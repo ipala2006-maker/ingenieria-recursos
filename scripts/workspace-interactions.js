@@ -1,0 +1,87 @@
+(function () {
+  const groups = '.friends-tabs,.friends-views,.classroom-tabs,.classroom-settings-tabs,.calendar-reader__tabs,.dashboard-calendar__views,.workspace-view-toggle,.study-chart-modes';
+  const selected = '[aria-selected="true"],[aria-pressed="true"]';
+  function initialize() {
+    if (!document.documentElement.classList.contains('workspace-ui') || window.EstudiemosInteractions) return;
+    const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+    const states = new Map(), pending = new Set(), animations = new WeakMap();
+    let frame = 0;
+    const touring = () => document.body.classList.contains('driver-active');
+    function enter(panel) {
+      if (!panel?.getClientRects().length || reduced.matches || touring() || typeof panel.animate !== 'function') return;
+      animations.get(panel)?.cancel();
+      const animation = panel.animate([{opacity:.92,translate:'0 6px'},{opacity:1,translate:'0 0'}], {duration:240,easing:'cubic-bezier(.22,1,.36,1)'});
+      animations.set(panel, animation);
+      animation.onfinish = () => animations.delete(panel);
+    }
+    function measure(group) {
+      const state = states.get(group);
+      if (!group.isConnected) { resize.unobserve(group); states.delete(group); return; }
+      const active = [...group.querySelectorAll(selected)].find(node => node.parentElement === group && node.getClientRects().length);
+      if (!active || !group.getClientRects().length) { group.removeAttribute('data-motion-tabs'); return; }
+      const rect = group.getBoundingClientRect(), box = active.getBoundingClientRect();
+      const values = [box.left-rect.left-group.clientLeft+group.scrollLeft,box.top-rect.top-group.clientTop+group.scrollTop,box.width,box.height];
+      ['x','y','w','h'].forEach((key,i) => {
+        const value = values[i].toFixed(2)+'px';
+        if (group.style.getPropertyValue('--selection-'+key) !== value) group.style.setProperty('--selection-'+key,value);
+      });
+      const changed = state.active && state.active !== active;
+      state.active = active;
+      group.dataset.motionTabs = 'ready';
+      if (changed) enter(document.getElementById(active.getAttribute('aria-controls')));
+    }
+    function navigation() {
+      if (touring()) return;
+      const header = document.querySelector('.workspace-rail');
+      if (!header) return;
+      const surfaces = [
+        ['.account-shell[open]','account'], ['[data-quick-panel="note"][open]','note'],
+        ['.classroom-dialog[open]','classes'], ['.friends-dialog[open]','friends'],
+        ['.calendar-reader[open],.agenda-board[aria-hidden="false"]','calendar'],
+        ['.pomodoro-menu[aria-hidden="false"]','pomodoro'], ['.streak-menu[aria-hidden="false"]','progress']
+      ];
+      const key = surfaces.find(([selector]) => document.querySelector(selector))?.[1] || '';
+      if (header.dataset.activeTool !== key) header.dataset.activeTool = key;
+      for (const node of header.querySelectorAll('[data-nav-key]')) {
+        const active = node.dataset.navKey === key;
+        if (node.hasAttribute('data-nav-active') !== active) node.toggleAttribute('data-nav-active',active);
+      }
+    }
+    function flush() {
+      frame = 0;
+      for (const group of pending) if (states.has(group)) measure(group);
+      pending.clear(); navigation();
+    }
+    function schedule(group) { if (group) pending.add(group); if (!frame) frame = requestAnimationFrame(flush); }
+    const resize = new ResizeObserver(entries => entries.forEach(entry => schedule(entry.target)));
+    function scan(node) {
+      if (node.nodeType !== 1 || node.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+      const found = [...node.querySelectorAll(groups)]; if (node.matches(groups)) found.push(node);
+      for (const group of found) {
+        if (!states.has(group)) { states.set(group,{active:null}); resize.observe(group); }
+        schedule(group);
+      }
+    }
+    function refresh() { states.forEach((_,group) => schedule(group)); }
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'childList') {
+          for (const node of record.addedNodes) scan(node);
+          if (record.removedNodes.length) states.forEach((_,group) => { if (!group.isConnected) { resize.unobserve(group); states.delete(group); pending.delete(group); } });
+        }
+        if (record.type === 'attributes') {
+          if (record.attributeName === 'open' || record.attributeName === 'hidden') refresh();
+          else schedule(record.target.closest(groups));
+        }
+      }
+    });
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-hidden','open','hidden']});
+    window.addEventListener('resize',refresh,{passive:true});
+    window.addEventListener('estudiemos:onboarding-finished',refresh);
+    document.fonts?.ready.then(refresh);
+    scan(document.body); schedule();
+    window.EstudiemosInteractions = Object.freeze({refresh});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',initialize,{once:true});
+  else initialize();
+})();
