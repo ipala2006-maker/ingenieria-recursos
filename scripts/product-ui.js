@@ -94,7 +94,7 @@
     render();
     if (animate && mobile.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const surface=key==='overview'?panels:view[2];
-      navigationAnimation = surface.animate([{opacity:.65,translate:'0 4px'},{opacity:1,translate:'0 0'}], {duration:160,easing:'cubic-bezier(.2,.8,.2,1)'});
+      navigationAnimation = surface.animate([{opacity:.88,translate:'0 5px'},{opacity:1,translate:'0 0'}], {duration:240,easing:'cubic-bezier(.22,1,.36,1)'});
     }
     return true;
   }

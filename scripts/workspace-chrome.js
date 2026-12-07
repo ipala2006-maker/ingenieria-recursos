@@ -30,12 +30,32 @@
       node.alt = ''; node.width = 20; node.height = 20;
       return node;
     };
+    const icons = {home:teacher?'graduation-cap':'house',planner:'calendar-days',calendar:'calendar-days',note:'file-text',space:'folder',pomodoro:'timer',progress:'flame',assistant:'book-open',classes:'graduation-cap',friends:'users-round',account:'user-round',theme:'settings-2',install:'download',notifications:'bell',resources:'book-open',suggestions:'message-square',about:'book-open'};
+    function decorate(node) {
+      for (const text of [...node.childNodes]) if (text.nodeType === Node.TEXT_NODE && text.textContent.trim()) text.remove();
+      let icon = node.querySelector('.workspace-nav-icon');
+      if (!icon) {
+        icon = document.createElement('span'); icon.className = 'workspace-nav-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        node.prepend(icon);
+      }
+      const url = new URL('assets/icons/' + (icons[node.dataset.navKey] || 'book-open') + '.svg', root).href;
+      if (icon.dataset.source !== url) { icon.style.setProperty('--workspace-icon', 'url("' + url + '")'); icon.dataset.source = url; }
+      let label = node.querySelector('.workspace-nav-label');
+      if (!label) { label = document.createElement('span'); label.className = 'workspace-nav-label'; node.append(label); }
+      if (label.textContent !== node.dataset.navLabel) label.textContent = node.dataset.navLabel;
+    }
+    const mark = header.querySelector('.brand__mark');
+    if (mark) {
+      const logo = image('house'); logo.src = new URL('assets/favicon.svg', root).href;
+      logo.width = 36; logo.height = 36; mark.replaceChildren(logo);
+    }
     const toggle = document.createElement('button');
     toggle.type = 'button'; toggle.className = 'workspace-menu-toggle';
     toggle.dataset.workspaceMenuToggle = '';
     toggle.setAttribute('aria-controls', nav.id);
     toggle.append(image('panel-left'));
-    header.append(toggle);
+    nav.before(toggle);
     const backdrop = document.createElement('button');
     backdrop.type = 'button'; backdrop.className = 'workspace-menu-backdrop';
     backdrop.setAttribute('aria-label', 'Cerrar herramientas');
@@ -116,6 +136,7 @@
         const hidden = ![...section.children].some(node => node.matches('[data-nav-label]') && !node.hidden && !node.hasAttribute('data-release-unavailable'));
         if (section.hidden !== hidden) section.hidden = hidden;
       }
+      for (const node of header.querySelectorAll('[data-nav-label]')) decorate(node);
       active();
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(collect); }
@@ -183,13 +204,18 @@
     window.addEventListener('popstate', () => { setOpen(false); active(); });
     window.addEventListener('estudiemos:home-view', event => active(event.detail?.view));
     window.addEventListener('estudiemos:onboarding-finished', () => { preview = false; render(); });
-    new MutationObserver(schedule).observe(nav, {childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-release-unavailable']});
+    const observer = new MutationObserver(schedule);
+    const observe = {childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-release-unavailable']};
+    observer.observe(nav, observe); observer.observe(accountSlot, observe);
     collect(); render();
     window.EstudiemosWorkspaceNav = Object.freeze({
       preview(target) { const next = Boolean(target && header.contains(target)); if (preview === next) return; preview = next; render(); },
       close() { setOpen(false); }
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, {once:true});
+  if (document.readyState === 'loading') document.addEventListener('readystatechange', function ready() {
+    if (document.readyState === 'loading') return;
+    document.removeEventListener('readystatechange', ready); initialize();
+  });
   else initialize();
 })();
