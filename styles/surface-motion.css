@@ -1,6 +1,7 @@
 :root {
   --motion-fast:140ms;
   --motion-panel:240ms;
+  --motion-exit:120ms;
   --motion-ease:cubic-bezier(.22,1,.36,1);
   --surface-edge:color-mix(in srgb,var(--border) 70%,var(--panel));
   --surface-light:color-mix(in srgb,var(--panel) 97%,white);
@@ -39,15 +40,15 @@ html body :is(.workspace-search,.workspace-sort select,.workspace-view-toggle) {
     .workspace-home.home-resizable:not(.home-board) .workspace-page [data-home-space] { transition:opacity var(--motion-fast) ease; }
     html body.workspace-home.home-resizable .workspace-page [data-home-space].home-space-disabled { opacity:0;pointer-events:none; }
     html body dialog:is(.home-customizer,.study-session-dialog,.study-goal-dialog,.calendar-reader,.calendar-tools-dialog,.friends-dialog,.classroom-dialog,.classroom-confirm,.drive-dialog,.windows-setup,.inbox-alarm-dialog) {
-      opacity:0;translate:0 7px;animation:none;
-      transition:opacity var(--motion-panel) ease,translate var(--motion-panel) var(--motion-ease),display var(--motion-panel) allow-discrete,overlay var(--motion-panel) allow-discrete;
+      --surface-transition:var(--motion-exit);opacity:0;translate:0 7px;animation:none;pointer-events:none;
+      transition:opacity var(--surface-transition) ease,translate var(--surface-transition) var(--motion-ease),display var(--surface-transition) allow-discrete,overlay var(--surface-transition) allow-discrete;
     }
-    html body dialog:is(.home-customizer,.study-session-dialog,.study-goal-dialog,.calendar-reader,.calendar-tools-dialog,.friends-dialog,.classroom-dialog,.classroom-confirm,.drive-dialog,.windows-setup,.inbox-alarm-dialog)[open] { opacity:1;translate:0 0; }
+    html body dialog:is(.home-customizer,.study-session-dialog,.study-goal-dialog,.calendar-reader,.calendar-tools-dialog,.friends-dialog,.classroom-dialog,.classroom-confirm,.drive-dialog,.windows-setup,.inbox-alarm-dialog)[open] { --surface-transition:var(--motion-panel);opacity:1;translate:0 0;pointer-events:auto; }
     @starting-style {
       html body dialog:is(.home-customizer,.study-session-dialog,.study-goal-dialog,.calendar-reader,.calendar-tools-dialog,.friends-dialog,.classroom-dialog,.classroom-confirm,.drive-dialog,.windows-setup,.inbox-alarm-dialog)[open] { opacity:0;translate:0 7px; }
     }
     html body :is(.account-shell,.quick-panel-shell) { opacity:1;transition:opacity var(--motion-panel) ease,display var(--motion-panel) allow-discrete; }
-    html body :is(.account-shell,.quick-panel-shell)[hidden] { opacity:0;pointer-events:none; }
+    html body :is(.account-shell,.quick-panel-shell)[hidden] { opacity:0;pointer-events:none;transition-duration:var(--motion-exit); }
     @starting-style { html body :is(.account-shell,.quick-panel-shell):not([hidden]) { opacity:0; } }
   }
 }

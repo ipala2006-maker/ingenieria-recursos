@@ -2,8 +2,9 @@
 
 Visual reference inspected with the user's permission: miFACU's existing Home,
 navigation and Materias views. Adopt its compact grouped navigation, neutral dark
-surfaces, clear active state and short motion. Keep Estudiemos' identity, existing
-Plus Jakarta Sans font, actual tools and release gates. No third-party branding,
+surfaces, clear active state and short motion. Keep Estudiemos' identity,
+Plus Jakarta Sans body font, actual tools and release gates. Display headings use
+the same open-source Gabarito family as the reference. No third-party branding,
 mascot, private account content or application source was imported.
 
 ## Implementation

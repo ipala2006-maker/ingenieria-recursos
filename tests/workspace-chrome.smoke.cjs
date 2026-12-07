@@ -29,7 +29,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       const page = await context.newPage();
       page.on('pageerror',error=>{errors.push(error.message);console.error('PAGE ERROR',error.stack);});
       await page.goto(base);
-      await page.waitForFunction(()=>window.EstudiemosWorkspaceNav&&window.EstudiemosStudy&&window.EstudiemosClasses&&window.EstudiemosHomeCustomizer);
+      await page.waitForFunction(()=>window.EstudiemosWorkspaceNav&&window.EstudiemosStudy&&window.EstudiemosClasses&&window.EstudiemosHomeCustomizer&&window.EstudiemosInteractions);
       await page.locator('[data-home-timer]:not([disabled])').waitFor();
       // The existing timer module may arrive after Agenda and insert beside its button.
       await page.evaluate(()=>{
@@ -40,6 +40,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       await page.waitForFunction(()=>document.querySelector('[data-pomodoro-open]').parentElement.querySelector('.workspace-nav-heading')?.textContent==='Estudiar');
       await page.waitForTimeout(250);
       await page.evaluate(()=>document.fonts.ready);
+      assert.equal(await page.locator('h1').evaluate(node=>getComputedStyle(node).fontFamily.includes('Gabarito')),true);
       const prefix=(safari?'webkit':'chrome')+'-'+width;
       const shot=async name=>{
         await page.waitForFunction(()=>[...document.querySelectorAll('dialog[open]')].every(node=>Number(getComputedStyle(node).opacity)>=.99));
@@ -127,6 +128,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bandeja_agenda')||'[]').length),1);
       await action('[data-pomodoro-open]');
       const pomodoro=page.locator('.pomodoro-menu');await pomodoro.waitFor({state:'visible'});await fit(pomodoro.locator('.pomodoro-menu__panel'));
+      await page.waitForFunction(()=>document.querySelector('[data-nav-key=pomodoro]').hasAttribute('data-nav-active'));
       await page.locator('[data-pomodoro-toggle]').click();
       assert.equal(await page.evaluate(()=>EstudiemosStudy.snapshot().running),true);
       await page.locator('[data-pomodoro-toggle]').click();await page.locator('[data-pomodoro-close]').click();
@@ -136,7 +138,17 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       const friends=page.locator('.friends-dialog');await friends.waitFor({state:'visible'});await fit(friends);await friends.press('Escape');
       if(await page.locator('[data-home-view=calendar]').isVisible())await page.locator('[data-home-view=calendar]').click();
       await page.locator('[data-calendar-expand]').click();
-      const calendar=page.locator('[data-calendar-reader]');await calendar.waitFor({state:'visible'});await fit(calendar);await shot('calendar');await calendar.press('Escape');
+      const calendar=page.locator('[data-calendar-reader]');await calendar.waitFor({state:'visible'});await fit(calendar);
+      const tabs=calendar.locator('.calendar-reader__tabs');await tabs.locator('[data-calendar-detail-tab=program]').click();
+      await page.waitForFunction(()=>document.querySelector('.calendar-reader__tabs')?.dataset.motionTabs==='ready');
+      const verifySelection=async()=>{
+        await page.waitForTimeout(300);
+        const value=await tabs.evaluate(node=>{const active=node.querySelector('[aria-selected=true]'),s=getComputedStyle(node),r=active.getBoundingClientRect(),p=node.getBoundingClientRect();return {x:parseFloat(s.getPropertyValue('--selection-x')),y:parseFloat(s.getPropertyValue('--selection-y')),w:parseFloat(s.getPropertyValue('--selection-w')),actualX:r.left-p.left-node.clientLeft,actualY:r.top-p.top-node.clientTop,actualW:r.width,duration:getComputedStyle(node,'::before').transitionDuration};});
+        assert.ok(Math.abs(value.x-value.actualX)<1&&Math.abs(value.y-value.actualY)<1&&Math.abs(value.w-value.actualW)<1,JSON.stringify(value));
+        if(width===768)assert.equal(value.duration,'0s');
+      };
+      await verifySelection();await tabs.locator('[data-calendar-detail-tab=agenda]').click();await verifySelection();
+      await shot('calendar');await calendar.press('Escape');
       if(await page.locator('[data-home-view=overview]').isVisible())await page.locator('[data-home-view=overview]').click();
       await page.locator('[data-home-customize]').click();
       if(width===1440){
@@ -172,12 +184,14 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       console.log('PASS '+prefix+' '+theme+': navigation, pin persistence, touch/focus, notes, timer, classes, friends, calendar, customization, account, Drive, public information');
       await context.close();
     }
-    for(const blocked of ['/scripts/workspace-chrome.js','/styles/workspace-chrome.css']) {
+    for(const blocked of ['/scripts/workspace-chrome.js','/styles/workspace-chrome.css','/scripts/workspace-interactions.js','/assets/fonts/gabarito-latin.woff2']) {
+      const optional=blocked.includes('interactions')||blocked.includes('woff2');
       const fallback=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await fallback.newPage();
       await fallback.addInitScript(()=>localStorage.setItem('estudiemos_onboarding_v1','{"status":"completed"}'));
       await fallback.route('**/*',route=>{const url=new URL(route.request().url());return url.origin!==base||url.pathname===blocked?route.abort():route.continue();});
-      await page.goto(base);await page.waitForFunction(()=>window.EstudiemosStudy&&document.documentElement.dataset.workspaceChromeUnavailable==='true');
-      assert.equal(await page.locator('html').evaluate(node=>node.classList.contains('workspace-frame')),false);
+      await page.goto(base);await page.waitForFunction(optional=>window.EstudiemosStudy&&(optional?window.EstudiemosWorkspaceNav:document.documentElement.dataset.workspaceChromeUnavailable==='true'),optional);
+      assert.equal(await page.locator('html').evaluate(node=>node.classList.contains('workspace-frame')),optional);
+      if(optional)await page.locator('[data-workspace-menu-toggle]').click();
       await page.locator('.topbar [data-quick-note-open]').click();
       const form=page.locator('[data-quick-note-form]');await form.locator('[name=title]').fill('Nota con dise\u00f1o no disponible');await form.locator('[name=title]').press('Enter');
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bandeja_agenda')||'[]').length),1);
