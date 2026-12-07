@@ -17,7 +17,7 @@ test('navigation respects release gates, reduced motion and its own local prefer
 test('native widgets remain separate and initial home geometry reserves the sidebar',()=>{
   const source=read('scripts/theme-init.js'),boot=read('scripts/home-boot.js');
   assert.match(source,/widget\(\?:/);assert.match(source,/workspaceFrameMetrics/);
-  assert.match(boot,/innerWidth-rail-40/);assert.match(boot,/workspaceNavigation==='collapsed'\?72:232/);
+  assert.match(boot,/innerWidth-rail-\(compact\?24:40\)/);assert.match(boot,/workspaceNavigation==='collapsed'\?72:232/);
   assert.match(source,/loadWorkspaceChrome\(\);\s*applyTheme\(readTheme\(\), false\);/);
 });
 test('a missing design asset falls back instead of leaving a half-mounted navigation',()=>{
@@ -25,4 +25,12 @@ test('a missing design asset falls back instead of leaving a half-mounted naviga
   assert.match(source,/link\.onerror = unavailable/);assert.match(source,/script\.onerror = unavailable/);
   assert.match(source,/root\.classList\.remove\('workspace-frame', 'workspace-ui'\)/);
   assert.match(chrome,/workspaceChromeUnavailable === 'true'/);assert.match(chrome,/sheet && !sheet\.sheet/);
+});
+test('motion polish uses stable real labels, local icons and one dialog entrance',()=>{
+  const source=read('scripts/workspace-chrome.js'),css=read('styles/workspace-chrome.css'),boot=read('scripts/home-boot.js'),layout=read('scripts/home-customizer.js');
+  assert.match(source,/workspace-nav-label/);assert.match(source,/observer\.observe\(accountSlot, observe\)/);
+  assert.doesNotMatch(css,/content:attr\(data-nav-label\)|workspace-surface-in/);
+  assert.match(css,/cubic-bezier\(\.22,1,\.36,1\)/);assert.match(css,/mask:var\(--workspace-icon\)/);
+  assert.match(boot,/headerOffset=framed\?72:54/);assert.match(layout,/page\.clientHeight-headerOffset\(\)-10/);
+  for(const icon of ['timer','flame','user-round','message-square','download','bell'])assert.match(read('assets/icons/'+icon+'.svg'),/stroke-linecap="round"/);
 });

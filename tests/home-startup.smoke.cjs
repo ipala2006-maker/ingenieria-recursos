@@ -1,7 +1,7 @@
 const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const board=require('../shared/home-board');
-const {createPreview}=require('./helpers/app-preview.cjs');
+const {createPreview}=require('./helpers/workspace-preview.cjs');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'tmp/home-startup');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 (async()=>{
@@ -9,7 +9,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   try {
     fs.mkdirSync(out,{recursive:true});
     if(!process.env.TEST_URL){
-      server=createPreview({withNotice:false});
+      server=createPreview();
       await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     }
     const base=process.env.TEST_URL||'http://127.0.0.1:'+server.address().port+'/';
@@ -46,6 +46,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         starting:document.documentElement.classList.contains('home-starting'),
         boxes:Object.fromEntries([...document.querySelectorAll('[data-home-space]')].filter(node=>node.getClientRects().length).map(node=>{const r=node.getBoundingClientRect();return[node.dataset.homeSpace,{x:r.x,y:r.y,w:r.width,h:r.height}];})),
         header:document.querySelector('.topbar').getBoundingClientRect().height,
+        frame:document.documentElement.className,rail:document.querySelector('.topbar').className,
         width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,
         shifts:window.__shifts
       }));
@@ -59,7 +60,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         for(const dim of ['x','y','w','h'])assert.ok(Math.abs(before.boxes[key][dim]-after.boxes[key][dim])<=1,`${viewport.width}/${preset}: ${key}.${dim} changed from ${before.boxes[key][dim]} to ${after.boxes[key][dim]}`);
       }
       assert.ok(after.width<=viewport.width+1,'No horizontal overflow');
-      if(!mobile){assert.ok(after.height<=viewport.height+1,'Desktop fits the viewport');assert.equal(after.header,57);}
+      if(!mobile){assert.ok(after.height<=viewport.height+1,'Desktop fits the viewport');assert.equal(after.header,viewport.width>900?viewport.height:64,'the desktop rail and tablet topbar keep their own geometry: '+JSON.stringify({frame:after.frame,rail:after.rail,errors}));}
       let max=0,total=0,start=0,last=0;
       for(const shift of after.shifts){if(shift.time-last>1000||shift.time-start>5000){total=0;start=shift.time;}total+=shift.value;last=shift.time;max=Math.max(max,total);}
       if(process.env.TEST_WEBKIT!=='1')assert.ok(max<=0.1,`CLS ${max}: ${JSON.stringify(after.shifts)}`);

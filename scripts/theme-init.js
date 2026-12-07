@@ -105,8 +105,10 @@
     catch (_) { root.dataset.workspaceNavigation = 'expanded'; }
     if (!/\/(?:instalar|404|amistad|consentimiento)(?:\.html)?\/?$/.test(location.pathname)) root.classList.add('workspace-frame');
     var frame = document.createElement('style'); frame.id = 'workspaceFrameMetrics';
-    frame.textContent = 'html.workspace-frame{--workspace-rail-width:232px;--workspace-caption-height:0px;--home-topbar-height:var(--workspace-caption-height)}html.workspace-frame.has-window-controls-overlay{--workspace-caption-height:env(titlebar-area-height,32px)}html.workspace-frame[data-workspace-navigation=collapsed]{--workspace-rail-width:72px}html.workspace-frame body{padding-inline-start:var(--workspace-rail-width);padding-top:var(--workspace-caption-height)}@media(max-width:900px){html.workspace-frame{--workspace-rail-width:0px;--home-topbar-height:calc(64px + var(--workspace-caption-height))}html.workspace-frame body{padding-inline-start:0;padding-top:calc(64px + var(--workspace-caption-height))}}';
+    frame.textContent = 'html.workspace-frame{--workspace-rail-width:232px;--workspace-caption-height:0px;--home-topbar-height:var(--workspace-caption-height)}html.workspace-frame.has-window-controls-overlay{--workspace-caption-height:env(titlebar-area-height,32px)}html.workspace-frame[data-workspace-navigation=collapsed]{--workspace-rail-width:72px}html.workspace-frame .topbar{position:fixed}html.workspace-frame body{padding-inline-start:var(--workspace-rail-width);padding-top:var(--workspace-caption-height)}@media(max-width:900px){html.workspace-frame{--workspace-rail-width:0px;--home-topbar-height:calc(64px + var(--workspace-caption-height))}html.workspace-frame body{padding-inline-start:0;padding-top:calc(64px + var(--workspace-caption-height))}}';
     document.head.appendChild(frame);
+    // Reserve the final header box before deferred tools finish loading.
+    frame.textContent += 'html.workspace-ui.workspace-frame .topbar{inset:0 auto 0 0;width:var(--workspace-rail-width);height:100dvh}html.workspace-frame .topbar:not(.workspace-rail) .topbar__nav{visibility:hidden}@media(max-width:900px){html.workspace-ui.workspace-frame .topbar{inset:0 0 auto;width:100%;height:calc(64px + var(--workspace-caption-height))}}';
     var base = getRootPath();
     function unavailable() {
       root.dataset.workspaceChromeUnavailable = 'true';

@@ -36,6 +36,28 @@ No framework or dependency added. New calculations/navigation do not send API
 requests or introduce polling. Additional icons are MIT-licensed Lucide assets,
 covered by `assets/icons/LUCIDE-LICENSE`.
 
+## Motion And Alignment Follow-up
+
+- Replace generated navigation text with real labels using one font, line height
+  and icon column. Reapply the presentation after account/theme modules redraw
+  their controls, without replacing the controls or their event handlers.
+- Use local Lucide outline icons and Estudiemos' own blue Sigma logo. Label
+  reveals and icon hover feedback use a soft ease-out, with no idle animations.
+- Keep navigation group heights and the toggle location stable when collapsing
+  or expanding. Hover reveals labels without moving icon rows vertically.
+- Reserve 72px for the desktop Home heading in both boot and interactive layout
+  calculations, including drag guides and placement. Classic fallback keeps its
+  previous geometry; saved layout format and account data do not change.
+- Reserve the actual rail/topbar before deferred modules complete and mount the
+  navigation once parsing reaches `interactive`, without waiting for unrelated
+  deferred tools. Compact-tablet boot width matches its 12px page margins. The
+  delayed-customizer startup suite verifies no tool-box jump and Chrome CLS below
+  0.1 with both light and customized layouts; WebKit verifies the same geometry.
+- Keep one native dialog entrance instead of combining two translations. Soften
+  panel/content transitions while preserving reduced-motion and tutorial rules.
+- Browser assertions cover label/icon centers, uniform font metrics, account
+  redraws, heading/grid separation and stable collapsed/expanded navigation.
+
 ## Verification
 
 Run `node tests/workspace-chrome.smoke.cjs --built` after building the static

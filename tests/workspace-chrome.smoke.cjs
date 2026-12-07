@@ -39,6 +39,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       });
       await page.waitForFunction(()=>document.querySelector('[data-pomodoro-open]').parentElement.querySelector('.workspace-nav-heading')?.textContent==='Estudiar');
       await page.waitForTimeout(250);
+      await page.evaluate(()=>document.fonts.ready);
       const prefix=(safari?'webkit':'chrome')+'-'+width;
       const shot=async name=>{
         await page.waitForFunction(()=>[...document.querySelectorAll('dialog[open]')].every(node=>Number(getComputedStyle(node).opacity)>=.99));
@@ -71,6 +72,8 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       if(await page.locator('body').evaluate(node=>node.classList.contains('home-board'))) {
         const boxes=await page.locator('[data-home-space]:not(.home-space-disabled)').evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length).map(node=>{const r=node.getBoundingClientRect();return {name:node.dataset.homeSpace,x:r.x,y:r.y,w:r.width,h:r.height};}));
         for(const box of boxes)assert.ok(box.x>=0&&box.y>=0&&box.x+box.w<=width+1&&box.y+box.h<=height+1,JSON.stringify(box));
+        const title=await page.locator('.study-home__head').boundingBox();
+        assert.ok(title.y+title.height<=Math.min(...boxes.map(box=>box.y))+1,'the complete title and date row stay above the tool grid');
         for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
           const a=boxes[i],b=boxes[j];
           assert.ok(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)<=1,a.name+' overlaps '+b.name);
@@ -78,11 +81,29 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       }
       await shot('home');
       if(width>900) {
+        const alignment=await page.locator('.workspace-rail [data-nav-label]:visible').evaluateAll(nodes=>nodes.map(node=>{
+          const icon=node.querySelector('.workspace-nav-icon').getBoundingClientRect(),label=node.querySelector('.workspace-nav-label').getBoundingClientRect(),style=getComputedStyle(node);
+          return {key:node.dataset.navKey,delta:Math.abs(icon.y+icon.height/2-label.y-label.height/2),size:style.fontSize,font:style.fontFamily,mask:getComputedStyle(node.querySelector('.workspace-nav-icon')).maskImage};
+        }));
+        for(const row of alignment){assert.ok(row.delta<1,JSON.stringify(row));assert.equal(row.size,'14px');assert.notEqual(row.mask,'none');}
+        assert.equal(new Set(alignment.map(row=>row.font)).size,1,'labels use one font, not generated pseudo-content');
+        // Late account/theme rendering must not erase the unified label and icon.
+        await page.locator('[data-account-open]').evaluate(node=>node.querySelector('.workspace-nav-label').remove());
+        await page.locator('[data-account-open] .workspace-nav-label').waitFor();
+        const before=await page.locator('[data-nav-key=home] .workspace-nav-icon').boundingBox();
         const content=await page.locator('.workspace-page').boundingBox();
         assert.ok(content.x>=232,'pinned navigation does not overlap the tools');
         if(width===1024)assert.ok(content.y>=32,'Windows window controls retain their own caption area');
         await page.locator('[data-workspace-menu-toggle]').click();
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.workspaceNavigation),'collapsed');
+        await page.locator('[data-workspace-menu-toggle]').evaluate(node=>node.blur());await page.mouse.move(width-5,10);await page.waitForTimeout(350);
+        const collapsed=await page.locator('[data-nav-key=home] .workspace-nav-icon').boundingBox();
+        assert.ok(Math.abs(before.y-collapsed.y)<1,'collapsing the sidebar cannot move the icon rows vertically');
+        await page.locator('[data-nav-key=home]').hover();await page.waitForTimeout(350);
+        const expanded=await page.locator('[data-nav-key=home] .workspace-nav-icon').boundingBox();
+        assert.ok(Math.abs(collapsed.y+collapsed.height/2-expanded.y-expanded.height/2)<=1.1,'hover expansion only reveals labels, without jumping groups: '+JSON.stringify({collapsed,expanded}));
+        assert.ok((await page.locator('.workspace-rail').boundingBox()).width>=231);
+        await shot('expanded');await page.mouse.move(width-5,10);
         await page.reload();await page.waitForFunction(()=>window.EstudiemosWorkspaceNav&&window.EstudiemosStudy);
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.workspaceNavigation),'collapsed');
         await page.locator('[data-workspace-menu-toggle]').click();
@@ -118,6 +139,20 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       const calendar=page.locator('[data-calendar-reader]');await calendar.waitFor({state:'visible'});await fit(calendar);await shot('calendar');await calendar.press('Escape');
       if(await page.locator('[data-home-view=overview]').isVisible())await page.locator('[data-home-view=overview]').click();
       await page.locator('[data-home-customize]').click();
+      if(width===1440){
+        const tool=page.locator('[data-home-space=focus]'),neighbor=page.locator('[data-home-space=progress]');
+        const original=await tool.boundingBox(),untouched=await neighbor.boundingBox();
+        const resize=await page.locator('[data-home-resize=focus][data-edge=se]').boundingBox();
+        await page.mouse.move(resize.x+resize.width/2,resize.y+resize.height/2);await page.mouse.down();
+        await page.mouse.move(resize.x+resize.width/2-40,resize.y+resize.height/2-40,{steps:6});await page.mouse.up();await page.waitForTimeout(320);
+        assert.ok(Math.abs((await tool.boundingBox()).width-original.width+40)<2,'resizing remains continuous with the new heading offset');
+        assert.deepEqual(await neighbor.boundingBox(),untouched,'resizing cannot displace a neighbor');
+        const move=await page.locator('[data-home-move=focus]').boundingBox();
+        await page.mouse.move(move.x+move.width/2,move.y+move.height/2);await page.mouse.down();
+        await page.mouse.move(move.x+move.width/2+20,move.y+move.height/2+20,{steps:6});await page.mouse.up();await page.waitForTimeout(320);
+        const moved=await tool.boundingBox();
+        assert.ok(Math.abs(moved.x-original.x-20)<2&&Math.abs(moved.y-original.y-20)<2,'dragging follows the pointer in both axes');
+      }
       await page.locator('.home-layout-manage').click();
       const customize=page.locator('[data-home-customizer]');await customize.waitFor({state:'visible'});await fit(customize);await customize.locator('.home-customizer__close').click();
       await page.locator('.home-layout-done').click();
