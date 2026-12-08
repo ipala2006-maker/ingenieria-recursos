@@ -126,8 +126,9 @@ html.workspace-frame[data-workspace-navigation=collapsed] .workspace-rail :is(.b
 html.workspace-frame[data-workspace-navigation=collapsed] .workspace-rail :is(.teacher-topbar__label,.global-search) { display:none; }
 html.workspace-frame[data-workspace-navigation=collapsed] .workspace-rail [data-nav-label] { justify-content:flex-start; padding-inline:10px; gap:12px; }
 @media (hover:hover) and (pointer:fine) and (min-width:901px) {
-  html.workspace-frame[data-workspace-navigation=collapsed] .workspace-rail:is(:hover,:focus-within) { width:232px; box-shadow:14px 0 36px #0004!important; }
-  html.workspace-frame[data-workspace-navigation=collapsed] .workspace-rail:is(:hover,:focus-within) :is(.brand__text,.workspace-nav-pin span,.workspace-nav-heading,.workspace-nav-label) { opacity:1; translate:0 0; }
+  html.workspace-frame[data-workspace-navigation=collapsed] .workspace-rail:not([data-workspace-dismissed]):is(:hover,:focus-within) { width:232px; box-shadow:14px 0 36px #0004!important; }
+  html.workspace-frame[data-workspace-navigation=collapsed] .workspace-rail:not([data-workspace-dismissed]):is(:hover,:focus-within) :is(.brand__text,.workspace-nav-pin span,.workspace-nav-heading,.workspace-nav-label) { opacity:1; translate:0 0; }
+  html.workspace-frame[data-workspace-navigation=collapsed] .workspace-rail[data-workspace-dismissed] { transition:none; }
   html.workspace-frame .workspace-rail [data-nav-label]:hover .workspace-nav-icon { transform:translateY(-1px) scale(1.04); }
   html.workspace-frame .workspace-rail .brand:hover .brand__mark { transform:translateY(-1px); }
 }

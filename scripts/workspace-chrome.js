@@ -185,6 +185,8 @@
     toggle.addEventListener('click', () => mobile.matches ? setOpen(!open) : setPinned());
     pin.addEventListener('click', setPinned);
     backdrop.addEventListener('click', () => setOpen(false, true));
+    header.addEventListener('pointerleave', () => header.removeAttribute('data-workspace-dismissed'));
+    header.addEventListener('focusin', () => header.removeAttribute('data-workspace-dismissed'));
     header.addEventListener('click', event => {
       if (!mobile.matches || !open || !event.target.closest('[data-nav-label],.brand')) return;
       if (event.target.closest('[data-theme-toggle]')) return;
@@ -214,7 +216,10 @@
     collect(); render();
     window.EstudiemosWorkspaceNav = Object.freeze({
       preview(target) { const next = Boolean(target && header.contains(target)); if (preview === next) return; preview = next; render(); },
-      close() { setOpen(false); }
+      close() {
+        setOpen(false);
+        if (!mobile.matches && html.dataset.workspaceNavigation === 'collapsed') header.dataset.workspaceDismissed = 'true';
+      }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('readystatechange', function ready() {

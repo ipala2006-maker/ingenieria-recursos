@@ -106,6 +106,7 @@
     }
     render();
     window.EstudiemosWorkspaceNav?.close();
+    if (document.querySelector('.workspace-rail')?.contains(document.activeElement)) node.querySelector('[data-screen-back]')?.focus({preventScroll:true});
     return true;
   }
   function restore() {

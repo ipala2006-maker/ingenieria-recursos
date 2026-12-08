@@ -90,6 +90,13 @@ const path=require('node:path');
       await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
       assert.equal(new URL(page.url()).origin,base,'a direct tool link can return without leaving the app');
       if(width===1440){
+        await page.goto(base);
+        await page.waitForFunction(()=>window.EstudiemosWorkspaceNav&&window.EstudiemosScreens&&document.querySelector('[data-quick-panel=note]'));
+        await page.locator('.workspace-nav-pin').click();
+        await page.locator('.topbar [data-quick-note-open]').click();await screen('note');
+        await page.locator('.workspace-tool-screen [data-screen-back]').click();
+        await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
+        assert.equal(await page.locator('html').evaluate(node=>node.dataset.workspaceNavigation),'collapsed','selecting a tool does not rewrite the sidebar preference');
         for(const [value,key] of [['catedras','classes'],['cuenta','account'],['calendario','calendar'],['dia','day'],['herramientas','tools'],['amigos','friends'],['progreso','progress'],['pomodoro','pomodoro']]){
           await page.goto(base+'/?pantalla='+value);await screen(key);
           await page.locator('.workspace-tool-screen [data-screen-back]').click();
