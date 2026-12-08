@@ -134,7 +134,7 @@ const ids=['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000
     await bob.locator('[data-refresh]').click();await bob.getByText('Racha privada',{exact:true}).waitFor();assert.equal(await bob.getByText('1 día de racha',{exact:true}).count(),0);
     await bob.locator('[data-view="ranking"]').click();await bob.getByText('Todavía no hay rachas compartidas.',{exact:true}).waitFor();await bob.locator('[data-view="all"]').click();await bob.getByText('Racha privada',{exact:true}).waitFor();
     await bob.evaluate(()=>window.EstudiemosTheme.set('light'));
-    await bob.waitForFunction(()=>{const style=getComputedStyle(document.querySelector('.friends-dialog'));return style.backgroundColor==='rgb(255, 255, 255)'||style.backgroundImage.includes('rgb(255, 255, 255)');});
+    await bob.waitForFunction(()=>{const node=document.querySelector('.friends-dialog'),style=getComputedStyle(node);return node.classList.contains('workspace-tool-screen')?style.backgroundColor==='rgb(244, 246, 247)':style.backgroundColor==='rgb(255, 255, 255)'||style.backgroundImage.includes('rgb(255, 255, 255)');});
     await bob.waitForFunction(()=>document.querySelector('.friends-tabs')?.dataset.motionTabs==='ready'&&document.documentElement.classList.contains('theme-light'));
     await bob.waitForTimeout(300);
     assert.deepEqual(await bob.locator('.friends-tabs').evaluate(tabs=>({background:getComputedStyle(tabs).backgroundColor,indicator:getComputedStyle(tabs,'::before').backgroundColor,text:getComputedStyle(tabs.querySelector('[aria-selected=true]')).color})),{background:'rgb(244, 247, 251)',indicator:'rgb(27, 34, 45)',text:'rgb(255, 255, 255)'});
