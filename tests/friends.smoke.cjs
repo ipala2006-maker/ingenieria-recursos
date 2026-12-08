@@ -58,7 +58,7 @@ const ids=['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000
     await bob.locator('#friendName').fill('@BRUNO_ESTUDIA');
     await bob.getByRole('button',{name:'Guardar cambios'}).click();await bob.getByText('Nombre y privacidad guardados.').waitFor();
     await bob.locator('[data-friend-tab=friends]').click();
-    await bob.getByRole('button',{name:'Cerrar amigos',exact:true}).click();
+    await bob.locator('.friends-dialog [data-close]').click();
     await alice.getByRole('tab',{name:'Agregar',exact:true}).click();
     assert.equal(await alice.locator('[data-invite-form],#friendInvite,.friends-paste').count(),0,'links are handled automatically, with no paste form');
     await alice.locator('[data-copy]').click();await alice.getByText('Invitación copiada.',{exact:false}).waitFor();
@@ -143,7 +143,7 @@ const ids=['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-00000
     await bob.evaluate(()=>{window.EstudiemosAccount.getUser=()=>null;window.EstudiemosAccount.getSession=()=>null;window.dispatchEvent(new CustomEvent('estudiemos:account-change'));});
     await bob.getByRole('button',{name:'Iniciar sesión',exact:true}).waitFor();
     assert.equal(await bob.locator('[data-content]').isVisible(),false,'logout hides all prior-account data');
-    await bob.getByRole('button',{name:'Cerrar amigos',exact:true}).click();await bob.locator('.friends-dialog').waitFor({state:'hidden'});
+    await bob.locator('.friends-dialog [data-close]').click();await bob.locator('.friends-dialog').waitFor({state:'hidden'});
     const guestContext=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36'});
     await guestContext.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
     await guestContext.addInitScript(()=>{window.EstudiemosAccount={getUser:()=>null,getSession:()=>null,whenReady:async()=>({session:null}),getClient:()=>null,open:()=>{}};localStorage.setItem('estudiemos_pomodoro_streak',JSON.stringify({days:{},goal:{minutes:25,updatedAt:1}}));});

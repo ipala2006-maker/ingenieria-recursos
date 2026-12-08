@@ -76,6 +76,8 @@ const path=require('node:path');
       if(width<=900){
         await page.locator('[data-workspace-menu-toggle]').click();assert.equal(await note.evaluate(node=>node.inert),true);
         await page.locator('[data-workspace-menu-toggle]').press('Escape');assert.equal(await note.evaluate(node=>node.inert),false);
+        await screen('note');
+        assert.equal(new URL(page.url()).searchParams.get('pantalla'),'anotar','Escape in the drawer must not navigate away from the tool');
       }
       await note.press('Escape');await screen('calendar');
       await action('[data-nav-key=home]');
@@ -93,6 +95,24 @@ const path=require('node:path');
           await page.locator('.workspace-tool-screen [data-screen-back]').click();
           await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
         }
+        await action('[data-quick-note-open]');await screen('note');
+        await note.locator('[name=title]').fill('Conservar el borrador durante un ingreso desde un editor');
+        await page.evaluate(()=>{const editor=document.createElement('dialog');editor.className='drive-dialog';editor.dataset.testNestedEditor='';editor.innerHTML='<button type="button">Editor local de prueba</button>';document.body.append(editor);editor.showModal();EstudiemosAccount.open();});
+        assert.equal(await page.locator('.account-shell').evaluate(node=>node.matches(':modal')),true,'nested login stays accessible above a native editor');
+        await page.locator('[data-account-close]').click();
+        assert.equal(await page.locator('[data-test-nested-editor]').evaluate(node=>node.open),true,'login must not discard the original editor');
+        await page.evaluate(()=>{const editor=document.querySelector('[data-test-nested-editor]');editor.close();editor.remove();});
+        await screen('note');assert.equal(await note.locator('[name=title]').inputValue(),'Conservar el borrador durante un ingreso desde un editor');
+        await note.locator('[data-screen-back]').click();await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
+      }
+      if(width===390){
+        await action('[data-pomodoro-open]');await screen('pomodoro');
+        await page.evaluate(()=>Object.defineProperty(document,'pictureInPictureEnabled',{configurable:true,value:false}));
+        await page.locator('[data-pomodoro-popout]').click();
+        await page.waitForFunction(()=>document.querySelector('.pomodoro-menu').classList.contains('is-mobile-floating'));
+        assert.equal(await page.locator('html').evaluate(node=>node.classList.contains('workspace-screen-active')),false,'compact timer releases the main screen');
+        await page.locator('[data-pomodoro-popout]').click();await screen('pomodoro');
+        assert.equal(await page.locator('.pomodoro-menu').evaluate(node=>node.classList.contains('is-mobile-floating')),false);
       }
       assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
       await context.close();console.log('PASS '+prefix+': separate screens, back/forward/reload, draft/timer continuity, live navigation, touch unlock, no writes');

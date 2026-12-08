@@ -130,7 +130,7 @@
     observer.observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:['aria-hidden','open']});
     document.addEventListener('load', event => { if (event.target instanceof HTMLScriptElement) schedule(); }, true);
     document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !active || !enabled() || document.querySelector('dialog:modal')) return;
+      if (event.key !== 'Escape' || !active || !enabled() || document.documentElement.classList.contains('workspace-menu-open') || document.querySelector('dialog:modal')) return;
       event.preventDefault(); event.stopImmediatePropagation(); back();
     }, true);
     document.addEventListener('click', event => {

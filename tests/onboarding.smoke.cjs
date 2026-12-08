@@ -92,13 +92,13 @@ const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)'
       await page.reload();await page.waitForFunction(()=>window.EstudiemosOnboarding&&window.EstudiemosStudy);
       assert.equal(await layer.count(),0,'No repeat on next launch');
       if(await page.locator('[data-study-goal-dialog]').isVisible())await page.locator('[data-study-goal-close]').click();
-      await clickTool(page,'[data-account-open]');await page.locator('.account-shell [data-onboarding-replay]').click();await layer.waitFor({state:'visible'});
+      await clickTool(page,'[data-account-open]');const replayHistory=await page.evaluate(()=>history.length);await page.locator('.account-shell [data-onboarding-replay]').click();await layer.waitFor({state:'visible'});
       await popover.waitFor({state:'visible'});await page.waitForTimeout(230);await turn(width-4);
       await page.waitForFunction(()=>document.querySelector('.onboarding-layer')?.dataset.step==='note');await page.waitForTimeout(250);
       await turn(4);await page.waitForFunction(()=>document.querySelector('.onboarding-layer')?.dataset.step==='welcome');await page.waitForTimeout(250);
       await turn(width-4);await page.waitForFunction(()=>document.querySelector('.onboarding-layer')?.dataset.step==='note');await page.waitForTimeout(250);
       await popover.getByRole('button',{name:'Omitir'}).click();await layer.waitFor({state:'hidden'});
-      assert.equal(await page.evaluate(()=>history.length),before.history,'Omitting from a note must not navigate back');assert.equal(await page.locator('[data-quick-panel=note]').isVisible(),false);
+      assert.equal(await page.evaluate(()=>history.length),replayHistory,'The tutorial must not add history entries beyond the preceding visit to Account');assert.equal(await page.locator('[data-quick-panel=note]').isVisible(),false);
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.estudiemos_onboarding_v1).status),'skipped');
       assert.deepEqual(errors,[]);assert.ok(apiRequests.every(url=>!url.includes('friends=')&&!url.includes('dispatch')),JSON.stringify(apiRequests));
       console.log('PASS tour '+width+': real previews, all steps, no writes/permissions/history changes, goal ordering, reload, replay, back and skip');
