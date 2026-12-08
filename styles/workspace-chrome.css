@@ -481,15 +481,15 @@ html.workspace-ui.workspace-frame .workspace-rail .brand__mark img { box-shadow:
 body.driver-active :is(.workspace-item,.classroom-course,.calendar-activity,.dashboard-agenda__item,.workspace-btn,.study-icon,.workspace-tool-icon,.classroom-icon,.friends-icon,.note-color-option > span) { translate:none!important; scale:1!important; transition:none!important; }
 
 /* Three section accents; user-selected note/course colors remain independent. */
-html.workspace-ui.workspace-frame { --section-color:var(--ui-blue); --screen-bg:#0c1012; }
-html.workspace-ui.workspace-frame.theme-light { --screen-bg:#f4f6f7; }
+html.workspace-ui.workspace-frame { --section-color:var(--ui-blue); --screen-bg:#0c1012; --workspace-divider:#ffffff0a; }
+html.workspace-ui.workspace-frame.theme-light { --screen-bg:#f4f6f7; --workspace-divider:#19202b12; }
 html.workspace-ui .workspace-nav-group:nth-child(2) { --section-color:var(--ui-amber); }
 html.workspace-ui .workspace-nav-group:nth-child(3) { --section-color:var(--ui-teal); }
 html.workspace-ui .workspace-rail [data-nav-active] .workspace-nav-icon { color:var(--section-color); }
 html.workspace-ui :is(.dashboard-agenda,.home-classes) { --section-color:var(--ui-teal); }
 html.workspace-ui :is(.study-focus,.study-progress) { --section-color:var(--ui-amber); }
 html.workspace-ui.workspace-frame :is(.dashboard-widget__eyebrow,.study-tool-head > span,.workspace-eyebrow) { color:var(--section-color); }
-html.workspace-ui.workspace-frame body.workspace-home :is(.dashboard-widget__head,.study-tool-head) { background:linear-gradient(90deg,color-mix(in srgb,var(--section-color) 9%,transparent),transparent 80%); box-shadow:inset 0 -1px color-mix(in srgb,var(--section-color) 24%,var(--border)); }
+html.workspace-ui.workspace-frame body.workspace-home :is(.dashboard-widget__head,.study-tool-head) { background:transparent; box-shadow:none; }
 html.workspace-ui .home-empty__icon { background:color-mix(in srgb,var(--ui-teal) 12%,var(--bg)); border-radius:8px; }
 html.workspace-ui.workspace-frame .workspace-tool-screen[data-screen-accent=teal] { --section-color:var(--ui-teal); }
 html.workspace-ui.workspace-frame .workspace-tool-screen[data-screen-accent=amber] { --section-color:var(--ui-amber); }
@@ -507,7 +507,7 @@ html.workspace-ui.workspace-frame .workspace-tool-screen {
 }
 html.workspace-ui.workspace-frame .workspace-tool-screen[hidden] { display:none; }
 html.workspace-ui.workspace-frame .workspace-tool-screen > :not(.workspace-screen-bar) { max-width:1180px; margin-inline:auto; }
-html.workspace-ui.workspace-frame .workspace-screen-bar { display:flex; align-items:center; gap:16px; width:100%; max-width:1180px; box-sizing:border-box; min-height:44px; margin:0 auto 24px; padding-bottom:16px; border-bottom:1px solid color-mix(in srgb,var(--section-color) 35%,var(--border)); }
+html.workspace-ui.workspace-frame .workspace-screen-bar { display:flex; align-items:center; gap:16px; width:100%; max-width:1180px; box-sizing:border-box; min-height:44px; margin:0 auto 24px; padding-bottom:16px; border-bottom:1px solid var(--workspace-divider); }
 html.workspace-ui .workspace-screen-bar > span { color:var(--section-color); font-size:13px; font-weight:700; }
 html.workspace-ui.workspace-frame .workspace-screen-bar .workspace-screen-back { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:auto; height:44px; min-width:44px; min-height:44px; padding:8px 12px; border:1px solid var(--ui-control-border); border-radius:8px; background:var(--ui-control-bg); color:var(--text); font:700 14px var(--font-ui); cursor:pointer; }
 html.workspace-ui .workspace-screen-back img { filter:brightness(0) invert(1); }
@@ -529,7 +529,7 @@ html.workspace-ui.workspace-frame .workspace-tool-screen.calendar-reader { displ
 html.workspace-ui.workspace-frame .workspace-tool-screen .calendar-reader__body { width:100%; }
 html.workspace-ui.workspace-frame .workspace-tool-screen .classroom-sidebar { background:transparent; }
 html.workspace-ui.workspace-frame .workspace-tool-screen .account-group:first-child { border-top:0; }
-html.workspace-ui.workspace-frame .workspace-tool-screen :is(.classroom-head,.friends-head,.account-head,.quick-panel__head,.pomodoro-head,.streak-menu__head,.agenda-board__head) { border-inline-start:3px solid var(--section-color); padding-inline-start:16px; padding-block:12px; background:linear-gradient(90deg,color-mix(in srgb,var(--section-color) 10%,transparent),transparent 75%); }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.classroom-head,.friends-head,.account-head,.quick-panel__head,.pomodoro-head,.streak-menu__head,.agenda-board__head) { border-inline-start:3px solid transparent; padding-inline-start:16px; padding-block:12px; background:transparent; }
 html.workspace-ui.workspace-frame :is(.classroom-confirm,.drive-dialog,.inbox-alarm-dialog,.note-color-dialog,.calendar-tools-dialog,.home-customizer,.study-session-dialog,.calendar-reader,.quick-panel-shell,.account-shell)::backdrop { -webkit-backdrop-filter:none; backdrop-filter:none; }
 html.workspace-ui.workspace-frame :is(.inbox-alarm-dialog,.calendar-tools-dialog,.drive-dialog,.windows-setup,.study-session-dialog,.study-goal-dialog) {
   position:fixed; inset:var(--workspace-caption-height) 0 0; width:100%; height:calc(100dvh - var(--workspace-caption-height)); max-width:none; max-height:none;

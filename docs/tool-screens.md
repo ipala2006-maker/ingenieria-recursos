@@ -28,8 +28,8 @@ background blur. Secondary editors use opaque full-window surfaces.
 ## Color
 
 Blue identifies organization, teal identifies shared work, and amber identifies
-study/progress. Neutral surfaces and restrained header bands keep the shell
-coherent. The five existing user-selected note/course colors are unchanged;
+study/progress. Neutral surfaces, unframed headings and soft neutral dividers keep
+the shell coherent without rectangular header bands. The five existing user-selected note/course colors are unchanged;
 semantic file and completion colors still describe actual content/state.
 
 ## Verification

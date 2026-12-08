@@ -24,3 +24,12 @@ test('file surfaces are derived only from MIME metadata with a fixed safe vocabu
   for(const [type,kind]of[['application/pdf','pdf'],['application/vnd.google-apps.folder','folder'],['application/vnd.google-apps.spreadsheet','sheet'],['application/vnd.ms-excel','sheet'],['application/vnd.google-apps.presentation','slides'],['image/png','media'],['video/mp4','media'],['audio/mpeg','media'],['application/unknown','document'],['"><script>','document'],[undefined,'document']])assert.equal(context.visualKind(type),kind);
   assert.match(source,/data-file-kind="\$\{visualKind\(item\.mimeType\)\}"/);
 });
+
+test('section headings stay unframed while functional colors and geometry are preserved',()=>{
+  const css=read('styles/workspace-chrome.css');
+  assert.match(css,/body\.workspace-home :is\(\.dashboard-widget__head,\.study-tool-head\) \{ background:transparent; box-shadow:none; \}/);
+  assert.match(css,/\.workspace-screen-bar \{[^}]*border-bottom:1px solid var\(--workspace-divider\)/);
+  assert.match(css,/--workspace-divider:#ffffff0a/);assert.match(css,/--workspace-divider:#19202b12/);
+  assert.match(css,/\.workspace-tool-screen :is\(\.classroom-head[^}]*border-inline-start:3px solid transparent; padding-inline-start:16px; padding-block:12px; background:transparent/);
+  assert.match(css,/workspace-eyebrow\) \{ color:var\(--section-color\)/);
+});
