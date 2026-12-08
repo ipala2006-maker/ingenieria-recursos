@@ -153,9 +153,9 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       await action('[data-classes-open]');
       const classes=page.locator('.classroom-dialog');await classes.waitFor({state:'visible'});await fit(classes);await shot('classes');
       for(const action of await classes.locator('[data-class-create],[data-class-join]').all())assert.equal(await action.evaluate(node=>node.scrollWidth<=node.clientWidth+1&&node.scrollHeight<=node.clientHeight+1),true,'text commands cannot inherit the small circular close-button box');
-      await classes.press('Escape');
+      await classes.press('Escape');await classes.waitFor({state:'hidden'});
       await action('[data-friends-open]');
-      const friends=page.locator('.friends-dialog');await friends.waitFor({state:'visible'});await fit(friends);await friends.press('Escape');
+      const friends=page.locator('.friends-dialog');await friends.waitFor({state:'visible'});await fit(friends);await friends.press('Escape');await friends.waitFor({state:'hidden'});
       if(await page.locator('[data-home-view=calendar]').isVisible())await page.locator('[data-home-view=calendar]').click();
       await page.locator('[data-calendar-expand]').click();
       const calendar=page.locator('[data-calendar-reader]');await calendar.waitFor({state:'visible'});await fit(calendar);
@@ -175,7 +175,8 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
         assert.equal(await page.locator('#calendarAgendaPanel').evaluate(node=>node.getAnimations().some(animation=>animation.playState==='running')),false);
         await page.emulateMedia({reducedMotion:'no-preference'});
       }
-      await shot('calendar');await calendar.press('Escape');
+      await shot('calendar');await calendar.press('Escape');await calendar.waitFor({state:'hidden'});
+      await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
       if(await page.locator('[data-home-view=overview]').isVisible())await page.locator('[data-home-view=overview]').click();
       await page.locator('[data-home-customize]').click();
       if(width===1440){
