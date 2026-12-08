@@ -10,7 +10,7 @@
   const reduced=matchMedia('(prefers-reduced-motion:reduce)'),nodes=new Map(spaces.map(([key])=>[key,document.querySelector(`[data-home-space="${key}"]`)])),list=dialog.querySelector('[data-home-customizer-spaces]');
   let editing=false,gesture=null,frame=0,lastLayout=null,undoValue=null,armed=null;
   const animations=new WeakMap();
-  const headerOffset=()=>document.documentElement.classList.contains('workspace-frame')?72:54;
+  const headerOffset=()=>document.documentElement.classList.contains('workspace-frame')?92:54;
   const clone=value=>JSON.parse(JSON.stringify(value));
   const clamp=(n,min,max,fallback)=>Number.isFinite(Number(n))&&n!=null?Math.max(min,Math.min(max,Number(n))):fallback;
   document.body.classList.add('home-resizable');

@@ -11,13 +11,26 @@ test('selection follows real ARIA state, cleans detached views and honors reduce
   assert.match(source,/states\.delete\(group\)/);assert.match(source,/requestAnimationFrame\(flush\)/);
   assert.match(source,/reduced\.matches \|\| touring\(\)/);assert.match(source,/driver-active/);
 });
-test('reference typography stays local and preserves body font and branding',()=>{
-  const css=read('styles/workspace-chrome.css'),logo=read('assets/favicon.svg');
+test('reference display/body typography stays local and preserves Estudiemos branding',()=>{
+  const css=read('styles/typography.css'),logo=read('assets/favicon.svg');
   assert.match(css,/font-family:"Gabarito"/);assert.match(css,/font-display:swap/);assert.match(css,/\.\.\/assets\/fonts\/gabarito-latin\.woff2/);
-  assert.match(read('styles/typography.css'),/--font: "Plus Jakarta Sans"/);
+  assert.match(css,/--font: "Geist"/);assert.match(css,/font-family:"Geist"/);
+  assert.ok(read('assets/fonts/Geist-OFL.txt').includes('SIL OPEN FONT LICENSE'));
   assert.match(logo,/aria-label="Estudiemos"/);assert.match(logo,/stroke-linecap="round"/);
   assert.ok(read('assets/fonts/Gabarito-OFL.txt').includes('SIL OPEN FONT LICENSE'));
   assert.ok(fs.statSync(path.join(__dirname,'../assets/fonts/gabarito-latin.woff2')).size<40000);
+});
+test('compact defaults preserve explicit navigation preferences and use the same geometry at boot',()=>{
+  const theme=read('scripts/theme-init.js'),chrome=read('styles/workspace-chrome.css'),boot=read('scripts/home-boot.js');
+  assert.match(theme,/=== 'expanded' \? 'expanded' : 'collapsed'/);
+  assert.match(chrome,/--workspace-rail-width:68px/);assert.match(boot,/Math\.min\(1400,innerWidth-rail/);
+  assert.match(chrome,/font-family:var\(--font-ui\); font-size:14\.5px/);
+});
+test('home tools use a shared unframed canvas without discarding layout editing affordances',()=>{
+  const css=read('styles/workspace-chrome.css');
+  assert.match(css,/\[data-home-space\] \{ background:transparent; border-color:transparent/);
+  assert.match(css,/home-layout-editing .*\[data-home-space\] \{ border-color:var\(--border\)/);
+  assert.match(css,/font-size:44px; font-weight:900; line-height:46px/);
 });
 test('the optional interaction layer has no role in mounting or authenticating the app',()=>{
   const theme=read('scripts/theme-init.js');
