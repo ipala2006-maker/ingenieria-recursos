@@ -48,6 +48,16 @@
       for (const node of header.querySelectorAll('[data-nav-key]')) {
         const active = node.dataset.navKey === key;
         if (node.hasAttribute('data-nav-active') !== active) node.toggleAttribute('data-nav-active',active);
+        if (node.dataset.navKey === 'home') {
+          const clean = value => new URL(value, location.href).pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+          if (!key && clean(node.href) === clean(location.href)) node.setAttribute('aria-current', 'page');
+          else node.removeAttribute('aria-current');
+        }
+      }
+      const more = header.querySelector('.workspace-mobile-dock [data-workspace-menu-toggle]');
+      if (more) {
+        const active = more.getAttribute('aria-expanded') === 'true' || Boolean(key && !header.querySelector('.workspace-mobile-dock [data-nav-key="' + key + '"]'));
+        if (more.hasAttribute('data-nav-active') !== active) more.toggleAttribute('data-nav-active', active);
       }
     }
     function flush() {

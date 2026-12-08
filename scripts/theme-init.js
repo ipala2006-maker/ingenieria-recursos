@@ -105,10 +105,10 @@
     catch (_) { root.dataset.workspaceNavigation = 'collapsed'; }
     if (!/\/(?:instalar|404|amistad|consentimiento)(?:\.html)?\/?$/.test(location.pathname)) root.classList.add('workspace-frame');
     var frame = document.createElement('style'); frame.id = 'workspaceFrameMetrics';
-    frame.textContent = 'html.workspace-frame{--workspace-rail-width:232px;--workspace-caption-height:0px;--home-topbar-height:var(--workspace-caption-height)}html.workspace-frame.has-window-controls-overlay{--workspace-caption-height:env(titlebar-area-height,32px)}html.workspace-frame[data-workspace-navigation=collapsed]{--workspace-rail-width:68px}html.workspace-frame .topbar{position:fixed}html.workspace-frame body{padding-inline-start:var(--workspace-rail-width);padding-top:var(--workspace-caption-height)}@media(max-width:900px){html.workspace-frame{--workspace-rail-width:0px;--home-topbar-height:calc(64px + var(--workspace-caption-height))}html.workspace-frame body{padding-inline-start:0;padding-top:calc(64px + var(--workspace-caption-height))}}';
+    frame.textContent = 'html.workspace-frame{--workspace-rail-width:232px;--workspace-caption-height:0px;--workspace-dock-space:0px;--home-topbar-height:var(--workspace-caption-height)}html.workspace-frame.has-window-controls-overlay{--workspace-caption-height:env(titlebar-area-height,32px)}html.workspace-frame[data-workspace-navigation=collapsed]{--workspace-rail-width:68px}html.workspace-frame .topbar{position:fixed}html.workspace-frame body{padding-inline-start:var(--workspace-rail-width);padding-top:var(--workspace-caption-height)}@media(max-width:900px),(hover:none) and (pointer:coarse){html.workspace-frame{--workspace-rail-width:0px;--workspace-dock-space:calc(88px + env(safe-area-inset-bottom,0px));--home-topbar-height:calc(64px + var(--workspace-caption-height))}html.workspace-frame body{padding-inline-start:0;padding-top:calc(64px + var(--workspace-caption-height));padding-bottom:var(--workspace-dock-space)}}';
     document.head.appendChild(frame);
     // Reserve the final header box before deferred tools finish loading.
-    frame.textContent += 'html.workspace-ui.workspace-frame .topbar{inset:0 auto 0 0;width:var(--workspace-rail-width);height:100dvh}html.workspace-frame .topbar:not(.workspace-rail) .topbar__nav{visibility:hidden}@media(max-width:900px){html.workspace-ui.workspace-frame .topbar{inset:0 0 auto;width:100%;height:calc(64px + var(--workspace-caption-height))}}';
+    frame.textContent += 'html.workspace-ui.workspace-frame .topbar{inset:0 auto 0 0;width:var(--workspace-rail-width);height:100dvh}html.workspace-frame .topbar:not(.workspace-rail) .topbar__nav{visibility:hidden}@media(max-width:900px),(hover:none) and (pointer:coarse){html.workspace-ui.workspace-frame .topbar{inset:0 0 auto;width:100%;height:calc(64px + var(--workspace-caption-height))}}';
     var base = getRootPath();
     function unavailable() {
       root.dataset.workspaceChromeUnavailable = 'true';
@@ -116,13 +116,13 @@
       applyTheme(readTheme(), false);
     }
     var link = document.createElement('link'); link.rel = 'stylesheet';
-    link.href = base + 'styles/workspace-chrome.css?v=20261207'; link.onerror = unavailable; document.head.appendChild(link);
+    link.href = base + 'styles/workspace-chrome.css?v=20261208-dock'; link.onerror = unavailable; document.head.appendChild(link);
     var script = document.createElement('script'); script.defer = true;
-    script.src = base + 'scripts/workspace-chrome.js?v=20261207'; script.onerror = unavailable; document.head.appendChild(script);
+    script.src = base + 'scripts/workspace-chrome.js?v=20261208-dock'; script.onerror = unavailable; document.head.appendChild(script);
     var interactions = document.createElement('script'); interactions.defer = true;
-    interactions.src = base + 'scripts/workspace-interactions.js?v=20261207'; document.head.appendChild(interactions);
+    interactions.src = base + 'scripts/workspace-interactions.js?v=20261208-dock'; document.head.appendChild(interactions);
     var screens = document.createElement('script'); screens.defer = true;
-    screens.src = base + 'scripts/tool-screens.js?v=20261208'; document.head.appendChild(screens);
+    screens.src = base + 'scripts/tool-screens.js?v=20261208-dock'; document.head.appendChild(screens);
   }
 
   function installSpeculationRules() {

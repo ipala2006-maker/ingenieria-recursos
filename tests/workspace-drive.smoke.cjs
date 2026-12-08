@@ -122,7 +122,7 @@ const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)'
       await page.evaluate(owner=>{window.__pilotUser={id:owner,email:'estudiante@example.test'};window.dispatchEvent(new CustomEvent('estudiemos:account-change',{detail:{user:window.__pilotUser}}));},owner);await page.locator('[data-drive-settings]').waitFor();
       const existingCount=files.filter(item=>!item.trashed).length;
       await page.locator('[data-drive-settings]').click();await page.locator('[data-drive-disconnect]').click();await connect.waitFor();assert.equal(files.filter(item=>!item.trashed).length,existingCount,'Disconnect preserves files');
-      await page.goto(base+'/');await page.waitForLoadState('networkidle');await page.locator(width<500?'[data-home-view="space"]':'[data-drive-library-link]').waitFor();
+      await page.goto(base+'/');await page.waitForLoadState('networkidle');await page.locator(width<500?'.workspace-mobile-dock':'[data-drive-library-link]').waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       if(width===1440)assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'Restoring Mi espacio keeps the desktop board within its viewport');
       await page.screenshot({path:path.join(out,`${engine}-${width}-home.png`)});
@@ -136,12 +136,13 @@ const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)'
       await page.locator('.home-customizer__done').click();await page.locator('.home-layout-done').click();
       if(width<500){
         await page.evaluate(()=>history.replaceState({...history.state,estudiemosUi:'home-session'},'',location.href));
-        await page.locator('[data-home-view="space"]').click();await connect.waitFor();
+        await page.evaluate(()=>window.dispatchEvent(new CustomEvent('estudiemos:home-navigate',{detail:{view:'space'}})));await connect.waitFor();
         await page.evaluate(()=>window.dispatchEvent(new CustomEvent('estudiemos:cloud-restored')));
         assert.equal(await page.locator('[data-home-view="space"]').getAttribute('aria-selected'),'true','A stale Pomodoro history marker must not close Mi espacio');
-        await page.locator('[data-home-view="overview"]').click();
+        await page.locator('.workspace-mobile-dock [data-nav-key=home]').click();
       }
-      if(width<500)await page.locator('[data-home-view="space"]').click();else await page.locator('[data-drive-library-link]').click();await connect.waitFor();
+      if(width<500)await page.locator('[data-workspace-menu-toggle]').click();
+      await page.locator('[data-drive-library-link]').click();await connect.waitFor();
       enabled=false;await page.reload();await connect.waitFor();assert.equal(await connect.isEnabled(),false,'Missing deployment configuration never fakes a working connection');
       assert.deepEqual(errors,[]);console.log(`PASS ${engine} ${width}: existing Drive folders, read-only safety, failed initialization retry, refresh, home customization, stable mobile tabs, uploads and privacy`);
       await context.close();

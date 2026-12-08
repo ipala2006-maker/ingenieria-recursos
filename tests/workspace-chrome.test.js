@@ -34,3 +34,17 @@ test('motion polish uses stable real labels, local icons and one dialog entrance
   assert.match(boot,/headerOffset=framed\?92:54/);assert.match(layout,/page\.clientHeight-headerOffset\(\)-10/);
   for(const icon of ['timer','flame','user-round','message-square','download','bell'])assert.match(read('assets/icons/'+icon+'.svg'),/stroke-linecap="round"/);
 });
+
+test('mobile navigation exposes real labeled controls, safe insets and optional keyboard handling',()=>{
+  const source=read('scripts/workspace-chrome.js'),css=read('styles/workspace-chrome.css'),theme=read('scripts/theme-init.js'),boot=read('scripts/home-boot.js');
+  assert.match(source,/primary = \['home', 'calendar', 'note', 'classes'\]/);
+  assert.match(source,/dockOrigins\.set\(node/);assert.match(source,/origin\.parent\.insertBefore\(node/);
+  assert.match(source,/observer\.observe\(dock, observe\)/);assert.match(source,/visualViewport\?\.addEventListener\('resize'/);
+  assert.doesNotMatch(source,/addEventListener\(['"]touch|\.click\(\)/);
+  assert.match(css,/workspace-mobile-dock[^]*?grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(css,/workspace-nav-label\) \{ opacity:1!important; translate:none!important/);
+  assert.match(css,/workspace-keyboard-open .workspace-mobile-dock/);
+  for(const code of [source,theme,boot,css])assert.ok(code.includes('(hover:none) and (pointer:coarse)'));
+  assert.match(theme,/--workspace-dock-space:calc\(88px/);
+  assert.match(css,/workspace-tool-screen[^]*?var\(--workspace-dock-space\)/);
+});

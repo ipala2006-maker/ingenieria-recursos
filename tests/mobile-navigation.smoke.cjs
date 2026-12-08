@@ -27,6 +27,9 @@ const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)'
       await context.route('**/*',route=>{
         const url=new URL(route.request().url());
         if(url.origin!==base)return route.abort();
+        // Keep exercising the complete legacy home navigation when the optional
+        // workspace design fails to load. The dock has its own real-touch suite.
+        if(url.pathname==='/styles/workspace-chrome.css')return route.abort();
         if(!url.pathname.startsWith('/api/'))return route.continue();
         return route.fulfill({json:url.searchParams.get('drive')==='config'?{enabled:true,browseEnabled:true}:{enabled:false,connected:false}});
       });

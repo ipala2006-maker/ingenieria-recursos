@@ -34,3 +34,10 @@ test('screen surfaces are opaque, responsive and use three section accents witho
   assert.deepEqual([...new Set(colors)].sort(),['amber','blue','teal']);
   for(const color of ['blue','teal','rose','violet','amber'])assert.ok(css.includes('.timetable-color--'+color));
 });
+
+test('switching real navigation tools cannot mistake the previous close for browser Back',()=>{
+  const source=read('scripts/tool-screens.js');
+  assert.match(source,/if \(!navigating && !replaying && keyFromUrl\(\) === entry\.key\)/);
+  assert.match(source,/navigating = definitions\[next\] && active\?\.key !== next \? next : ''/);
+  assert.match(source,/restoring = ''; leaving = false; navigating = ''/);
+});
