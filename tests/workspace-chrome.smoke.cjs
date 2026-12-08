@@ -74,6 +74,8 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       assert.equal(await page.locator('.workspace-rail .brand__text').isVisible(),true);
       assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),theme==='dark'?'rgb(10, 10, 10)':'rgb(244, 245, 247)');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      const frames=await page.locator('.workspace-page [data-home-space]:not([data-home-space=shortcuts])').evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length).map(node=>{const style=getComputedStyle(node);return {radius:style.borderRadius,border:style.borderTopWidth,fill:style.backgroundColor};}));
+      for(const frame of frames){assert.equal(frame.radius,'22px');assert.equal(frame.border,'1px');assert.notEqual(frame.fill,'rgba(0, 0, 0, 0)');}
       if(await page.locator('body').evaluate(node=>node.classList.contains('home-board'))) {
         const boxes=await page.locator('[data-home-space]:not(.home-space-disabled)').evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length).map(node=>{const r=node.getBoundingClientRect();return {name:node.dataset.homeSpace,x:r.x,y:r.y,w:r.width,h:r.height};}));
         for(const box of boxes)assert.ok(box.x>=0&&box.y>=0&&box.x+box.w<=width+1&&box.y+box.h<=height+1,JSON.stringify(box));
@@ -183,6 +185,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
         const tool=page.locator('[data-home-space=focus]'),neighbor=page.locator('[data-home-space=progress]');
         const original=await tool.boundingBox(),untouched=await neighbor.boundingBox();
         const resize=await page.locator('[data-home-resize=focus][data-edge=se]').boundingBox();
+        assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('[data-home-resize]')?.dataset.homeResize,{x:resize.x+resize.width/2,y:resize.y+resize.height/2}),'focus','rounded corners must not block the resize handle');
         await page.mouse.move(resize.x+resize.width/2,resize.y+resize.height/2);await page.mouse.down();
         await page.mouse.move(resize.x+resize.width/2-40,resize.y+resize.height/2-40,{steps:6});await page.mouse.up();await page.waitForTimeout(320);
         assert.ok(Math.abs((await tool.boundingBox()).width-original.width+40)<2,'resizing remains continuous with the new heading offset');
