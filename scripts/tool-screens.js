@@ -13,7 +13,7 @@
     tools: ['herramientas', 'Herramientas del inicio', '[data-home-tools-open]', 'blue']
   };
   const entries = new Map();
-  let active = null, replaying = false, scheduled = false, restoring = '', leaving = false;
+  let active = null, replaying = false, scheduled = false, restoring = '', leaving = false, navigating = '';
   const enabled = () => document.documentElement.classList.contains('workspace-frame') &&
     document.documentElement.dataset.workspaceChromeUnavailable !== 'true' &&
     !document.querySelector('[data-desktop-widget-host]') && !window.EstudiemosOnboarding?.isActive();
@@ -50,7 +50,9 @@
   }
   function closed(entry) {
     if (active !== entry || visible(entry)) return;
-    if (!replaying && keyFromUrl() === entry.key) { back(); return; }
+    // WebKit can deliver mutation callbacks between delegated click listeners.
+    // A tool switch is not a request to go Back when its previous surface closes.
+    if (!navigating && !replaying && keyFromUrl() === entry.key) { back(); return; }
     active = null; entry.cleanup?.(); entry.node.classList.remove('workspace-tool-screen'); render();
   }
   function decorate(entry) {
@@ -98,7 +100,7 @@
     if (active !== entry) deactivate();
     decorate(entry);
     active = entry;
-    restoring = ''; leaving = false;
+    restoring = ''; leaving = false; navigating = '';
     node.dataset.screenAccent = definitions[key][3]; node.classList.add('workspace-tool-screen');
     if (node instanceof HTMLDialogElement && !node.open) node.show();
     if (!replaying && keyFromUrl() !== key) {
@@ -135,6 +137,9 @@
       event.preventDefault(); event.stopImmediatePropagation(); back();
     }, true);
     document.addEventListener('click', event => {
+      const target = event.target.closest('.workspace-rail [data-nav-key]');
+      const next = target?.dataset.navKey;
+      navigating = definitions[next] && active?.key !== next ? next : '';
       const home = event.target.closest('.workspace-rail [data-nav-key=home],.workspace-rail .brand');
       if (!home || !active || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       replaying = true; deactivate(); replaying = false;

@@ -9,7 +9,7 @@
     const header = document.querySelector('.topbar');
     if (!header || window.EstudiemosWorkspaceNav || document.querySelector('[data-desktop-widget-host]')) return;
     const html = document.documentElement;
-    const mobile = matchMedia('(max-width:900px)');
+    const mobile = matchMedia('(max-width:900px), (hover:none) and (pointer:coarse)');
     const teacher = document.body.classList.contains('teacher-workspace');
     const nav = header.querySelector('.topbar__nav');
     if (!nav) return;
@@ -19,6 +19,7 @@
     nav.setAttribute('aria-label', 'Herramientas de Estudiemos');
     let open = false, preview = false, frame = 0;
     const inertBefore = new Map();
+    const dockOrigins = new Map();
     const sections = new Map();
     const labels = [
       ['organize', 'Organizaci\u00f3n'], ['study', 'Estudiar'],
@@ -43,7 +44,8 @@
       if (icon.dataset.source !== url) { icon.style.setProperty('--workspace-icon', 'url("' + url + '")'); icon.dataset.source = url; }
       let label = node.querySelector('.workspace-nav-label');
       if (!label) { label = document.createElement('span'); label.className = 'workspace-nav-label'; node.append(label); }
-      if (label.textContent !== node.dataset.navLabel) label.textContent = node.dataset.navLabel;
+      const text = mobile.matches && node.dataset.navKey === 'calendar' ? 'Agenda' : node.dataset.navLabel;
+      if (label.textContent !== text) label.textContent = text;
     }
     const mark = header.querySelector('.brand__mark');
     if (mark) {
@@ -68,8 +70,14 @@
     header.append(pin);
     const accountSlot = document.createElement('div'); accountSlot.className = 'workspace-nav-account';
     header.append(accountSlot);
+    const dock = document.createElement('nav'); dock.className = 'workspace-mobile-dock';
+    dock.setAttribute('aria-label', 'Navegaci\u00f3n principal'); header.append(dock);
+    const moreLabel = document.createElement('span'); moreLabel.className = 'workspace-more-label';
+    moreLabel.textContent = 'M\u00e1s'; toggle.append(moreLabel);
+    const moreTitle = document.createElement('h2'); moreTitle.className = 'workspace-more-title';
+    moreTitle.textContent = 'Tus herramientas'; nav.prepend(moreTitle);
     for (const [key, label] of labels) {
-      const section = document.createElement('div'); section.className = 'workspace-nav-group';
+      const section = document.createElement('div'); section.className = 'workspace-nav-group'; section.dataset.navSection = key;
       const title = document.createElement('p'); title.className = 'workspace-nav-heading'; title.textContent = label;
       section.append(title); sections.set(key, section); nav.append(section);
     }
@@ -108,11 +116,38 @@
       ['.about-top-btn', 'Acerca de Estudiemos', 'personal', 'about']
     ];
     function path(url) { return new URL(url, root).pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'; }
+    const primary = ['home', 'calendar', 'note', 'classes'];
+    function arrange() {
+      if (mobile.matches) {
+        // Move the original controls, preserving their listeners and user activation.
+        for (const [index, key] of primary.entries()) {
+          let node = header.querySelector('[data-nav-key="' + key + '"]');
+          if (!node) {
+            node = link(key === 'calendar' ? 'Calendario' : key === 'note' ? 'Anotar' : 'C\u00e1tedras', icons[key], './?pantalla=' + ({calendar:'calendario',note:'anotar',classes:'catedras'}[key]), 'organize', key);
+            node.dataset.dockFallback = '';
+          }
+          if (node.parentElement !== dock && !node.hasAttribute('data-dock-fallback')) dockOrigins.set(node, {parent:node.parentNode,next:node.nextSibling});
+          if (dock.children[index] !== node) dock.insertBefore(node, dock.children[index] || null);
+        }
+        if (toggle.parentElement !== dock) dock.append(toggle);
+        if (accountSlot.parentElement !== nav) nav.insertBefore(accountSlot, moreTitle.nextSibling);
+      } else {
+        for (const node of [...dock.children].reverse()) {
+          if (node === toggle) { nav.before(toggle); continue; }
+          if (node.hasAttribute('data-dock-fallback')) { node.remove(); continue; }
+          const origin = dockOrigins.get(node);
+          if (origin?.parent.isConnected) origin.parent.insertBefore(node, origin.next?.parentNode === origin.parent ? origin.next : null);
+          else sections.get(node.dataset.navKey === 'classes' ? 'together' : 'organize').append(node);
+          dockOrigins.delete(node);
+        }
+        if (accountSlot.parentElement !== header) header.append(accountSlot);
+      }
+    }
     function collect() {
       frame = 0;
-      const incoming = [...nav.children, ...nav.querySelectorAll('.workspace-nav-group > button:not([data-nav-label]),.workspace-nav-group > a[href]:not([data-nav-label])')];
+      const incoming = [...nav.children, ...header.querySelectorAll('.workspace-nav-group > button:not([data-nav-label]),.workspace-nav-group > a[href]:not([data-nav-label]),.workspace-mobile-dock > button:not([data-nav-label]):not([data-workspace-menu-toggle])')];
       for (const child of incoming) {
-        if (child.classList.contains('workspace-nav-group')) continue;
+        if (child.classList.contains('workspace-nav-group') || child === accountSlot || child === moreTitle) continue;
         const definition = definitions.find(([selector]) => child.matches(selector));
         let label, section, key;
         if (definition) [, label, section, key] = definition;
@@ -122,7 +157,7 @@
           key = target === path('planificador') ? 'planner' : target === path('about') ? 'about' : '';
           label = child.textContent.trim(); section = key === 'about' ? 'personal' : 'organize';
         } else { sections.get('personal').append(child); continue; }
-        if (key) for (const previous of nav.querySelectorAll('[data-nav-key="' + key + '"]')) if (previous !== child) previous.remove();
+        if (key) for (const previous of header.querySelectorAll('[data-nav-key="' + key + '"]')) if (previous !== child) previous.remove();
         child.dataset.navLabel = label; if (key) child.dataset.navKey = key;
         // Keep the real controls and their listeners; only add presentation metadata.
         if (!child.querySelector('svg,img')) child.prepend(image(key === 'planner' ? 'calendar-days' : 'book-open'));
@@ -132,17 +167,19 @@
         }
         (key === 'account' ? accountSlot : sections.get(section)).append(child);
       }
+      for (const node of header.querySelectorAll('[data-nav-label]')) decorate(node);
+      arrange();
+      for (const node of dock.querySelectorAll('[data-nav-label]')) if (!node.querySelector('.workspace-nav-label')) decorate(node);
       for (const section of sections.values()) {
         const hidden = ![...section.children].some(node => node.matches('[data-nav-label]') && !node.hidden && !node.hasAttribute('data-release-unavailable'));
         if (section.hidden !== hidden) section.hidden = hidden;
       }
-      for (const node of header.querySelectorAll('[data-nav-label]')) decorate(node);
       active();
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(collect); }
     function active(view) {
-      for (const node of nav.querySelectorAll('a[data-nav-key]')) {
-        const current = path(node.href) === path(location.href);
+      for (const node of header.querySelectorAll('a[data-nav-key]')) {
+        const current = !html.dataset.workspaceScreen && path(node.href) === path(location.href);
         if (current) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
       }
       const inbox = nav.querySelector('[data-nav-key="inbox"]');
@@ -169,6 +206,7 @@
       toggle.setAttribute('aria-expanded', String(mobile.matches ? open : pinned));
       const label = mobile.matches ? open ? 'Cerrar herramientas' : 'Abrir herramientas' : pinned ? 'Contraer herramientas' : 'Expandir herramientas';
       toggle.setAttribute('aria-label', label); toggle.title = label;
+      if (toggle.hasAttribute('data-nav-active') !== (mobile.matches && open)) toggle.toggleAttribute('data-nav-active', mobile.matches && open);
       pin.setAttribute('aria-pressed', String(pinned));
       pin.title = pinned ? 'Contraer herramientas' : 'Mantener herramientas abiertas';
     }
@@ -205,17 +243,28 @@
       if (!mobile.matches || open) return;
       queueMicrotask(() => { if (document.activeElement === document.body) toggle.focus({preventScroll:true}); });
     }, true);
-    mobile.addEventListener('change', () => { open = false; render(); });
+    mobile.addEventListener('change', () => { open = false; collect(); render(); });
     window.addEventListener('pageshow', () => { setOpen(false); active(); });
     window.addEventListener('popstate', () => { setOpen(false); active(); });
     window.addEventListener('estudiemos:home-view', event => active(event.detail?.view));
     window.addEventListener('estudiemos:onboarding-finished', () => { preview = false; render(); });
     const observer = new MutationObserver(schedule);
     const observe = {childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-release-unavailable']};
-    observer.observe(nav, observe); observer.observe(accountSlot, observe);
+    observer.observe(nav, observe); observer.observe(accountSlot, observe); observer.observe(dock, observe);
+    // Hide the dock only while a software keyboard actually reduces the visual viewport.
+    function keyboard() {
+      const viewport = window.visualViewport;
+      const editing = document.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');
+      const shown = mobile.matches && editing && viewport && innerHeight - viewport.height - viewport.offsetTop > 120;
+      html.classList.toggle('workspace-keyboard-open', Boolean(shown));
+    }
+    window.visualViewport?.addEventListener('resize', keyboard, {passive:true});
+    window.visualViewport?.addEventListener('scroll', keyboard, {passive:true});
+    document.addEventListener('focusin', keyboard);
+    document.addEventListener('focusout', () => queueMicrotask(keyboard));
     collect(); render();
     window.EstudiemosWorkspaceNav = Object.freeze({
-      preview(target) { const next = Boolean(target && header.contains(target)); if (preview === next) return; preview = next; render(); },
+      preview(target) { const next = Boolean(target && (mobile.matches ? nav.contains(target) : header.contains(target))); if (preview === next) return; preview = next; render(); },
       close() {
         setOpen(false);
         if (!mobile.matches && html.dataset.workspaceNavigation === 'collapsed') header.dataset.workspaceDismissed = 'true';

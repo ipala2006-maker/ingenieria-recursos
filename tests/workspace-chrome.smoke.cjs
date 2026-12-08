@@ -60,7 +60,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
         assert.ok(box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=width+1&&box.y+box.height<=height+1,JSON.stringify(box));
       };
       const action=async selector=>{
-        if(width<=900) {
+        if(width<=900 && !await page.locator('.topbar '+selector).isVisible()) {
           const toggle=page.locator('[data-workspace-menu-toggle]');
           if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
           await page.waitForFunction(()=>document.documentElement.classList.contains('workspace-menu-open'));
@@ -120,7 +120,8 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
         assert.equal(await page.locator('main').evaluate(node=>node.inert),true);
         assert.equal(await page.evaluate(()=>getComputedStyle(document.body).overflow),'hidden');
         await page.waitForFunction(()=>document.getElementById('workspaceNavigation').getBoundingClientRect().left>=-1);
-        assert.ok((await page.locator('#workspaceNavigation').boundingBox()).height>=height-128,'drawer uses the viewport, not the header containing block');
+        const sheet=await page.locator('#workspaceNavigation').boundingBox(),dock=await page.locator('.workspace-mobile-dock').boundingBox();
+        assert.ok(sheet.height>=200&&sheet.y>=64&&sheet.y+sheet.height<=dock.y,'More fits above the bottom dock and below the header');
         assert.equal(await page.locator('#workspaceNavigation').evaluate(node=>getComputedStyle(node).flexWrap),'nowrap','tool groups cannot wrap into clipped columns');
         await fit(page.locator('#workspaceNavigation')); await shot('tools');
         await page.locator('[data-workspace-menu-toggle]').press('Escape');

@@ -26,7 +26,7 @@ const path=require('node:path');
       await page.waitForFunction(()=>window.EstudiemosScreens&&window.EstudiemosWorkspaceNav&&window.EstudiemosClasses&&document.querySelector('.pomodoro-menu')&&document.querySelector('.friends-dialog')&&document.querySelector('.account-shell'));
       const prefix=(safari?'webkit':'chrome')+'-'+width;
       const action=async selector=>{
-        if(width<=900){
+        if(width<=900&&!await page.locator('.topbar '+selector).isVisible()){
           if(await page.locator('[data-workspace-menu-toggle]').getAttribute('aria-expanded')!=='true')await page.locator('[data-workspace-menu-toggle]').click();
           await page.waitForFunction(()=>document.documentElement.classList.contains('workspace-menu-open'));
         }
