@@ -196,7 +196,7 @@ const workerOrigin='https://estudiemos.estudiemos-services.workers.dev';
     await secondPage.waitForFunction(()=>document.querySelector('[data-class-calendar-visible]')?.checked);
     assert.ok(await secondPage.evaluate(date=>EstudiemosClasses.events(date).length>0,today),'Re-enabling is reflected on the second device');
     await secondDevice.close();
-    await sp.waitForFunction(on=>{const el=document.querySelector('[data-class-calendar-visible]');return getComputedStyle(el).backgroundColor===on&&getComputedStyle(el,'::before').transform==='matrix(1, 0, 0, 1, 16, 0)';},onColor);
+    await sp.waitForFunction(on=>{const el=document.querySelector('[data-class-calendar-visible]');return getComputedStyle(el).backgroundColor===on&&getComputedStyle(el,'::after').transform==='matrix(1, 0, 0, 1, 16, 0)';},onColor);
     await sp.screenshot({path:path.join(out,`${process.env.TEST_WEBKIT?'webkit':'chrome'}-student-dates.png`)});
     for(const page of[tp,sp])assert.equal(await page.locator('.classroom-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'No dialog overflow');
     await sp.locator('[data-class-calendar]').click();await sp.locator('[data-calendar-reader]').waitFor({state:'visible'});const calendar=sp.locator('[data-calendar-reader]');await calendar.locator('[data-calendar-class]').waitFor();assert.equal(await calendar.locator('[data-calendar-edit-entry]').count(),0);assert.equal(await calendar.locator('[data-calendar-day-items]').innerText().then(text=>text.includes('Parcial de física')),true);

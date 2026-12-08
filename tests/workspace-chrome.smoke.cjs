@@ -127,8 +127,8 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       await action('[data-quick-note-open]');
       const note=page.locator('[data-quick-panel=note]');await note.waitFor({state:'visible'});await fit(note.locator('.quick-panel'));
       assert.equal(await note.locator('.quick-note-preview').isVisible(),width>900,'desktop summary does not crowd compact screens');
-      assert.equal(await note.locator('[name=title]').evaluate(node=>getComputedStyle(node).borderRadius),'999px');
-      assert.equal(await note.locator('[name=title]').evaluate(node=>getComputedStyle(node).fontWeight),'400');
+      assert.equal(await note.locator('[name=title]').evaluate(node=>getComputedStyle(node).borderRadius),'18px');
+      assert.equal(await note.locator('[name=title]').evaluate(node=>getComputedStyle(node).fontWeight),'700');
       if(width<=900){const close=await note.locator('[data-quick-panel-close]').boundingBox();assert.ok(close.width>=44&&close.height>=44,'mobile dismissal keeps a comfortable touch target');}
       await note.locator('[name=title]').fill('Preparar las dudas para la pr\u00f3xima clase');
       await page.waitForFunction(()=>document.querySelector('[data-note-preview-title]').textContent===document.querySelector('[data-quick-note-form] [name=title]').value);

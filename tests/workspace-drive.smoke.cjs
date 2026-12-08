@@ -73,6 +73,8 @@ const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)'
       connected=true;await page.goto(base+'/mi-espacio.html?drive=connected');
       failConfig=1;await page.reload();await page.locator('[data-drive-retry]').waitFor();assert.equal(await page.getByText('Conexión en preparación',{exact:true}).count(),0);await page.locator('[data-drive-retry]').click();
       const body=page.locator('[data-workspace-items]');await body.getByText('Gu\u00eda de ejercicios.pdf',{exact:true}).waitFor();
+      assert.equal(await body.locator('[data-workspace-open=root-pdf-file]').evaluate(node=>node.closest('article').dataset.fileKind),'pdf');
+      assert.equal(await body.locator('[data-workspace-open=root-folder-file]').evaluate(node=>node.closest('article').dataset.fileKind),'folder');
       assert.equal(await page.locator('[data-drive-library-link]').getAttribute('aria-current'),'page');
       assert.ok(await page.locator('.drive-quota').isVisible());assert.equal(Math.round(await page.locator('.drive-quota').evaluate(el=>el.value)),13);
       assert.ok(requests.some(request=>new URL(request.url).searchParams.get('fields')?.includes('capabilities(canEdit)')));
