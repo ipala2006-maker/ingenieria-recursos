@@ -14,7 +14,7 @@
   (standalone?document.querySelector('#teacherWorkspace'):document.body).append(dialog);
   const q=selector=>dialog.querySelector(selector),main=q('.classroom-main');
   const isOpen=()=>standalone?!dialog.hidden:dialog.open;
-  const showHost=()=>{if(standalone)dialog.hidden=false;else if(!dialog.open)dialog.showModal();};
+  const showHost=()=>{if(standalone)dialog.hidden=false;else if(!window.EstudiemosScreens?.open(dialog,'classes',closeHost)&&!dialog.open)dialog.showModal();};
   const closeHost=()=>{if(standalone){dialog.hidden=true;onClose();}else dialog.close();};
   const courses=()=>{const list=api.snapshot()?.classes||[];return standalone?list.filter(course=>rules.isOwner(course)):list;};
   const current=()=>courses().find(item=>item.id===selected);

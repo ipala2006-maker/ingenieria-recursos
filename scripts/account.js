@@ -328,7 +328,7 @@
   function bindAccountEvents() {
     document.addEventListener("click", (event) => {
       if (event.target.closest("[data-account-open]")) openDialog();
-      if (event.target.closest("[data-account-close]") || event.target === document.querySelector(".account-shell")) closeDialog();
+      if (event.target.closest("[data-account-close]") || (event.target === document.querySelector(".account-shell") && !window.EstudiemosScreens?.isActive(event.target))) closeDialog();
       if (event.target.closest("[data-account-signup]")) signUp();
       if (event.target.closest("[data-account-reset]")) openRecovery();
       if (event.target.closest("[data-account-course-mode]")) {
@@ -2358,8 +2358,8 @@
     if (!shell.open) accountReturnFocus = document.activeElement;
     shell.hidden = false;
     shell.setAttribute("aria-hidden", "false");
-    // A native top-layer dialog remains usable above any alarm or calendar editor.
-    if (!shell.open) shell.showModal();
+    const screen = window.EstudiemosScreens?.open(shell, 'account', closeDialog);
+    if (!screen && !shell.open) shell.showModal();
     document.body.classList.add("account-open");
     const invitation = courseInvitation();
     const accountIntro = shell.querySelector('.account-intro');

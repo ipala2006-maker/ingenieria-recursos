@@ -149,7 +149,11 @@
       if (inbox) inbox.toggleAttribute('data-nav-active', view === 'inbox');
     }
     function lock(on) {
-      for (const main of document.querySelectorAll('body > main,body > footer')) {
+      if (!on) {
+        for (const [main, before] of inertBefore) main.inert = before;
+        inertBefore.clear(); return;
+      }
+      for (const main of document.querySelectorAll('body > main,body > footer,body > .workspace-tool-screen')) {
         if (on) { if (!inertBefore.has(main)) inertBefore.set(main, main.inert); main.inert = true; }
         else if (inertBefore.has(main)) { main.inert = inertBefore.get(main); inertBefore.delete(main); }
       }

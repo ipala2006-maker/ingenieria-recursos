@@ -171,7 +171,7 @@
   function next() { go(current+1); }
   async function start(manual = false) {
     if (active || starting || !ready()) return false;
-    if (manual) click('[data-account-close]');
+    if (manual && !window.EstudiemosScreens?.reset()) click('[data-account-close]');
     if (occupied()) return false;
     pending = true;
     if (privacy !== 'ready') return false;

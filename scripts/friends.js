@@ -177,7 +177,7 @@
   }
   function confirmAction(action,person){if(confirm(action==='block'?`¿Bloquear a ${person.name}? Se quitará la amistad y no podrá enviarte solicitudes.`:`¿Quitar a ${person.name} de tus amigos?`))refresh(action,{id:person.id},action==='block'?'Usuario bloqueado.':'Amigo eliminado.');}
   async function open(){
-    if(!dialog.open){lastFocus=document.activeElement;dialog.showModal();}
+    if(!dialog.open){lastFocus=document.activeElement;if(!window.EstudiemosScreens?.open(dialog,'friends',()=>dialog.close()))dialog.showModal();}
     await account()?.whenReady?.();await refresh();
   }
   q('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>lastFocus?.focus());

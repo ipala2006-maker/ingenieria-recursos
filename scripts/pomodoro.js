@@ -683,7 +683,7 @@
       renderStreakChart();
       return;
     }
-    if (isStreakOpen() && streakMenu && !streakMenu.contains(event.target)) closeStreakMenu();
+    if (isStreakOpen() && streakMenu && !streakMenu.contains(event.target) && !window.EstudiemosScreens?.isActive(document.querySelector('.streak-menu'))) closeStreakMenu();
 
     if (!menu) return;
     const closeButton = event.target.closest("[data-pomodoro-close]");
@@ -708,7 +708,7 @@
     else if (ambientButton) toggleAmbient();
     else if (deviceAlertsButton) requestDeviceAlerts();
     else if (event.target.closest("[data-pomodoro-alarm-preview]")) previewAlarm();
-    else if (isOpen() && !isMobileFloating() && !menu.contains(event.target)) closeMenu();
+    else if (isOpen() && !isMobileFloating() && !menu.contains(event.target) && !window.EstudiemosScreens?.isActive(menu)) closeMenu();
   }
 
   function handleMenuChange(event) {
@@ -825,6 +825,7 @@
     document.body.classList.add("pomodoro-open");
     document.querySelector(".pomodoro-menu")?.setAttribute("aria-hidden", "false");
     document.querySelector("[data-pomodoro-open]")?.setAttribute("aria-expanded", "true");
+    window.EstudiemosScreens?.open(document.querySelector('.pomodoro-menu'), 'pomodoro', closeMenu);
     placeMenu();
     render();
     prepareFocusDepth();
@@ -850,6 +851,7 @@
     document.body.classList.add("streak-open");
     document.querySelector(".streak-menu")?.setAttribute("aria-hidden", "false");
     document.querySelector("[data-streak-open]")?.setAttribute("aria-expanded", "true");
+    window.EstudiemosScreens?.open(document.querySelector('.streak-menu'), 'progress', closeStreakMenu);
     renderStreakMenu();
     requestAnimationFrame(placeStreakMenu);
   }
@@ -895,6 +897,7 @@
 
   function toggleMobileFloating() {
     setMobileFloating(!isMobileFloating());
+    if (!isMobileFloating() && isOpen()) window.EstudiemosScreens?.open(document.querySelector('.pomodoro-menu'), 'pomodoro', closeMenu);
     if (!isOpen()) openMenu();
     else placeMenu();
   }
@@ -910,7 +913,7 @@
       button.setAttribute("aria-label", active ? "Expandir temporizador" : "Minimizar temporizador");
       button.title = active ? "Volver al temporizador completo" : "Usar como ventana flotante";
     }
-    if (active) closeConfigPanel();
+    if (active) { window.EstudiemosScreens?.release(menu); closeConfigPanel(); }
     try { localStorage.setItem(MOBILE_FLOATING_KEY, active ? "true" : "false"); } catch (error) {}
   }
 
@@ -1016,6 +1019,7 @@
     if (supportsMobileFloating()) {
       if (isMobileFloating()) {
         setMobileFloating(false);
+        window.EstudiemosScreens?.open(document.querySelector('.pomodoro-menu'), 'pomodoro', closeMenu);
         placeMenu();
         return;
       }

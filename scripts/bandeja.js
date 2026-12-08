@@ -544,6 +544,7 @@
     });
 
     window.addEventListener("popstate", (event) => {
+      if (window.EstudiemosScreens?.enabled()) return;
       if (event.state?.estudiemosUi === "agenda") {
         openAgendaBoard({ history: false });
       } else if (document.body.classList.contains("agenda-open")) {
@@ -588,6 +589,7 @@
   }
 
   function shouldCloseAgendaBoard(event) {
+    if (window.EstudiemosScreens?.isActive(document.querySelector('.agenda-board'))) return false;
     if (event.target.closest('dialog')) return false;
     if (!document.body.classList.contains("agenda-open")) return false;
     if (event.target.closest(".agenda-board__panel")) return false;
@@ -608,7 +610,8 @@
     const wasOpen = document.body.classList.contains("agenda-open");
     document.body.classList.add("agenda-open");
     document.querySelector(".agenda-board")?.setAttribute("aria-hidden", "false");
-    if (!wasOpen && options.history !== false && history.state?.estudiemosUi !== "agenda") {
+    const screen = window.EstudiemosScreens?.open(document.querySelector('.agenda-board'), 'calendar', () => closeAgendaBoard({history:false}));
+    if (!screen && !wasOpen && options.history !== false && history.state?.estudiemosUi !== "agenda") {
       history.pushState({ ...(history.state || {}), estudiemosUi: "agenda" }, "", location.href);
     }
     if (document.getElementById("agendaDate")) document.getElementById("agendaDate").value = selectedAgendaDate;
@@ -617,6 +620,7 @@
   }
 
   function closeAgendaBoard(options = {}) {
+    if (options.history !== false && window.EstudiemosScreens?.isActive(document.querySelector('.agenda-board'))) return window.EstudiemosScreens.back();
     if (options.history !== false && history.state?.estudiemosUi === "agenda") {
       history.back();
       return;
