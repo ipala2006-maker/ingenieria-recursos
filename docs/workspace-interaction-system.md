@@ -10,7 +10,7 @@ third-party branding, mascot or private account content was imported.
 
 | Reference pattern | Estudiemos implementation |
 | --- | --- |
-| Gabarito headings and rounded outline symbols | Local variable Gabarito, existing body font, rounded Lucide icons and Estudiemos' own Sigma mark |
+| Gabarito headings and rounded outline symbols | Local variable Gabarito, Geist home text, system UI/control text, rounded Lucide icons and Estudiemos' own Sigma mark |
 | Persistent navigation during section changes | Native cross-document view-transition names for the existing rail and main, with ordinary navigation as fallback |
 | Soft shared selection highlight | One CSS indicator following actual ARIA states in Calendar, Files, charts, Friends and Classroom tabs |
 | Side detail sheet | Desktop Account sheet, keeping native modal focus, Escape, scroll containment and session handling |
@@ -27,6 +27,9 @@ detached groups. No animation library is added.
 
 The display font is a same-origin 34KB variable WOFF2 with font-display swap and
 an included SIL OFL license. Its failure falls back to the existing body font.
+Geist is also served locally with its SIL OFL license; the initial preload now
+targets Geist rather than downloading an unused Jakarta font. Jakarta remains a
+fallback for older views and unavailable font assets.
 The optional interaction script can fail without disabling the original tools.
 Native widget pages are not opted into the workspace design. Reduced motion and
 tutorial previews suppress the new selection/content effects.

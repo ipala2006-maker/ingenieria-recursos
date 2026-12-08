@@ -5,8 +5,8 @@
 
 :root {
   color-scheme: dark;
-  --page: #090c10; --surface: #151a21; --ink: #f3f5f8; --muted: #adb5c2;
-  --line: #2a313b; --accent: #90b5ff; --danger: #ff919d;
+  --page: #0a0a0a; --surface: #19191c; --ink: #f8fafc; --muted: #a1a1a1;
+  --line: #ffffff1a; --accent: #7aa7ff; --danger: #ff919d;
   --blue: #9bc2ff; --teal: #8bd9c1; --violet: #cdb9fa; --rose: #f7aebb; --amber: #eaca8b;
 }
 :root[data-theme="light"] {

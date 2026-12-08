@@ -18,6 +18,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       const errors=[],requests=[];
       await context.addInitScript(theme=>{
         localStorage.setItem('estudiemos_theme',theme);
+        if(!localStorage.getItem('estudiemos_workspace_navigation_v1'))localStorage.setItem('estudiemos_workspace_navigation_v1','expanded');
         localStorage.setItem('estudiemos_onboarding_v1','{"status":"completed"}');
         localStorage.setItem('estudiemos_home_layout_local',JSON.stringify({version:5,preset:'custom',visible:{focus:true,progress:true,assistant:false,workspace:true,classes:true,calendar:true,inbox:true,shortcuts:false}}));
         const supports=HTMLScriptElement.supports?.bind(HTMLScriptElement);
@@ -41,6 +42,8 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       await page.waitForTimeout(250);
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.locator('h1').evaluate(node=>getComputedStyle(node).fontFamily.includes('Gabarito')),true);
+      assert.equal(await page.locator('h1').evaluate(node=>getComputedStyle(node).fontWeight),'900');
+      assert.equal(await page.evaluate(()=>document.fonts.check('900 44px Gabarito')&&document.fonts.check('400 16px Geist')),true);
       const prefix=(safari?'webkit':'chrome')+'-'+width;
       const shot=async name=>{
         await page.waitForFunction(()=>[...document.querySelectorAll('dialog[open]')].every(node=>Number(getComputedStyle(node).opacity)>=.99));
@@ -68,7 +71,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       assert.equal(await page.locator('[data-pomodoro-open]').count(),1);
       assert.equal(await page.locator('.workspace-rail [data-general-ai-open]').isVisible(),false,'navigation must not resurrect disabled tools');
       assert.equal(await page.locator('.workspace-rail .brand__text').isVisible(),true);
-      assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),theme==='dark'?'rgb(9, 12, 16)':'rgb(244, 245, 247)');
+      assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),theme==='dark'?'rgb(10, 10, 10)':'rgb(244, 245, 247)');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       if(await page.locator('body').evaluate(node=>node.classList.contains('home-board'))) {
         const boxes=await page.locator('[data-home-space]:not(.home-space-disabled)').evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length).map(node=>{const r=node.getBoundingClientRect();return {name:node.dataset.homeSpace,x:r.x,y:r.y,w:r.width,h:r.height};}));
@@ -86,7 +89,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
           const icon=node.querySelector('.workspace-nav-icon').getBoundingClientRect(),label=node.querySelector('.workspace-nav-label').getBoundingClientRect(),style=getComputedStyle(node);
           return {key:node.dataset.navKey,delta:Math.abs(icon.y+icon.height/2-label.y-label.height/2),size:style.fontSize,font:style.fontFamily,mask:getComputedStyle(node.querySelector('.workspace-nav-icon')).maskImage};
         }));
-        for(const row of alignment){assert.ok(row.delta<1,JSON.stringify(row));assert.equal(row.size,'14px');assert.notEqual(row.mask,'none');}
+        for(const row of alignment){assert.ok(row.delta<1,JSON.stringify(row));assert.equal(row.size,'14.5px');assert.notEqual(row.mask,'none');}
         assert.equal(new Set(alignment.map(row=>row.font)).size,1,'labels use one font, not generated pseudo-content');
         // Late account/theme rendering must not erase the unified label and icon.
         await page.locator('[data-account-open]').evaluate(node=>node.querySelector('.workspace-nav-label').remove());
@@ -95,9 +98,9 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
         const content=await page.locator('.workspace-page').boundingBox();
         assert.ok(content.x>=232,'pinned navigation does not overlap the tools');
         if(width===1024)assert.ok(content.y>=32,'Windows window controls retain their own caption area');
-        await page.locator('[data-workspace-menu-toggle]').click();
+        await page.locator('.workspace-nav-pin').click();
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.workspaceNavigation),'collapsed');
-        await page.locator('[data-workspace-menu-toggle]').evaluate(node=>node.blur());await page.mouse.move(width-5,10);await page.waitForTimeout(350);
+        await page.locator('.workspace-nav-pin').evaluate(node=>node.blur());await page.mouse.move(width-5,10);await page.waitForTimeout(350);
         const collapsed=await page.locator('[data-nav-key=home] .workspace-nav-icon').boundingBox();
         assert.ok(Math.abs(before.y-collapsed.y)<1,'collapsing the sidebar cannot move the icon rows vertically');
         await page.locator('[data-nav-key=home]').hover();await page.waitForTimeout(350);
@@ -107,7 +110,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
         await shot('expanded');await page.mouse.move(width-5,10);
         await page.reload();await page.waitForFunction(()=>window.EstudiemosWorkspaceNav&&window.EstudiemosStudy);
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.workspaceNavigation),'collapsed');
-        await page.locator('[data-workspace-menu-toggle]').click();
+        await page.locator('.workspace-nav-pin').click();
         await page.waitForTimeout(200);
       } else {
         await page.locator('[data-workspace-menu-toggle]').click();
@@ -187,7 +190,18 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       console.log('PASS '+prefix+' '+theme+': navigation, pin persistence, touch/focus, notes, timer, classes, friends, calendar, customization, account, Drive, public information');
       await context.close();
     }
-    for(const blocked of ['/scripts/workspace-chrome.js','/styles/workspace-chrome.css','/scripts/workspace-interactions.js','/assets/fonts/gabarito-latin.woff2']) {
+    const fresh=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'}),freshPage=await fresh.newPage();
+    await fresh.addInitScript(()=>localStorage.setItem('estudiemos_onboarding_v1','{"status":"completed"}'));
+    await fresh.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+    await freshPage.goto(base);await freshPage.waitForFunction(()=>window.EstudiemosWorkspaceNav&&window.EstudiemosHomeCustomizer);
+    await freshPage.evaluate(()=>document.fonts.ready);await freshPage.mouse.move(1000,100);
+    assert.equal(await freshPage.locator('html').getAttribute('data-workspace-navigation'),'collapsed');
+    assert.equal(Math.round((await freshPage.locator('.workspace-rail').boundingBox()).width),68);
+    assert.equal(await freshPage.locator('body').evaluate(node=>getComputedStyle(node).fontFamily.includes('Geist')),true);
+    for(const selector of ['.home-start-primary','.home-start-secondary','[data-home-connect-drive]'])assert.equal(await freshPage.locator(selector).evaluate(node=>getComputedStyle(node).borderRadius),'999px');
+    await freshPage.screenshot({path:path.join(output,(safari?'webkit':'chrome')+'-1440-default-home.png')});
+    await fresh.close();console.log('PASS compact fresh install: 68px rail, Geist body, Gabarito headings, no preference reset');
+    for(const blocked of ['/scripts/workspace-chrome.js','/styles/workspace-chrome.css','/scripts/workspace-interactions.js','/assets/fonts/gabarito-latin.woff2','/assets/fonts/geist-latin.woff2']) {
       const optional=blocked.includes('interactions')||blocked.includes('woff2');
       const fallback=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await fallback.newPage();
       await fallback.addInitScript(()=>localStorage.setItem('estudiemos_onboarding_v1','{"status":"completed"}'));

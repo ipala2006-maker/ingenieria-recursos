@@ -3,8 +3,9 @@
 Visual reference inspected with the user's permission: miFACU's existing Home,
 navigation and Materias views. Adopt its compact grouped navigation, neutral dark
 surfaces, clear active state and short motion. Keep Estudiemos' identity,
-Plus Jakarta Sans body font, actual tools and release gates. Display headings use
-the same open-source Gabarito family as the reference. No third-party branding,
+actual tools and release gates. Display headings use Gabarito, home text uses
+Geist, and navigation/dense controls use the same system-font stack observed in
+the reference. All fonts are local and open source. No third-party branding,
 mascot, private account content or application source was imported.
 
 ## Implementation
@@ -15,7 +16,9 @@ mascot, private account content or application source was imported.
   for its stylesheet, and controls arriving in a different order are regrouped.
 - `workspace-chrome.js` groups the **existing** tool buttons. Their listeners,
   IDs/data attributes, account session and modal implementations remain intact.
-- Desktop: labelled navigation with an optional collapsed rail. Its presentation
+- Desktop: compact 68px navigation by default, expandable on hover/focus and
+  pinnable through its footer control. Existing explicit preferences survive.
+  Its presentation
   preference is local and separate from the user's synchronized data and layout.
 - Touch: explicit menu button, a single vertically scrolling tool list, fixed
   account access, backdrop dismissal, Escape/keyboard focus, inert background and
@@ -46,9 +49,12 @@ covered by `assets/icons/LUCIDE-LICENSE`.
   reveals and icon hover feedback use a soft ease-out, with no idle animations.
 - Keep navigation group heights and the toggle location stable when collapsing
   or expanding. Hover reveals labels without moving icon rows vertically.
-- Reserve 72px for the desktop Home heading in both boot and interactive layout
+- Reserve 92px for the desktop Home heading in both boot and interactive layout
   calculations, including drag guides and placement. Classic fallback keeps its
   previous geometry; saved layout format and account data do not change.
+- Home uses an unframed neutral canvas and Gabarito 900 headings (44px desktop,
+  30px mobile). Section titles, control shapes and public planner typography match
+  this system without changing tool contents or introducing decorative effects.
 - Reserve the actual rail/topbar before deferred modules complete and mount the
   navigation once parsing reaches `interactive`, without waiting for unrelated
   deferred tools. Compact-tablet boot width matches its 12px page margins. The
