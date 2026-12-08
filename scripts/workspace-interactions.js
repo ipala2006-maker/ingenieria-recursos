@@ -4,15 +4,18 @@
   function initialize() {
     if (!document.documentElement.classList.contains('workspace-ui') || window.EstudiemosInteractions) return;
     const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-    const states = new Map(), pending = new Set(), animations = new WeakMap();
+    const states = new Map(), pending = new Set(), views = new Set(), animations = new WeakMap(), running = new Set();
     let frame = 0;
     const touring = () => document.body.classList.contains('driver-active');
     function enter(panel) {
       if (!panel?.getClientRects().length || reduced.matches || touring() || typeof panel.animate !== 'function') return;
-      animations.get(panel)?.cancel();
-      const animation = panel.animate([{opacity:.92,translate:'0 6px'},{opacity:1,translate:'0 0'}], {duration:240,easing:'cubic-bezier(.22,1,.36,1)'});
+      const previous = animations.get(panel), style = previous?.playState === 'running' ? getComputedStyle(panel) : null;
+      const from = style ? {opacity:style.opacity,translate:style.translate} : {opacity:.5,translate:'0 10px'};
+      previous?.cancel();
+      const animation = panel.animate([from,{opacity:1,translate:'0 0'}], {duration:280,easing:'cubic-bezier(.16,1,.3,1)'});
       animations.set(panel, animation);
-      animation.onfinish = () => animations.delete(panel);
+      running.add(animation);
+      animation.onfinish = animation.oncancel = () => { running.delete(animation); if (animations.get(panel) === animation) animations.delete(panel); };
     }
     function measure(group) {
       const state = states.get(group);
@@ -28,7 +31,7 @@
       const changed = state.active && state.active !== active;
       state.active = active;
       group.dataset.motionTabs = 'ready';
-      if (changed) enter(document.getElementById(active.getAttribute('aria-controls')));
+      if (changed) views.add(document.getElementById(active.getAttribute('aria-controls')));
     }
     function navigation() {
       if (touring()) return;
@@ -51,6 +54,9 @@
       frame = 0;
       for (const group of pending) if (states.has(group)) measure(group);
       pending.clear(); navigation();
+      const panels = [...views].filter(Boolean);
+      for (const panel of panels) if (!panels.some(parent => parent !== panel && parent.contains(panel))) enter(panel);
+      views.clear();
     }
     function schedule(group) { if (group) pending.add(group); if (!frame) frame = requestAnimationFrame(flush); }
     const resize = new ResizeObserver(entries => entries.forEach(entry => schedule(entry.target)));
@@ -67,9 +73,11 @@
       for (const record of records) {
         if (record.type === 'childList') {
           for (const node of record.addedNodes) scan(node);
+          if (record.addedNodes.length && record.target.matches('.classroom-main,.classroom-content,#classroomSettingsPanel')) { views.add(record.target); schedule(); }
           if (record.removedNodes.length) states.forEach((_,group) => { if (!group.isConnected) { resize.unobserve(group); states.delete(group); pending.delete(group); } });
         }
         if (record.type === 'attributes') {
+          if (record.attributeName === 'hidden' && !record.target.hidden && record.target.matches('.friends-dialog [data-panel],.calendar-reader [role=tabpanel]')) views.add(record.target);
           if (record.attributeName === 'open' || record.attributeName === 'hidden') refresh();
           else schedule(record.target.closest(groups));
         }
@@ -77,6 +85,7 @@
     });
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-hidden','open','hidden']});
     window.addEventListener('resize',refresh,{passive:true});
+    reduced.addEventListener('change', () => { if (reduced.matches) for (const animation of running) animation.cancel(); });
     window.addEventListener('estudiemos:onboarding-finished',refresh);
     document.fonts?.ready.then(refresh);
     scan(document.body); schedule();

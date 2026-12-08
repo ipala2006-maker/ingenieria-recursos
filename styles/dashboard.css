@@ -513,6 +513,7 @@ html.theme-light .dashboard-calendar__views button.is-active{color:#fff}
   font-size:12.5px;
 }
 
+.quick-note-preview{display:none}
 .quick-panel-shell{
   position:fixed;
   inset:0;
