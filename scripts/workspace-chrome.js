@@ -255,7 +255,7 @@
     function keyboard() {
       const viewport = window.visualViewport;
       const editing = document.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');
-      const shown = mobile.matches && editing && viewport && innerHeight - viewport.height - viewport.offsetTop > 120;
+      const shown = mobile.matches && editing && viewport && innerHeight - viewport.height > 120;
       html.classList.toggle('workspace-keyboard-open', Boolean(shown));
     }
     window.visualViewport?.addEventListener('resize', keyboard, {passive:true});
