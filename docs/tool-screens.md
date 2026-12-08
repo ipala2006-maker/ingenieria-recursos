@@ -32,6 +32,11 @@ study/progress. Neutral surfaces, unframed headings and soft neutral dividers ke
 the shell coherent without rectangular header bands. The five existing user-selected note/course colors are unchanged;
 semantic file and completion colors still describe actual content/state.
 
+Home widgets use the existing tool-panel radius of 22px, a quiet neutral surface
+and a thin border. Styling applies to the original `data-home-space` elements;
+it does not add wrappers, change padding or change the placement/resize model.
+Full-screen tool pages remain unframed, and headings do not regain color bands.
+
 ## Verification
 
 `tests/tool-screens.test.js` covers the fixed route vocabulary, context-preserving

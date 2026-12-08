@@ -26,9 +26,10 @@ test('compact defaults preserve explicit navigation preferences and use the same
   assert.match(chrome,/--workspace-rail-width:68px/);assert.match(boot,/Math\.min\(1400,innerWidth-rail/);
   assert.match(chrome,/font-family:var\(--font-ui\); font-size:14\.5px/);
 });
-test('home tools use a shared unframed canvas without discarding layout editing affordances',()=>{
+test('home tool frames stay separate from the canvas without discarding layout editing affordances',()=>{
   const css=read('styles/workspace-chrome.css');
-  assert.match(css,/\[data-home-space\] \{ background:transparent; border-color:transparent/);
+  assert.match(css,/\[data-home-space\]:not\(\[data-home-space=shortcuts\]\) \{ background:var\(--home-tool-surface\); border-color:var\(--home-tool-edge\); border-radius:var\(--home-tool-radius\)/);
+  assert.match(css,/--home-tool-radius:22px/);
   assert.match(css,/home-layout-editing .*\[data-home-space\] \{ border-color:var\(--border\)/);
   assert.match(css,/font-size:44px; font-weight:900; line-height:46px/);
 });
