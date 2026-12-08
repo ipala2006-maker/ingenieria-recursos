@@ -637,7 +637,10 @@
     panel.querySelector('[data-note-preview-day]').textContent = date ? String(date.getDate()).padStart(2, '0') : 'Sin fecha';
     panel.querySelector('[data-note-preview-month]').textContent = date ? new Intl.DateTimeFormat('es-AR', {month:'long'}).format(date) : '';
     panel.querySelector('[data-note-preview-date]').textContent = date ? formatFullDate(toDateValue(date)) : 'Inbox';
-    panel.querySelector('.quick-note-preview').classList.toggle('has-date', Boolean(date));
+    const preview = panel.querySelector('.quick-note-preview');
+    preview.classList.toggle('has-date', Boolean(date));
+    const color = form.elements.noteColor?.value;
+    preview.dataset.noteColor = window.EstudiemosTimetableRules?.COLORS.includes(color) ? color : 'blue';
   }
 
   function saveQuickNote(event) {
@@ -1010,7 +1013,7 @@
       return;
     }
     container.innerHTML = items.map((item) => `
-      <div class="dashboard-agenda__item ${eventColorClass(item)}"><label>
+      <div class="dashboard-agenda__item is-${calendarKind(item)} ${eventColorClass(item)}"><label>
         <input type="checkbox" data-dashboard-agenda-done="${escapeHtml(item.id)}" aria-label="Marcar ${escapeHtml(item.title)} como hecha" />
         <span class="dashboard-agenda__copy"><strong>${escapeHtml(item.title)}</strong><span class="dashboard-agenda__meta"><small>${escapeHtml(item.subject || item.type)}</small><span class="dashboard-agenda__date">${item.date ? shortDate(item.date) : "Sin fecha"}</span></span></span></label>
         <div class="dashboard-agenda__actions">${window.EstudiemosNoteColors?.button(item) || ''}${window.EstudiemosInboxAlarms?.button(item) || ''}</div>

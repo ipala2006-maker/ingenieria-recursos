@@ -321,3 +321,160 @@ html.workspace-ui :is(.study-icon,.workspace-tool-icon,.dashboard-widget__action
 }
 body.driver-active [data-motion-tabs]::before,
 body.driver-active :is(.account-panel,.quick-panel) { transition:none!important; scale:1!important; translate:0 0!important; }
+
+/* Component states measured from the reference, shared by all real tool surfaces. */
+html.workspace-ui.workspace-frame {
+  --ui-blue:#4f8bff; --ui-green:#22c55e; --ui-teal:#2dd4bf;
+  --ui-amber:#fbbf24; --ui-rose:#f472b6; --ui-violet:#a78bfa;
+  --ui-inset:inset 0 1px 0 #ffffff12;
+  --ui-elevation:var(--ui-inset),0 14px 32px -22px #000b;
+  --ui-raised:var(--ui-inset),0 24px 60px -24px #000b;
+  --ui-control-bg:#ffffff0e; --ui-control-hover:#ffffff1a;
+  --ui-control-border:#ffffff1a;
+  --ui-panel-shadow:inset 0 1px 0 #ffffff14,0 28px 80px -20px #000b;
+}
+html.workspace-ui.workspace-frame.theme-light {
+  --ui-blue:#315fce; --ui-green:#16803d; --ui-teal:#087f73;
+  --ui-amber:#946000; --ui-rose:#be185d; --ui-violet:#7652bb;
+  --ui-inset:inset 0 1px 0 #fff;
+  --ui-elevation:var(--ui-inset),0 8px 20px -16px #26365245;
+  --ui-raised:var(--ui-inset),0 14px 32px -22px #26365255;
+  --ui-control-bg:#18213508; --ui-control-hover:#18213510;
+  --ui-control-border:#1821351c;
+  --ui-panel-shadow:inset 0 1px 0 #fff,0 24px 64px -24px #26365245;
+}
+html.workspace-ui.workspace-frame .timetable-color--blue { --timetable-color:var(--ui-blue); }
+html.workspace-ui.workspace-frame .timetable-color--teal { --timetable-color:var(--ui-teal); }
+html.workspace-ui.workspace-frame .timetable-color--violet { --timetable-color:var(--ui-violet); }
+html.workspace-ui.workspace-frame .timetable-color--rose { --timetable-color:var(--ui-rose); }
+html.workspace-ui.workspace-frame .timetable-color--amber { --timetable-color:var(--ui-amber); }
+html.workspace-ui.workspace-frame .classroom-color--blue { --class-color:var(--ui-blue); }
+html.workspace-ui.workspace-frame .classroom-color--teal { --class-color:var(--ui-teal); }
+html.workspace-ui.workspace-frame .classroom-color--violet { --class-color:var(--ui-violet); }
+html.workspace-ui.workspace-frame .classroom-color--rose { --class-color:var(--ui-rose); }
+html.workspace-ui.workspace-frame .classroom-color--amber { --class-color:var(--ui-amber); }
+
+html.workspace-ui.workspace-frame :is(.workspace-btn,.home-start-secondary,[data-home-connect-drive],.home-suggestions button,.classroom-actions > button,.friends-share-actions > button,.drive-dialog footer button,.account-group button,.inbox-alarm-dialog footer button) {
+  border-color:var(--ui-control-border); background:var(--ui-control-bg); box-shadow:var(--ui-elevation); border-radius:999px; font-weight:800; transform:none;
+}
+html.workspace-ui.workspace-frame :is(.study-start,.home-start-primary,.workspace-btn--primary,.classroom-primary,.friends-primary,.account-primary,.quick-panel__submit,.study-session__done,.drive-connect,.classroom-dialog button[type=submit],.friends-dialog button[type=submit]) {
+  background:var(--workspace-active); color:var(--workspace-active-ink); border-color:transparent; border-radius:999px; box-shadow:var(--ui-raised); font-weight:900; transform:none;
+}
+html.workspace-ui.workspace-frame :is(.study-start,.home-start-primary,.quick-panel__submit) { font-size:14px; }
+html.workspace-ui.workspace-frame :is(.classroom-tabs,.classroom-settings-tabs,.friends-tabs,.friends-views,.calendar-reader__tabs,.dashboard-calendar__views,.workspace-view-toggle,.study-chart-modes) {
+  box-shadow:var(--ui-inset); border-color:var(--ui-control-border);
+}
+html.workspace-ui.workspace-frame [data-motion-tabs] > button { font-weight:800; }
+html.workspace-ui.workspace-frame [data-motion-tabs]::before { box-shadow:var(--ui-raised); }
+html.workspace-ui.workspace-frame :is(.study-icon,.workspace-tool-icon,.classroom-icon,.friends-icon,.calendar-expand,.dashboard-widget__action,.workspace-item__menu,.inbox-alarm-button,.note-color-trigger) {
+  border-radius:50%; background:var(--ui-control-bg); box-shadow:var(--ui-inset); transform:none;
+}
+html.workspace-ui.workspace-frame :is(.quick-panel,.account-panel,.friends-dialog,.calendar-reader,.pomodoro-menu__panel,.streak-menu__panel,.home-customizer,.study-session-dialog,.classroom-confirm,.drive-dialog,.inbox-alarm-dialog,.note-color-dialog,.calendar-tools-dialog),
+html.workspace-ui.workspace-frame .classroom-dialog:not(.classroom-embedded) { box-shadow:var(--ui-panel-shadow); border-color:var(--ui-control-border); }
+html.workspace-ui.workspace-frame :is(.drive-dialog,.inbox-alarm-dialog,.note-color-dialog,.calendar-tools-dialog) { border-radius:22px; }
+html.workspace-ui.workspace-frame :is(.classroom-confirm,.drive-dialog,.inbox-alarm-dialog,.note-color-dialog,.calendar-tools-dialog,.home-customizer,.study-session-dialog)::backdrop { background:#0008; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+html.workspace-ui.workspace-frame :is(.quick-panel,.classroom-form,.account-form,.friends-dialog,.drive-dialog,.inbox-alarm-form,.agenda-manual) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=file]):not([type=number]):not([readonly]),textarea,select) {
+  border-radius:18px; border:1px solid transparent; background:var(--ui-control-bg); color:var(--text); box-shadow:inset 0 1px 2px #00000008; font-weight:700; font-size:17px;
+}
+html.workspace-ui.workspace-frame [data-quick-panel=note] .quick-panel input[name=title] { min-height:48px; font-size:17px; font-weight:700; border-radius:18px; }
+html.workspace-ui.workspace-frame :is(.quick-panel,.classroom-form,.account-form,.friends-dialog,.drive-dialog,.inbox-alarm-form,.agenda-manual) :is(input,textarea,select):focus-visible { outline:0; border-color:transparent; box-shadow:0 0 0 2px var(--accent); }
+html.workspace-ui.workspace-frame :is(.quick-panel,.classroom-form,.account-form,.friends-dialog,.drive-dialog,.inbox-alarm-form,.agenda-manual) :is(input,textarea,select):is([aria-invalid=true],:user-invalid) { box-shadow:0 0 0 2px var(--danger); }
+html.workspace-ui.workspace-frame input[type=checkbox][role=switch] {
+  appearance:none; position:relative; flex:0 0 42px; width:42px; height:26px; min-height:26px; margin:0; padding:0; border:1px solid var(--ui-control-border); border-radius:999px; background:var(--ui-control-bg); box-shadow:inset 0 1px 3px #0002; cursor:pointer;
+}
+html.workspace-ui.workspace-frame input[type=checkbox][role=switch]::before { content:none; }
+html.workspace-ui.workspace-frame input[type=checkbox][role=switch]::after { content:''; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:var(--muted); box-shadow:0 1px 3px #0003; }
+html.workspace-ui.workspace-frame input[type=checkbox][role=switch]:checked { background:var(--ui-blue); border-color:var(--ui-blue); }
+html.workspace-ui.workspace-frame input[type=checkbox][role=switch]:checked::after { transform:translateX(16px); background:#fff; }
+html.workspace-ui.workspace-frame input[type=checkbox][role=switch]:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+
+html.workspace-ui.workspace-frame :is(.dashboard-calendar__event,.dashboard-calendar__month-event,.calendar-activity,.dashboard-agenda__item,.agenda-item,.classroom-items > .classroom-row,.classroom-sidebar .classroom-course,.classroom-role-options > button,.workspace-item) {
+  --component-color:var(--timetable-color,var(--class-color,var(--event-color,var(--ui-blue))));
+  background:linear-gradient(165deg,color-mix(in srgb,var(--component-color) 16%,var(--bg)),color-mix(in srgb,var(--component-color) 5%,var(--bg)));
+  border:1px solid color-mix(in srgb,var(--component-color) 36%,transparent); border-radius:8px;
+  box-shadow:inset 0 1px 0 #ffffff1a,0 10px 30px -14px color-mix(in srgb,var(--component-color) 65%,transparent);
+}
+html.workspace-ui.workspace-frame :is(.dashboard-calendar__event,.dashboard-calendar__month-event,.calendar-activity,.dashboard-agenda__item).is-exam:not(.is-colored) { --event-color:var(--ui-amber); }
+html.workspace-ui.workspace-frame :is(.dashboard-calendar__event,.dashboard-calendar__month-event,.calendar-activity,.dashboard-agenda__item).is-exam:not(.is-colored) { --text:#422006; --muted:#422006; --muted-2:#422006; color:var(--text); background:linear-gradient(165deg,#fcd34d,#f59e0b); border-color:#ffffff38; box-shadow:inset 0 1px #ffffff47,0 10px 30px -14px #f59e0b99; }
+html.workspace-ui.workspace-frame :is(.dashboard-calendar__event,.dashboard-calendar__month-event,.calendar-activity,.dashboard-agenda__item).is-task:not(.is-colored) { --event-color:var(--ui-violet); }
+html.workspace-ui.workspace-frame .dashboard-agenda__list { gap:7px; }
+html.workspace-ui.workspace-frame .dashboard-agenda__item { padding:8px; }
+html.workspace-ui.workspace-frame .calendar-activity { padding:14px; margin-block:8px; }
+html.workspace-ui.workspace-frame .calendar-activity__content { border-left:0; padding-left:0; }
+html.workspace-ui.workspace-frame .classroom-items > .classroom-row { padding:12px; margin-block:8px; }
+html.workspace-ui.workspace-frame .classroom-sidebar .classroom-course { margin-bottom:8px; }
+html.workspace-ui.workspace-frame [data-class-role-choice=teacher] { --component-color:var(--ui-blue); }
+html.workspace-ui.workspace-frame [data-class-role-choice=student] { --component-color:var(--ui-teal); }
+html.workspace-ui.workspace-frame .classroom-role-options strong { font-family:var(--font-display); font-weight:900; }
+html.workspace-ui.workspace-frame :is(.drive-actions > button,.friends-row-menu > button,.classroom-settings-actions > button,.workspace-breadcrumbs button) { border-radius:8px; border-color:transparent; font-weight:700; }
+html.workspace-ui.workspace-frame .classroom-sidebar .classroom-course[aria-current=page] { background:linear-gradient(165deg,color-mix(in srgb,var(--class-color) 27%,var(--bg)),color-mix(in srgb,var(--class-color) 11%,var(--bg))); border:1px solid var(--class-color); box-shadow:var(--ui-inset),0 10px 24px -17px var(--class-color); }
+html.workspace-ui.workspace-frame :is(.dashboard-calendar__event,.dashboard-calendar__month-event,.calendar-activity,.agenda-item).is-done:not(.is-colored),
+html.workspace-ui.workspace-frame .dashboard-agenda__item:not(.is-colored):has(input:checked) {
+  --text:#04200e; --muted:#0a2b15; --muted-2:#0a2b15; --component-color:#22c55e;
+  color:var(--text); background:linear-gradient(165deg,#2dd46b,#16a34a); border-color:#ffffff38; box-shadow:inset 0 1px 0 #ffffff47,0 10px 30px -14px #22c55ebf;
+}
+html.workspace-ui.workspace-frame :is(.dashboard-calendar__event,.dashboard-calendar__month-event).is-done:not(.is-colored) > span { opacity:1; }
+html.workspace-ui.workspace-frame .dashboard-agenda__item input[type=checkbox] { accent-color:var(--ui-green); }
+html.workspace-ui.workspace-frame .dashboard-calendar__day.is-today :is(.dashboard-calendar__number,.dashboard-calendar__date strong) { color:var(--accent); font-weight:900; }
+html.workspace-ui.workspace-frame .dashboard-calendar[data-view=month] .is-today .dashboard-calendar__number,
+html.workspace-ui.workspace-frame .dashboard-calendar[data-view=week] .is-today .dashboard-calendar__date strong { display:inline-grid; place-items:center; width:28px; height:28px; line-height:28px; border-radius:6px; background:#4f8bff; color:#07111e; box-shadow:inset 0 1px #ffffff33,0 4px 12px -5px #4f8bff99; }
+html.workspace-ui.workspace-frame .dashboard-calendar__day.is-selected { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent); }
+
+html.workspace-ui.workspace-frame .workspace-item[data-file-kind=pdf] { --component-color:var(--ui-rose); }
+html.workspace-ui.workspace-frame .workspace-item[data-file-kind=sheet] { --component-color:var(--ui-green); }
+html.workspace-ui.workspace-frame .workspace-item[data-file-kind=slides] { --component-color:var(--ui-amber); }
+html.workspace-ui.workspace-frame .workspace-item[data-file-kind=media] { --component-color:var(--ui-violet); }
+html.workspace-ui.workspace-frame .workspace-item__icon { background:color-mix(in srgb,var(--component-color,var(--ui-blue)) 15%,var(--bg)); color:var(--component-color,var(--ui-blue)); border:1px solid color-mix(in srgb,var(--component-color,var(--ui-blue)) 35%,transparent); box-shadow:var(--ui-inset); }
+html.workspace-ui.workspace-frame .workspace-item__name,html.workspace-ui.workspace-frame .classroom-course strong { font-family:var(--font-display); font-weight:800; }
+html.workspace-ui.workspace-frame .workspace-add-tile { border:1px dashed var(--ui-control-border); background:transparent; }
+html.workspace-ui.workspace-frame .friends-avatar { border-color:color-mix(in srgb,var(--ui-blue) 50%,transparent); color:var(--ui-blue); background:color-mix(in srgb,var(--ui-blue) 15%,var(--bg)); box-shadow:var(--ui-inset); }
+html.workspace-ui.workspace-frame .friends-row:nth-child(3n+2) .friends-avatar { color:var(--ui-teal); border-color:color-mix(in srgb,var(--ui-teal) 50%,transparent); background:color-mix(in srgb,var(--ui-teal) 15%,var(--bg)); }
+html.workspace-ui.workspace-frame .friends-row:nth-child(3n) .friends-avatar { color:var(--ui-amber); border-color:color-mix(in srgb,var(--ui-amber) 50%,transparent); background:color-mix(in srgb,var(--ui-amber) 15%,var(--bg)); }
+html.workspace-ui.workspace-frame .quick-note-preview { --preview-from:#3b73d1; --preview-to:#2857ad; --preview-ink:#fff; background:linear-gradient(165deg,var(--preview-from),var(--preview-to)); color:var(--preview-ink); box-shadow:inset 0 1px 0 #ffffff47; }
+html.workspace-ui.workspace-frame .quick-note-preview[data-note-color=teal] { --preview-from:#2dd4bf; --preview-to:#14b8a6; --preview-ink:#042f2e; }
+html.workspace-ui.workspace-frame .quick-note-preview[data-note-color=amber] { --preview-from:#fcd34d; --preview-to:#f59e0b; --preview-ink:#422006; }
+html.workspace-ui.workspace-frame .quick-note-preview[data-note-color=rose] { --preview-from:#f9a8d4; --preview-to:#f472b6; --preview-ink:#500724; }
+html.workspace-ui.workspace-frame .quick-note-preview[data-note-color=violet] { --preview-from:#c4b5fd; --preview-to:#a78bfa; --preview-ink:#2e1065; }
+html.workspace-ui.workspace-frame .quick-note-preview__label img { filter:none; }
+html.workspace-ui.workspace-frame .quick-note-preview[data-note-color=blue] .quick-note-preview__label img { filter:brightness(0) invert(1); }
+html.workspace-ui.workspace-frame .note-color-option input:checked + span { box-shadow:0 0 0 1px var(--timetable-color),0 4px 12px -3px var(--timetable-color); }
+html.workspace-ui.workspace-frame .study-start[data-running=true] { background:color-mix(in srgb,var(--ui-green) 16%,var(--bg)); color:var(--text); border-color:var(--ui-green); box-shadow:var(--ui-inset),0 10px 26px -18px var(--ui-green); }
+html.workspace-ui.workspace-frame .study-focus__stage[data-timer-phase=break] { color:var(--ui-teal); }
+html.workspace-ui.workspace-frame .study-focus__stage[data-timer-phase=break] .study-focus__fallback { border-top-color:var(--ui-teal); }
+html.workspace-ui.workspace-frame .workspace-rail .brand__mark img { box-shadow:0 4px 14px -5px #4f8bff99,inset 0 1px #ffffff55; }
+
+@media (prefers-reduced-motion:no-preference) {
+  html.workspace-ui.workspace-frame :is(.workspace-btn,.home-start-primary,.home-start-secondary,[data-home-connect-drive],.home-suggestions button,.classroom-actions > button,.classroom-primary,.friends-primary,.account-group button,.quick-panel__submit,.study-start,.drive-connect,.study-session__done,.drive-dialog footer button) {
+    transition:background-color .15s ease,color .15s ease,border-color .15s ease,box-shadow .25s var(--workspace-ease),translate .25s var(--workspace-ease),scale .15s ease;
+  }
+  html.workspace-ui.workspace-frame :is(.workspace-btn,.home-start-primary,.home-start-secondary,[data-home-connect-drive],.home-suggestions button,.classroom-actions > button,.classroom-primary,.friends-primary,.account-group button,.quick-panel__submit,.study-start,.drive-connect,.study-session__done,.drive-dialog footer button):active:not(:disabled) { scale:.95; }
+  html.workspace-ui.workspace-frame :is(.classroom-course,.classroom-role-options > button,.classroom-items > .classroom-row,.calendar-activity,.dashboard-agenda__item,.friends-row) { transition:background-color .15s ease,border-color .2s ease,box-shadow .25s var(--workspace-ease),translate .25s var(--workspace-ease); }
+  html.workspace-ui.workspace-frame :is(.study-icon,.workspace-tool-icon,.classroom-icon,.friends-icon,.calendar-expand,.dashboard-widget__action,.workspace-item__menu,.inbox-alarm-button,.note-color-trigger) { transition:background-color .15s ease,color .15s ease,scale .2s var(--workspace-ease),box-shadow .2s ease; }
+  html.workspace-ui.workspace-frame input[type=checkbox][role=switch] { transition:background-color .18s ease,border-color .18s ease; }
+  html.workspace-ui.workspace-frame input[type=checkbox][role=switch]::after { transition:transform .25s var(--workspace-ease),background-color .18s ease; }
+  html.workspace-ui.workspace-frame .note-color-option > span { transition:scale .2s var(--workspace-ease),box-shadow .2s ease; }
+}
+@media (hover:hover) and (pointer:fine) {
+  html.workspace-ui.workspace-frame :is(.workspace-btn,.home-start-secondary,[data-home-connect-drive],.home-suggestions button,.classroom-actions > button,.account-group button,.drive-dialog footer button):hover:not(:disabled) { background-color:var(--ui-control-hover); border-color:var(--ui-control-border); }
+  html.workspace-ui.workspace-frame :is(.study-start,.home-start-primary,.workspace-btn--primary,.classroom-primary,.friends-primary,.account-primary,.quick-panel__submit,.study-session__done,.drive-connect,.classroom-dialog button[type=submit],.friends-dialog button[type=submit]):hover:not(:disabled) { background:var(--workspace-active); color:var(--workspace-active-ink); border-color:transparent; }
+  html.workspace-ui.workspace-frame :is(.workspace-item,.classroom-course,.classroom-role-options > button,.classroom-items > .classroom-row,.calendar-activity,.dashboard-agenda__item):hover { border-color:var(--component-color); box-shadow:var(--ui-inset),0 14px 36px -12px color-mix(in srgb,var(--component-color) 75%,transparent); }
+  html.workspace-ui.workspace-frame .friends-row:hover { background:var(--ui-control-bg); border-radius:8px; }
+  html.workspace-ui.workspace-frame :is(.study-icon,.workspace-tool-icon,.classroom-icon,.friends-icon,.calendar-expand,.dashboard-widget__action,.workspace-item__menu,.inbox-alarm-button,.note-color-trigger):hover { background:var(--ui-control-hover); color:var(--text); }
+  html.workspace-ui.workspace-frame .dashboard-calendar__day:hover { outline:1px solid var(--ui-control-border); outline-offset:-1px; }
+  html.workspace-ui.workspace-frame .workspace-add-tile:hover { border-color:var(--accent); background:var(--ui-control-bg); }
+  html.workspace-ui.workspace-frame :is(.drive-actions > button,.friends-row-menu > button,.classroom-settings-actions > button,.workspace-breadcrumbs button):hover:not(:disabled) { background:var(--ui-control-hover); box-shadow:var(--ui-inset); }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html.workspace-ui.workspace-frame :is(.workspace-btn,.home-start-primary,.home-start-secondary,[data-home-connect-drive],.home-suggestions button,.classroom-actions > button,.classroom-primary,.friends-primary,.account-primary,.quick-panel__submit,.study-start,.drive-connect,.study-session__done):hover:not(:disabled) { translate:0 -1px; box-shadow:var(--ui-raised); }
+  html.workspace-ui.workspace-frame :is(.classroom-course,.classroom-role-options > button,.classroom-items > .classroom-row,.calendar-activity,.dashboard-agenda__item):hover { translate:0 -2px; }
+  html.workspace-ui.workspace-frame :is(.study-icon,.workspace-tool-icon,.classroom-icon,.friends-icon,.calendar-expand,.dashboard-widget__action):hover { scale:1.06; }
+  html.workspace-ui.workspace-frame .note-color-option:hover > span { scale:1.18; }
+}
+@media (max-width:900px) {
+  html.workspace-ui.workspace-frame :is(.quick-panel,.classroom-form,.account-form,.friends-dialog,.drive-dialog,.inbox-alarm-form,.agenda-manual) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=file]):not([type=number]):not([readonly]),textarea,select),
+  html.workspace-ui.workspace-frame [data-quick-panel=note] .quick-panel input[name=title] { font-size:16px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html.workspace-ui.workspace-frame :is(.workspace-item,.classroom-course,.classroom-role-options > button,.classroom-items > .classroom-row,.calendar-activity,.dashboard-agenda__item,.friends-row,.note-color-option > span),html.workspace-ui.workspace-frame input[role=switch]::after { transition:none!important; }
+}
+body.driver-active :is(.workspace-item,.classroom-course,.calendar-activity,.dashboard-agenda__item,.workspace-btn,.study-icon,.workspace-tool-icon,.classroom-icon,.friends-icon,.note-color-option > span) { translate:none!important; scale:1!important; transition:none!important; }

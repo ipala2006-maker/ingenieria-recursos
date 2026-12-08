@@ -11,6 +11,14 @@
   };
   const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[name] + '</svg>';
   const size = value => { const n = Math.max(0,Number(value)||0); return n >= 1073741824 ? (n/1073741824).toFixed(1)+' GB' : n >= 1048576 ? (n/1048576).toFixed(1)+' MB' : Math.ceil(n/1024)+' KB'; };
+  function visualKind(type) {
+    if (type === rules.FOLDER) return 'folder';
+    if (type === 'application/pdf') return 'pdf';
+    if (/spreadsheet|excel/.test(type)) return 'sheet';
+    if (/presentation|powerpoint/.test(type)) return 'slides';
+    if (/^(image|audio|video)\//.test(type)) return 'media';
+    return 'document';
+  }
   let account, owner = '', epoch = 0, enabled = false, configReady = false, initializing = false, browseEnabled = false, connected = false, connectionKnown = false, busy = false, fs, token = '', expiresAt = 0, items = [], current = '', crumbs = [], dialog, returnFocus, query = '', searchTimer, lastLoad = 0, connectAfterLogin = false;
   const body = $('[data-workspace-items]'), state = $('[data-workspace-state]'), status = $('[data-workspace-status]');
   const full = document.body.classList.contains('drive-library-page');
@@ -182,7 +190,7 @@
     $('[data-workspace-breadcrumbs]').innerHTML=crumbs.map((part,index)=>`${index?'<span aria-hidden="true">/</span>':''}<button type="button" data-workspace-folder="${escape(part.id)}">${escape(part.name)}</button>`).join('');
     const sort=$('[data-workspace-sort]')?.value||'updated';
     const visible=[...items].sort((a,b)=>Number(b.mimeType===rules.FOLDER)-Number(a.mimeType===rules.FOLDER)||(sort==='name'?a.name.localeCompare(b.name,'es'):sort==='type'?a.mimeType.localeCompare(b.mimeType):new Date(b.modifiedTime)-new Date(a.modifiedTime)));
-    body.innerHTML=visible.map(item=>`<article class="workspace-item"><button class="workspace-item__open" type="button" data-workspace-open="${escape(item.id)}" aria-label="Abrir ${escape(item.name)}"><span class="workspace-item__icon">${icon(item.mimeType===rules.FOLDER?'folder':'file')}</span><span class="workspace-item__copy"><span class="workspace-item__name" title="${escape(item.name)}">${escape(item.name)}</span><span class="workspace-item__meta">${item.mimeType===rules.FOLDER?'Carpeta':size(item.size)}${item.capabilities?.canEdit===false?' · Solo lectura':''}</span></span></button>${canManage(item)?`<button class="workspace-item__menu" data-workspace-menu="${escape(item.id)}" type="button" aria-label="Opciones de ${escape(item.name)}" title="Opciones">${icon('more')}</button>`:''}</article>`).join('')+(writable?`<button class="workspace-add-tile" data-workspace-add type="button">${icon('plus')}<span>${query?'Agregar archivo':'Agregar'}<small>Carpeta o archivo</small></span></button>`:'');
+    body.innerHTML=visible.map(item=>`<article class="workspace-item" data-file-kind="${visualKind(item.mimeType)}"><button class="workspace-item__open" type="button" data-workspace-open="${escape(item.id)}" aria-label="Abrir ${escape(item.name)}"><span class="workspace-item__icon">${icon(item.mimeType===rules.FOLDER?'folder':'file')}</span><span class="workspace-item__copy"><span class="workspace-item__name" title="${escape(item.name)}">${escape(item.name)}</span><span class="workspace-item__meta">${item.mimeType===rules.FOLDER?'Carpeta':size(item.size)}${item.capabilities?.canEdit===false?' · Solo lectura':''}</span></span></button>${canManage(item)?`<button class="workspace-item__menu" data-workspace-menu="${escape(item.id)}" type="button" aria-label="Opciones de ${escape(item.name)}" title="Opciones">${icon('more')}</button>`:''}</article>`).join('')+(writable?`<button class="workspace-add-tile" data-workspace-add type="button">${icon('plus')}<span>${query?'Agregar archivo':'Agregar'}<small>Carpeta o archivo</small></span></button>`:'');
     if(!visible.length&&!writable)body.innerHTML='<p class="drive-empty">'+(query?'No encontramos archivos con ese nombre.':'Esta carpeta est\u00e1 vac\u00eda.')+'</p>';
     if(query&&!visible.length)message('No encontramos archivos con ese nombre.');
     publishNativeWidget();
