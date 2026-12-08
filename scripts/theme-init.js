@@ -121,6 +121,8 @@
     script.src = base + 'scripts/workspace-chrome.js?v=20261207'; script.onerror = unavailable; document.head.appendChild(script);
     var interactions = document.createElement('script'); interactions.defer = true;
     interactions.src = base + 'scripts/workspace-interactions.js?v=20261207'; document.head.appendChild(interactions);
+    var screens = document.createElement('script'); screens.defer = true;
+    screens.src = base + 'scripts/tool-screens.js?v=20261208'; document.head.appendChild(screens);
   }
 
   function installSpeculationRules() {

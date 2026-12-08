@@ -354,7 +354,7 @@
     if (!dialog || dialog.open) return;
     dialog.dispatchEvent(new CustomEvent('calendar-open', { detail: trigger }));
     document.body.classList.add('calendar-reader-open');
-    dialog.showModal();
+    if (!window.EstudiemosScreens?.open(dialog, 'day', () => dialog.close())) dialog.showModal();
     renderCalendar();
     dialog.querySelector('[data-calendar-reader-close]').focus();
   }
@@ -467,7 +467,7 @@
         openPanel("assistant");
         return;
       }
-      if (event.target.closest("[data-quick-panel-close]") || event.target.matches(".quick-panel-shell")) {
+      if (event.target.closest("[data-quick-panel-close]") || (event.target.matches(".quick-panel-shell") && !window.EstudiemosScreens?.isActive(event.target))) {
         closeActivePanel();
         return;
       }
@@ -585,9 +585,10 @@
     hidePanels();
     panel.hidden = false;
     panel.setAttribute("aria-hidden", "false");
-    if(!panel.open)panel.showModal();
+    const screen = window.EstudiemosScreens?.open(panel, name, hidePanels);
+    if(!screen && !panel.open)panel.showModal();
     document.body.classList.add("quick-panel-open");
-    if (history.state?.estudiemosUi !== `quick-${name}`) {
+    if (!screen && history.state?.estudiemosUi !== `quick-${name}`) {
       history[window.EstudiemosOnboarding?.isActive() ? 'replaceState' : 'pushState']({ ...(history.state || {}), estudiemosUi: `quick-${name}` }, "", location.href);
     }
     if (!window.EstudiemosOnboarding?.isActive()) requestAnimationFrame(() => panel.querySelector("input,textarea,select")?.focus());
@@ -595,6 +596,8 @@
 
   function closeActivePanel() {
     if (window.EstudiemosOnboarding?.isActive()) { hidePanels(); return; }
+    const panel = document.querySelector('[data-quick-panel][open]');
+    if (window.EstudiemosScreens?.isActive(panel)) return window.EstudiemosScreens.back();
     if (String(history.state?.estudiemosUi || "").startsWith("quick-")) {
       history.back();
       return;
@@ -612,6 +615,7 @@
   }
 
   function syncPanelsWithHistory() {
+    if (window.EstudiemosScreens?.enabled()) return;
     const ui = String(history.state?.estudiemosUi || "");
     const name = ui.startsWith("quick-") ? ui.slice(6) : "";
     hidePanels();

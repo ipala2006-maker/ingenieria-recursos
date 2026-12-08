@@ -177,7 +177,7 @@
     if(!editing||!armed||mobile.matches||gesture||e.target.closest('button, input, dialog, [data-home-space]'))return;
     const r=page.getBoundingClientRect(),b=lastLayout.boxes[armed];if(commitProposal(armed,{x:e.clientX-r.x-b.w/2-b.x,y:e.clientY-r.y-headerOffset()-b.h/2-b.y},'move'))select(null);
   });
-  trigger.addEventListener('click',()=>setEditing(!editing));done.addEventListener('click',()=>setEditing(false));manage.addEventListener('click',()=>{form();dialog.showModal();});
+  trigger.addEventListener('click',()=>setEditing(!editing));done.addEventListener('click',()=>setEditing(false));manage.addEventListener('click',openManager);
   undo.addEventListener('click',()=>{if(!undoValue)return;const value=undoValue;undoValue=null;undo.disabled=true;select(null);apply(value,true);store(value);announce('Ajuste deshecho.');});
   dialog.querySelector('[data-home-customizer-edit]').addEventListener('click',()=>{dialog.close();setEditing(true);window.dispatchEvent(new CustomEvent('estudiemos:home-navigate',{detail:{view:'overview'}}));});
   function setVisible(key,on){
@@ -197,7 +197,7 @@
     if(adapted)announce('Herramienta agregada. Ajustamos el espacio disponible.');
     return true;
   }
-  function openManager(){form();if(!dialog.open)dialog.showModal();}
+  function openManager(){form();if(!window.EstudiemosScreens?.open(dialog,'tools',()=>dialog.close())&&!dialog.open)dialog.showModal();}
   window.EstudiemosHomeCustomizer=Object.freeze({open:openManager,show(key){const shown=setVisible(key,true);if(!shown)openManager();return shown;}});
   list.addEventListener('input',e=>{
     if(e.target.dataset.box)return;
@@ -215,7 +215,7 @@
   list.addEventListener('focusout',changeBox);
   dialog.querySelectorAll('[name="homeDensity"]').forEach(input=>input.addEventListener('change',()=>{const value=read();value.density=input.value;apply(value);save(value);}));
   dialog.querySelector('[data-home-customizer-reset]').addEventListener('click',()=>{const value=read();value.placement=null;value.tree=board.defaults();value.density='comfortable';spaces.filter(([k])=>available(k)).forEach(([k,,min])=>{value.visible[k]=true;value.sizes[k].mobileHeight=min;});apply(value,true);save(value);form(value);});
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  dialog.addEventListener('click',e=>{if(e.target===dialog&&!window.EstudiemosScreens?.isActive(dialog))dialog.close();});
   function restoreRemote(){if(!gesture){undoValue=null;undo.disabled=true;select(null);apply(undefined,true);}}
   window.addEventListener('storage',e=>{if(e.key===KEY)restoreRemote();});window.addEventListener('estudiemos:cloud-restored',restoreRemote);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open){if(gesture)finish({pointerId:gesture.id,type:'pointercancel'});if(armed)select(null);else setEditing(false);}});

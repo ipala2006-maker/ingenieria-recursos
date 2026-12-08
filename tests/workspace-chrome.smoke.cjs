@@ -55,7 +55,8 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
           for(let node=element;node&&node!==document.body;node=node.parentElement)animations.push(...node.getAnimations().filter(animation=>animation.effect?.getComputedTiming().iterations!==Infinity));
           await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
         });
-        const box=await locator.boundingBox();
+        const ownScreen=await locator.evaluate(node=>Boolean(node.closest('.workspace-tool-screen')));
+        const box=ownScreen?await locator.evaluate(node=>node.closest('.workspace-tool-screen').getBoundingClientRect().toJSON()):await locator.boundingBox();
         assert.ok(box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=width+1&&box.y+box.height<=height+1,JSON.stringify(box));
       };
       const action=async selector=>{
@@ -226,12 +227,15 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
     await shortNote.locator('[name=inboxDateEnabled]').check();
     await shortNote.locator('.quick-panel').evaluate(async node=>{await Promise.all(node.getAnimations().map(a=>a.finished.catch(()=>{})));});
     const shortBox=await shortNote.locator('.quick-panel').boundingBox(),saveBox=await shortNote.locator('[type=submit]').boundingBox();
-    assert.ok(shortBox.y>=0&&shortBox.y+shortBox.height<=401&&saveBox.y+saveBox.height<=401,'short windows keep the save action in view');
+    assert.ok(shortBox.y>=0&&saveBox.x>=0&&saveBox.x+saveBox.width<=1281,'short screens retain an uncut form');
+    await shortNote.locator('[type=submit]').scrollIntoViewIfNeeded();
+    const visibleSave=await shortNote.locator('[type=submit]').boundingBox();
+    assert.ok(visibleSave.y>=0&&visibleSave.y+visibleSave.height<=401,'the single screen scroll keeps Save reachable');
     assert.equal(await shortNote.locator('.quick-note-preview').isVisible(),false);
     await freshPage.screenshot({path:path.join(output,(safari?'webkit':'chrome')+'-short-note.png')});
     await fresh.close();console.log('PASS compact fresh install: 68px rail, Geist body, Gabarito headings, no preference reset');
-    for(const blocked of ['/scripts/workspace-chrome.js','/styles/workspace-chrome.css','/scripts/workspace-interactions.js','/assets/fonts/gabarito-latin.woff2','/assets/fonts/geist-latin.woff2']) {
-      const optional=blocked.includes('interactions')||blocked.includes('woff2');
+    for(const blocked of ['/scripts/workspace-chrome.js','/styles/workspace-chrome.css','/scripts/workspace-interactions.js','/scripts/tool-screens.js','/assets/fonts/gabarito-latin.woff2','/assets/fonts/geist-latin.woff2']) {
+      const optional=blocked.includes('interactions')||blocked.includes('tool-screens')||blocked.includes('woff2');
       const fallback=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await fallback.newPage();
       await fallback.addInitScript(()=>localStorage.setItem('estudiemos_onboarding_v1','{"status":"completed"}'));
       await fallback.route('**/*',route=>{const url=new URL(route.request().url());return url.origin!==base||url.pathname===blocked?route.abort():route.continue();});
