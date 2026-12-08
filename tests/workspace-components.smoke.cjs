@@ -23,6 +23,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
    const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
    await page.goto(base);await page.waitForFunction(()=>window.EstudiemosWorkspaceNav&&window.EstudiemosInteractions&&window.EstudiemosInboxAlarms&&window.EstudiemosNoteColors&&window.EstudiemosHomeCustomizer);
    await page.evaluate(()=>document.fonts.ready);
+   const homeHeads=await page.locator('.dashboard-widget__head,.study-tool-head').evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length).map(node=>{const style=getComputedStyle(node);return {fill:style.backgroundImage,shadow:style.boxShadow};}));
+   for(const head of homeHeads)assert.deepEqual(head,{fill:'none',shadow:'none'},'home sections do not introduce rectangular bands or colored rules');
    assert.equal(await page.locator('.dashboard-calendar[data-view=week] .dashboard-calendar__number').evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).display==='none')),true,'weekly dates cannot reveal their month-only number marker');
    if(width>900){
     await page.locator('.dashboard-agenda__item.is-colored').first().waitFor({state:'attached'});
@@ -33,6 +35,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
    const saved=await page.evaluate(()=>localStorage.getItem('bandeja_agenda'));
    await clickTool(page,'.topbar [data-quick-note-open]');const note=page.locator('[data-quick-panel=note]');await note.waitFor({state:'visible'});
    await note.locator('[name=title]').fill('Preparar la próxima entrega de la comisión');
+   assert.equal(await note.locator('.quick-panel__head').evaluate(node=>getComputedStyle(node).backgroundImage),'none');
+   assert.equal(await note.locator('.quick-panel__head').evaluate(node=>getComputedStyle(node).borderInlineStartColor),'rgba(0, 0, 0, 0)');
    for(const color of ['blue','teal','violet','rose','amber']){
     await note.locator('.note-color-option').filter({has:page.locator('[name=noteColor][value='+color+']')}).click();
     await page.waitForFunction(color=>document.querySelector('.quick-note-preview').dataset.noteColor===color,color);
