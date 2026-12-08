@@ -126,8 +126,21 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       }
       await action('[data-quick-note-open]');
       const note=page.locator('[data-quick-panel=note]');await note.waitFor({state:'visible'});await fit(note.locator('.quick-panel'));
+      assert.equal(await note.locator('.quick-note-preview').isVisible(),width>900,'desktop summary does not crowd compact screens');
+      assert.equal(await note.locator('[name=title]').evaluate(node=>getComputedStyle(node).borderRadius),'999px');
+      assert.equal(await note.locator('[name=title]').evaluate(node=>getComputedStyle(node).fontWeight),'400');
       if(width<=900){const close=await note.locator('[data-quick-panel-close]').boundingBox();assert.ok(close.width>=44&&close.height>=44,'mobile dismissal keeps a comfortable touch target');}
       await note.locator('[name=title]').fill('Preparar las dudas para la pr\u00f3xima clase');
+      await page.waitForFunction(()=>document.querySelector('[data-note-preview-title]').textContent===document.querySelector('[data-quick-note-form] [name=title]').value);
+      if(width>900){
+        await note.locator('[name=inboxDateEnabled]').check();
+        await note.locator('[name=inboxNoteDate]').fill('2030-02-28');
+        await page.waitForFunction(()=>document.querySelector('[data-note-preview-day]').textContent==='28');
+        await fit(note.locator('.quick-panel'));await shot('note-preview');
+        await note.locator('[name=inboxDateEnabled]').uncheck();
+        await page.waitForFunction(()=>document.querySelector('[data-note-preview-day]').textContent==='Sin fecha');
+        assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bandeja_agenda')||'[]').length),0,'summary edits never save a task');
+      }
       await note.locator('[name=title]').press('Enter');await note.waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bandeja_agenda')||'[]').length),1);
       await action('[data-pomodoro-open]');
@@ -154,6 +167,13 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
         if(width===768)assert.equal(value.duration,'0s');
       };
       await verifySelection();await tabs.locator('[data-calendar-detail-tab=agenda]').click();await verifySelection();
+      if(width===1440){
+        await tabs.locator('[data-calendar-detail-tab=program]').click();await page.emulateMedia({reducedMotion:'reduce'});
+        await page.waitForFunction(()=>!document.querySelector('#calendarProgramPanel').getAnimations().some(animation=>animation.playState==='running'));
+        await tabs.locator('[data-calendar-detail-tab=agenda]').click();
+        assert.equal(await page.locator('#calendarAgendaPanel').evaluate(node=>node.getAnimations().some(animation=>animation.playState==='running')),false);
+        await page.emulateMedia({reducedMotion:'no-preference'});
+      }
       await shot('calendar');await calendar.press('Escape');
       if(await page.locator('[data-home-view=overview]').isVisible())await page.locator('[data-home-view=overview]').click();
       await page.locator('[data-home-customize]').click();
@@ -200,6 +220,15 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
     assert.equal(await freshPage.locator('body').evaluate(node=>getComputedStyle(node).fontFamily.includes('Geist')),true);
     for(const selector of ['.home-start-primary','.home-start-secondary','[data-home-connect-drive]'])assert.equal(await freshPage.locator(selector).evaluate(node=>getComputedStyle(node).borderRadius),'999px');
     await freshPage.screenshot({path:path.join(output,(safari?'webkit':'chrome')+'-1440-default-home.png')});
+    await freshPage.setViewportSize({width:1280,height:400});await freshPage.locator('.topbar [data-quick-note-open]').click();
+    const shortNote=freshPage.locator('[data-quick-panel=note]');await shortNote.waitFor({state:'visible'});
+    await shortNote.locator('[name=title]').fill('Una tarea en una ventana de poca altura');
+    await shortNote.locator('[name=inboxDateEnabled]').check();
+    await shortNote.locator('.quick-panel').evaluate(async node=>{await Promise.all(node.getAnimations().map(a=>a.finished.catch(()=>{})));});
+    const shortBox=await shortNote.locator('.quick-panel').boundingBox(),saveBox=await shortNote.locator('[type=submit]').boundingBox();
+    assert.ok(shortBox.y>=0&&shortBox.y+shortBox.height<=401&&saveBox.y+saveBox.height<=401,'short windows keep the save action in view');
+    assert.equal(await shortNote.locator('.quick-note-preview').isVisible(),false);
+    await freshPage.screenshot({path:path.join(output,(safari?'webkit':'chrome')+'-short-note.png')});
     await fresh.close();console.log('PASS compact fresh install: 68px rail, Geist body, Gabarito headings, no preference reset');
     for(const blocked of ['/scripts/workspace-chrome.js','/styles/workspace-chrome.css','/scripts/workspace-interactions.js','/assets/fonts/gabarito-latin.woff2','/assets/fonts/geist-latin.woff2']) {
       const optional=blocked.includes('interactions')||blocked.includes('woff2');

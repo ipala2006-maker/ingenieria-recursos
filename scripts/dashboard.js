@@ -8,6 +8,7 @@
   const CALENDAR_VIEW_KEY = "estudiemos_calendar_view";
   const CALENDAR_BACKUP_KEY = "bandeja_calendario_papelera";
   let calendarToolsOwner = '', calendarToolsBusy = false, calendarToolsEpoch = 0;
+  let notePreviewFrame = 0;
   const workspaceHome = document.body.classList.contains("workspace-home");
   const MAX_AGENDA_ITEMS = 500;
   const mobileHome = matchMedia("(max-width:620px)");
@@ -88,6 +89,10 @@
       shell.setAttribute("aria-hidden", "true");
       shell.innerHTML = `
         <div class="quick-panel">
+          <aside class="quick-note-preview" aria-hidden="true">
+            <span class="quick-note-preview__label"><img src="./assets/icons/file-text.svg" width="18" height="18" alt="" />Anotación</span>
+            <div class="quick-note-preview__copy"><strong data-note-preview-day>Sin fecha</strong><span data-note-preview-month></span><h3 data-note-preview-title>Nueva tarea</h3><p data-note-preview-date>Inbox</p></div>
+          </aside>
           <header class="quick-panel__head">
             <div><p>Anotación rápida</p><h2 id="quickNoteTitle">Nueva tarea</h2></div>
             <button class="quick-panel__close" type="button" data-quick-panel-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -529,6 +534,7 @@
       noteForm.querySelector('[data-quick-note-status]').textContent = '';
     });
     noteForm?.addEventListener("submit", saveQuickNote);
+    for (const name of ['input', 'change', 'reset']) noteForm?.addEventListener(name, queueQuickNotePreview);
     document.querySelector("[data-general-ai-form]")?.addEventListener("submit", routeGeneralAssistant);
 
     window.addEventListener("popstate", syncPanelsWithHistory);
@@ -575,6 +581,7 @@
     const panel = document.querySelector(`[data-quick-panel="${name}"]`);
     if (!panel) return;
     if (name === 'note') delete panel.querySelector('form').dataset.calendarDate;
+    if (name === 'note') updateQuickNotePreview();
     hidePanels();
     panel.hidden = false;
     panel.setAttribute("aria-hidden", "false");
@@ -611,10 +618,26 @@
     if (!name) return;
     const panel = document.querySelector(`[data-quick-panel="${name}"]`);
     if (!panel) return;
+    if (name === 'note') updateQuickNotePreview();
     panel.hidden = false;
     panel.setAttribute("aria-hidden", "false");
     if(!panel.open)panel.showModal();
     document.body.classList.add("quick-panel-open");
+  }
+
+  function queueQuickNotePreview() {
+    if (!notePreviewFrame) notePreviewFrame = requestAnimationFrame(() => { notePreviewFrame = 0; updateQuickNotePreview(); });
+  }
+
+  function updateQuickNotePreview() {
+    const panel = document.querySelector('[data-quick-panel="note"]'), form = panel?.querySelector('form');
+    if (!form) return;
+    const date = form.elements.inboxDateEnabled?.checked ? parseDateValue(form.elements.inboxNoteDate?.value) : null;
+    panel.querySelector('[data-note-preview-title]').textContent = form.elements.title.value.trim() || 'Nueva tarea';
+    panel.querySelector('[data-note-preview-day]').textContent = date ? String(date.getDate()).padStart(2, '0') : 'Sin fecha';
+    panel.querySelector('[data-note-preview-month]').textContent = date ? new Intl.DateTimeFormat('es-AR', {month:'long'}).format(date) : '';
+    panel.querySelector('[data-note-preview-date]').textContent = date ? formatFullDate(toDateValue(date)) : 'Inbox';
+    panel.querySelector('.quick-note-preview').classList.toggle('has-date', Boolean(date));
   }
 
   function saveQuickNote(event) {
@@ -657,6 +680,7 @@
       if (alarm) { alarm.checked = false; alarm.dispatchEvent(new Event('change', { bubbles: true })); }
       form.querySelector('[type="submit"]').disabled = true;
       form.querySelector('[data-quick-note-status]').textContent = 'Tarea guardada.';
+      updateQuickNotePreview();
       form.elements.title.focus();
       return;
     }
