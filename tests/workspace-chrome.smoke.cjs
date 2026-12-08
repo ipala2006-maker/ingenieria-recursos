@@ -60,7 +60,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
         assert.ok(box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=width+1&&box.y+box.height<=height+1,JSON.stringify(box));
       };
       const action=async selector=>{
-        if(width<=900 && !await page.locator('.topbar '+selector).isVisible()) {
+        if(width<=900 && await page.locator('.topbar '+selector).evaluate(node=>Boolean(node.closest('[inert]')))) {
           const toggle=page.locator('[data-workspace-menu-toggle]');
           if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
           await page.waitForFunction(()=>document.documentElement.classList.contains('workspace-menu-open'));
