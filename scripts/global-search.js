@@ -52,7 +52,7 @@
   }
   if (!document.querySelector('script[data-classrooms]')) {
     const classes = document.createElement('script'); classes.dataset.classrooms = '';
-    classes.src = rootPath + 'scripts/classroom-sync.js?v=20261211-navigation';
+    classes.src = rootPath + 'scripts/classroom-sync.js?v=20261212-close';
     document.head.appendChild(classes);
   }
   if (!document.querySelector('script[data-course-drive]')) {
@@ -337,7 +337,7 @@
     if (document.querySelector('script[src*="scripts/bandeja.js"]')) return;
 
     const script = document.createElement("script");
-    script.src = `${rootPath}scripts/bandeja.js?v=20261108-pwa-health`;
+    script.src = `${rootPath}scripts/bandeja.js?v=20261212-close`;
     script.defer = true;
     document.head.appendChild(script);
   }
@@ -367,7 +367,7 @@
   function loadDashboardScript() {
     if (document.querySelector('script[src*="scripts/dashboard.js"]')) return;
     const script = document.createElement("script");
-    script.src = `${rootPath}scripts/dashboard.js?v=20261108-pwa-health`;
+    script.src = `${rootPath}scripts/dashboard.js?v=20261212-close`;
     script.defer = true;
     document.head.appendChild(script);
   }
@@ -405,7 +405,7 @@
     if (document.querySelector('script[src*="scripts/account.js"]')) return;
 
     const script = document.createElement("script");
-    script.src = `${rootPath}scripts/account.js?v=20261111-sync-efficiency`;
+    script.src = `${rootPath}scripts/account.js?v=20261212-close`;
     script.defer = true;
     document.head.appendChild(script);
   }

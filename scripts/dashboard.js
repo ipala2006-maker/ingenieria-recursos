@@ -258,8 +258,9 @@
 
   function openCalendarNote() {
     document.querySelector('[data-calendar-tools]')?.close();
-    document.querySelector('[data-calendar-reader][open]')?.close();
-    openPanel('note');
+    const reader=document.querySelector('[data-calendar-reader][open]');
+    if(reader&&!window.EstudiemosScreens?.isActive(reader))reader.close();
+    openPanel('note',{secondary:true});
     const date = state.date;
     document.querySelector('[data-quick-note-form]').dataset.calendarDate = date;
     waitForElement('[data-quick-note-form] [name="inboxDateEnabled"]', toggle => {
@@ -356,7 +357,7 @@
     document.body.classList.add('calendar-reader-open');
     if (!window.EstudiemosScreens?.open(dialog, 'day', () => dialog.close())) dialog.showModal();
     renderCalendar();
-    dialog.querySelector('[data-calendar-reader-close]').focus();
+    (dialog.querySelector('[data-screen-back]') || dialog.querySelector('[data-calendar-reader-close]')).focus({preventScroll:true});
   }
 
   function bindEvents() {
@@ -448,9 +449,9 @@
       if (event.target.closest('[data-calendar-reader-close]')) return document.querySelector('[data-calendar-reader]').close();
       if (event.target.closest('[data-calendar-edit-day]')) {
         const reader = document.querySelector('[data-calendar-reader]');
-        if (reader?.open) reader.close();
+        if (reader?.open && !window.EstudiemosScreens?.isActive(reader)) reader.close();
         // Open after the click finishes so the Inbox's outside-click handler does not close it.
-        requestAnimationFrame(() => openAgenda({ date: state.date }));
+        requestAnimationFrame(() => openAgenda({ date: state.date, secondary:true }));
         return;
       }
       if(event.target.closest('[data-dashboard-today]')) {
@@ -576,7 +577,7 @@
     });
   }
 
-  function openPanel(name) {
+  function openPanel(name, options) {
     if (name === 'assistant' && !window.EstudiemosRelease?.enabled('ai')) return window.EstudiemosReleaseUI?.show('ai');
     const panel = document.querySelector(`[data-quick-panel="${name}"]`);
     if (!panel) return;
@@ -585,7 +586,7 @@
     hidePanels();
     panel.hidden = false;
     panel.setAttribute("aria-hidden", "false");
-    const screen = window.EstudiemosScreens?.open(panel, name, hidePanels);
+    const screen = window.EstudiemosScreens?.open(panel, name, hidePanels, options);
     if(!screen && !panel.open)panel.showModal();
     document.body.classList.add("quick-panel-open");
     if (!screen && history.state?.estudiemosUi !== `quick-${name}`) {

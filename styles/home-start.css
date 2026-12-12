@@ -23,8 +23,9 @@
 .planner-import ul { list-style:none; padding:0; }
 .planner-import li { display:grid; padding:10px 0; border-top:1px solid var(--border); overflow-wrap:anywhere; }
 .planner-import li small { color:var(--accent); }
-.planner-import footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-.planner-import a { color:var(--text); }
+.planner-import footer { display:flex; align-items:center; justify-content:flex-end; gap:12px; flex-wrap:wrap; }
+.planner-import .planner-import-close { float:right; display:grid; place-items:center; width:44px; height:44px; color:var(--muted); text-decoration:none; font-size:22px; border-radius:6px; }
+.planner-import-close:is(:hover,:focus-visible) { background:var(--ui-control-hover); }
 .planner-import button { padding:10px 16px; min-height:44px; border:0; border-radius:6px; background:var(--accent); color:var(--accent-contrast,#101824); font:inherit; cursor:pointer; }
 .planner-import button:disabled { opacity:.55; }
 .home-first-start { padding:24px 0; align-self:start; }

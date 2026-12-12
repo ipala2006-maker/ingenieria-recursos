@@ -5,7 +5,7 @@
   const dialog=document.createElement('dialog');
   dialog.className='planner-import';
   dialog.setAttribute('aria-labelledby','planner-import-title');
-  dialog.innerHTML='<header><small>Planificador semanal</small><h2 id="planner-import-title">Pasar a mi Agenda</h2></header><p data-period></p><ul aria-label="Horarios a importar"></ul><p role="status"></p><footer><a href="/planificador">Volver al Planificador</a><button type="button" disabled>Confirmar</button></footer>';
+  dialog.innerHTML='<header><a href="/planificador" class="planner-import-close" title="Cerrar vista previa" aria-label="Cerrar vista previa y regresar al Planificador">×</a><small>Planificador semanal</small><h2 id="planner-import-title">Pasar a mi Agenda</h2></header><p data-period></p><ul aria-label="Horarios a importar"></ul><p role="status"></p><footer><button type="button" disabled>Confirmar</button></footer>';
   const list=dialog.querySelector('ul'), periodText=dialog.querySelector('[data-period]'), message=dialog.querySelector('[role=status]'), confirm=dialog.querySelector('button');
   const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
   const format=new Intl.DateTimeFormat('es-AR',{day:'numeric',month:'short',year:'numeric'});

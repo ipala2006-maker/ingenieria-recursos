@@ -20,7 +20,7 @@ test('screen URLs preserve invitation context, paths and hashes without redirect
 test('screen controller is presentation-only, reversible and keeps fallback/tour/widget boundaries',()=>{
   const source=read('scripts/tool-screens.js');new vm.Script(source);
   assert.doesNotMatch(source,/\bfetch\s*\(|setInterval\s*\(|localStorage|innerHTML|cloneNode|supabase|resetTimer/);
-  for(const boundary of ['workspaceChromeUnavailable','data-desktop-widget-host','EstudiemosOnboarding?.isActive','saved.children','saved.parent.insertBefore','leaving','node.show()','popstate'])assert.ok(source.includes(boundary),boundary);
+  for(const boundary of ['workspaceChromeUnavailable','data-desktop-widget-host','EstudiemosOnboarding?.isActive','data-screen-native-close',"nativeClose?.removeAttribute('data-screen-native-close')",'leaving','node.show()','popstate'])assert.ok(source.includes(boundary),boundary);
   for(const file of ['scripts/account.js','scripts/dashboard.js','scripts/classrooms.js','scripts/friends.js','scripts/bandeja.js','scripts/pomodoro.js','scripts/home-customizer.js']){
     const code=read(file);new vm.Script(code);assert.match(code,/EstudiemosScreens\?\./);
   }

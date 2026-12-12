@@ -18,7 +18,8 @@ const server=require('./helpers/workspace-preview.cjs').createPreview({built:pro
       assert.equal(await page.locator('[data-class-role-choice]').count(),0);
       await page.locator('[data-class-back]').click();await page.locator('.classroom-example summary').click();await page.getByText(/Un móvil recorre/).waitFor();
       await page.locator('[data-class-create]').first().click();await page.locator('[data-class-role-choice=student]').waitFor();
-      await page.locator('[data-class-close]').click();
+      const close=page.locator('[data-class-back]');assert.equal(await close.innerText(),'');assert.equal(await close.getAttribute('aria-label'),'Cerrar selección de rol');
+      await close.click();await page.locator('.classroom-example').waitFor();await page.keyboard.press('Escape');
       await welcome.getByText('Armá tu horario').click();
       await page.getByRole('button',{name:'Empezar en blanco'}).click();
       await page.locator('[data-planner-add]').click();

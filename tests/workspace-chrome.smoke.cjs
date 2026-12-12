@@ -1,4 +1,4 @@
-const {chromium,webkit} = require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit} = require(require.resolve('playwright',{paths:[__dirname,require('node:path').resolve(__dirname,'../tmp/ui-check'),...require('node:module').globalPaths]}));
 const {createPreview} = require('./helpers/workspace-preview.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
@@ -133,7 +133,7 @@ const output = path.resolve(__dirname,'../tmp/workspace-design');
       assert.equal(await note.locator('.quick-note-preview').isVisible(),width>900,'desktop summary does not crowd compact screens');
       assert.equal(await note.locator('[name=title]').evaluate(node=>getComputedStyle(node).borderRadius),'18px');
       assert.equal(await note.locator('[name=title]').evaluate(node=>getComputedStyle(node).fontWeight),'700');
-      if(width<=900){const close=await note.locator('[data-quick-panel-close]').boundingBox();assert.ok(close.width>=44&&close.height>=44,'mobile dismissal keeps a comfortable touch target');}
+      assert.equal(await note.locator('[data-quick-panel-close]').isVisible(),false,'top-level tabs have no redundant dismissal');
       await note.locator('[name=title]').fill('Preparar las dudas para la pr\u00f3xima clase');
       await page.waitForFunction(()=>document.querySelector('[data-note-preview-title]').textContent===document.querySelector('[data-quick-note-form] [name=title]').value);
       if(width>900){

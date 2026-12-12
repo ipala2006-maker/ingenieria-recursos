@@ -544,10 +544,15 @@ html.workspace-ui.workspace-frame [data-screen-accent]:not(.workspace-tool-scree
 html.workspace-ui.workspace-frame .workspace-tool-screen > :not(.workspace-screen-bar) { max-width:1180px; margin-inline:auto; }
 html.workspace-ui.workspace-frame .workspace-screen-bar { display:flex; align-items:center; gap:16px; width:100%; max-width:1180px; box-sizing:border-box; min-height:44px; margin:0 auto 24px; padding-bottom:16px; border-bottom:1px solid var(--workspace-divider); }
 html.workspace-ui .workspace-screen-bar > span { color:var(--section-color); font-size:13px; font-weight:700; }
-html.workspace-ui.workspace-frame .workspace-screen-bar .workspace-screen-back { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:auto; height:44px; min-width:44px; min-height:44px; padding:8px 12px; border:1px solid var(--ui-control-border); border-radius:8px; background:var(--ui-control-bg); color:var(--text); font:700 14px var(--font-ui); cursor:pointer; }
-html.workspace-ui .workspace-screen-back img { filter:brightness(0) invert(1); }
-html.workspace-ui.theme-light .workspace-screen-back img { filter:none; }
-html.workspace-ui .workspace-screen-back:hover { border-color:var(--section-color); background:var(--ui-control-hover); }
+html.workspace-ui .workspace-tool-screen [data-screen-native-close] { display:none!important; }
+html.workspace-ui.workspace-frame .workspace-screen-bar .workspace-screen-close {
+  display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; margin-inline-start:auto;
+  border:0; border-radius:50%; background:transparent; color:var(--muted); cursor:pointer;
+}
+.workspace-ui .account-link.is-step-close { min-width:44px; min-height:44px; padding:0; font-size:22px; text-decoration:none; color:var(--muted); }
+.workspace-screen-close img { opacity:.75; }
+html.theme-dark .workspace-screen-close img { filter:invert(1); }
+html.workspace-ui .workspace-screen-bar .workspace-screen-close:is(:hover,:focus-visible) { background:var(--ui-control-hover); }
 html.workspace-ui.workspace-frame .workspace-tool-screen :is(.account-panel,.quick-panel,.pomodoro-menu__panel,.streak-menu__panel,.agenda-board__panel) {
   position:relative!important; inset:auto!important; width:100%!important; max-height:none!important; min-height:0!important; height:auto;
   margin:0 auto!important; border:0!important; border-radius:0!important; padding:0!important;

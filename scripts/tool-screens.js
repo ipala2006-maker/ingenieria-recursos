@@ -56,40 +56,36 @@
     if (!navigating && !replaying && keyFromUrl() === entry.key) { back(); return; }
     active = null; entry.cleanup?.(); entry.node.classList.remove('workspace-tool-screen'); render();
   }
-  function decorate(entry) {
+  function decorate(entry, secondary) {
     const node = entry.node;
-    if (node.querySelector(':scope > [data-screen-bar]')) return;
     const bar = document.createElement('div'); bar.className = 'workspace-screen-bar'; bar.dataset.screenBar = '';
-    const existing = node.querySelector('[data-account-close],[data-quick-panel-close],[data-pomodoro-close],[data-streak-close],[data-class-close],.friends-head [data-close],[data-calendar-reader-close],[data-agenda-close],.home-customizer header button');
-    const saved = existing && {parent:existing.parentNode,next:existing.nextSibling,type:existing.type,children:[...existing.childNodes],label:existing.getAttribute('aria-label'),title:existing.getAttribute('title')};
+    const nativeClose = node.querySelector('[data-account-close],[data-quick-panel-close],[data-pomodoro-close],[data-streak-close],[data-class-close],.friends-head [data-close],[data-calendar-reader-close],[data-agenda-close],.home-customizer header button');
+    // Leave the original dialog control and its handlers intact for modal or floating mode.
+    nativeClose?.setAttribute('data-screen-native-close','');
     const role = node.getAttribute('role'), label = node.getAttribute('aria-label'), modal = node.getAttribute('aria-modal');
     const inner = node.querySelector(':scope > [role=dialog]');
-    const closesForm = existing?.type === 'submit' && existing.form?.method === 'dialog';
-    const button = existing || document.createElement('button'); button.type = 'button'; button.classList.add('workspace-screen-back');
-    button.setAttribute('aria-label', 'Volver'); button.title = 'Volver'; button.dataset.screenBack = '';
-    const image = document.createElement('img'); image.src = new URL('assets/icons/arrow-left.svg', root).href;
-    image.alt = ''; image.width = image.height = 20;
-    button.replaceChildren(image, document.createTextNode('Volver')); if (!existing) button.addEventListener('click', back);
-    const formClose = () => entry.close();
-    if (closesForm) button.addEventListener('click', formClose);
-    const title = document.createElement('span'); title.textContent = definitions[entry.key][1];
-    bar.append(button, title); node.prepend(bar);
+    const title = document.createElement('span'); title.textContent = definitions[entry.key][1]; title.tabIndex = -1;
+    bar.append(title);
+    if (secondary) {
+      const close=document.createElement('button'); close.type='button'; close.dataset.screenBack='';
+      close.className='workspace-screen-close';
+      close.title='Cerrar '+title.textContent; close.setAttribute('aria-label',close.title);
+      const icon=document.createElement('img'); icon.src=new URL('assets/icons/x.svg',root).href;
+      icon.alt=''; icon.width=icon.height=18;
+      close.append(icon); close.addEventListener('click',back); bar.append(close);
+    }
+    node.prepend(bar);
     node.setAttribute('role', 'region'); node.removeAttribute('aria-modal');
     inner?.setAttribute('role', 'region');
     if (!node.hasAttribute('aria-label') && !node.hasAttribute('aria-labelledby')) node.setAttribute('aria-label', definitions[entry.key][1]);
     entry.cleanup = () => {
       const attribute = (target, name, value) => value === null ? target.removeAttribute(name) : target.setAttribute(name,value);
-      if (saved) {
-        button.classList.remove('workspace-screen-back'); button.removeAttribute('data-screen-back'); button.type = saved.type;
-        button.replaceChildren(...saved.children); attribute(button,'aria-label',saved.label); attribute(button,'title',saved.title);
-        button.removeEventListener('click',formClose);
-        if (saved.parent.isConnected) saved.parent.insertBefore(button,saved.next?.parentNode===saved.parent?saved.next:null);
-      }
+      nativeClose?.removeAttribute('data-screen-native-close');
       bar.remove(); attribute(node,'role',role); attribute(node,'aria-label',label); attribute(node,'aria-modal',modal);
       inner?.setAttribute('role','dialog'); entry.cleanup = null;
     };
   }
-  function open(node, key, close) {
+  function open(node, key, close, options = {}) {
     if (!node || !definitions[key] || !enabled()) return false;
     // Nested authentication must remain above a native file/alarm editor.
     if (document.querySelector('dialog:modal')) return false;
@@ -98,18 +94,22 @@
       entry = {node, key, close}; entries.set(key, entry); node.addEventListener('close', () => closed(entry));
     }
     entry.close = close;
+    const restoringEntry=keyFromUrl()===key && history.state?.estudiemosScreen===key;
+    const secondary=key==='day'||key==='tools'||(options.secondary ?? (restoringEntry && history.state.estudiemosSecondary===true));
     if (active !== entry) deactivate();
-    decorate(entry);
+    if (!entry.cleanup || entry.secondary !== secondary) {
+      entry.cleanup?.(); decorate(entry, secondary); entry.secondary=secondary;
+    }
     active = entry;
     restoring = ''; leaving = false; navigating = '';
     node.dataset.screenAccent = definitions[key][3]; node.classList.add('workspace-tool-screen');
     if (node instanceof HTMLDialogElement && !node.open) node.show();
     if (!replaying && keyFromUrl() !== key) {
-      history.pushState({...history.state, estudiemosUi: null, estudiemosScreen:key, estudiemosScreenEntry:true}, '', screenUrl(key));
+      history.pushState({...history.state, estudiemosUi: null, estudiemosScreen:key, estudiemosScreenEntry:true, estudiemosSecondary:secondary}, '', screenUrl(key));
     }
     render();
     window.EstudiemosWorkspaceNav?.close();
-    if (document.querySelector('.workspace-rail')?.contains(document.activeElement)) node.querySelector('[data-screen-back]')?.focus({preventScroll:true});
+    if (document.querySelector('.workspace-rail')?.contains(document.activeElement)) node.querySelector('[data-screen-bar] > span')?.focus({preventScroll:true});
     return true;
   }
   function restore() {

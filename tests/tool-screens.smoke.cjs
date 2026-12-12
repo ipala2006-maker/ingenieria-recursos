@@ -1,4 +1,4 @@
-const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit}=require(require.resolve('playwright',{paths:[__dirname,require('node:path').resolve(__dirname,'../tmp/ui-check'),...require('node:module').globalPaths]}));
 const {createPreview}=require('./helpers/workspace-preview.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
@@ -32,7 +32,7 @@ const path=require('node:path');
         }
         await page.locator('.topbar '+selector).click();
       };
-      const screen=async key=>{
+      const screen=async (key,secondary=['day','tools'].includes(key))=>{
         await page.waitForFunction(key=>document.documentElement.dataset.workspaceScreen===key,key);
         const surface=page.locator('.workspace-tool-screen');
         await surface.waitFor({state:'visible'});
@@ -45,7 +45,10 @@ const path=require('node:path');
         assert.equal(await surface.evaluate(node=>node.inert),false);
         assert.equal(await surface.evaluate(node=>getComputedStyle(node).backdropFilter),'none');
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-        assert.equal(await surface.locator('[data-screen-back]').count(),1);
+        const close=surface.locator('[data-screen-back]');
+        assert.equal(await close.count(),secondary?1:0);
+        assert.equal(await surface.locator('[data-screen-native-close]:visible').count(),0);
+        if(secondary){assert.equal(await close.innerText(),'');assert.match(await close.getAttribute('aria-label'),/^Cerrar /);const hit=await close.boundingBox();assert.ok(hit.width>=44&&hit.height>=44);}
         return surface;
       };
       await action('[data-quick-note-open]');
@@ -71,7 +74,7 @@ const path=require('node:path');
       await page.screenshot({path:path.join('tmp/tool-screens',prefix+'-account.png')});
       await page.reload();await screen('account');
       await page.locator('.account-panel h2').waitFor({state:'visible'});
-      await page.locator('.workspace-tool-screen [data-screen-back]').click();await screen('calendar');
+      await page.goBack();await screen('calendar');
       await action('[data-quick-note-open]');await screen('note');
       if(width<=900){
         await page.locator('[data-workspace-menu-toggle]').click();assert.equal(await note.evaluate(node=>node.inert),true);
@@ -85,8 +88,11 @@ const path=require('node:path');
       assert.equal(new URL(page.url()).searchParams.has('pantalla'),false);
       assert.equal(await page.locator('main').first().evaluate(node=>getComputedStyle(node).visibility),'visible');
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bandeja_agenda')||'[]').length),0,'navigation never saves the draft');
+      await page.goto(base+'/?pantalla=dia');const day=await screen('day');
+      await day.locator('[data-calendar-edit-day]').click();const inbox=await screen('calendar',true);
+      await inbox.locator('[data-screen-back]').click();await screen('day');
       await page.goto(base+'/?pantalla=anotar');await screen('note');
-      await page.locator('[data-screen-back]').click();
+      await action('[data-nav-key=home]');
       await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
       assert.equal(new URL(page.url()).origin,base,'a direct tool link can return without leaving the app');
       if(width===1440){
@@ -94,12 +100,12 @@ const path=require('node:path');
         await page.waitForFunction(()=>window.EstudiemosWorkspaceNav&&window.EstudiemosScreens&&document.querySelector('[data-quick-panel=note]'));
         await page.locator('.workspace-nav-pin').click();
         await page.locator('.topbar [data-quick-note-open]').click();await screen('note');
-        await page.locator('.workspace-tool-screen [data-screen-back]').click();
+        await action('[data-nav-key=home]');
         await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
         assert.equal(await page.locator('html').evaluate(node=>node.dataset.workspaceNavigation),'collapsed','selecting a tool does not rewrite the sidebar preference');
         for(const [value,key] of [['catedras','classes'],['cuenta','account'],['calendario','calendar'],['dia','day'],['herramientas','tools'],['amigos','friends'],['progreso','progress'],['pomodoro','pomodoro']]){
           await page.goto(base+'/?pantalla='+value);await screen(key);
-          await page.locator('.workspace-tool-screen [data-screen-back]').click();
+          if(['day','tools'].includes(key))await page.locator('[data-screen-back]').click();else await action('[data-nav-key=home]');
           await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
         }
         await action('[data-quick-note-open]');await screen('note');
@@ -110,7 +116,7 @@ const path=require('node:path');
         assert.equal(await page.locator('[data-test-nested-editor]').evaluate(node=>node.open),true,'login must not discard the original editor');
         await page.evaluate(()=>{const editor=document.querySelector('[data-test-nested-editor]');editor.close();editor.remove();});
         await screen('note');assert.equal(await note.locator('[name=title]').inputValue(),'Conservar el borrador durante un ingreso desde un editor');
-        await note.locator('[data-screen-back]').click();await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
+        await action('[data-nav-key=home]');await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
       }
       if(width===390){
         await action('[data-pomodoro-open]');await screen('pomodoro');

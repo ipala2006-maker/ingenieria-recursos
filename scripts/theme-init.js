@@ -116,13 +116,13 @@
       applyTheme(readTheme(), false);
     }
     var link = document.createElement('link'); link.rel = 'stylesheet';
-    link.href = base + 'styles/workspace-chrome.css?v=20261211-navigation'; link.onerror = unavailable; document.head.appendChild(link);
+    link.href = base + 'styles/workspace-chrome.css?v=20261212-close'; link.onerror = unavailable; document.head.appendChild(link);
     var script = document.createElement('script'); script.defer = true;
     script.src = base + 'scripts/workspace-chrome.js?v=20261211-navigation'; script.onerror = unavailable; document.head.appendChild(script);
     var interactions = document.createElement('script'); interactions.defer = true;
     interactions.src = base + 'scripts/workspace-interactions.js?v=20261211-navigation'; document.head.appendChild(interactions);
     var screens = document.createElement('script'); screens.defer = true;
-    screens.src = base + 'scripts/tool-screens.js?v=20261211-navigation'; document.head.appendChild(screens);
+    screens.src = base + 'scripts/tool-screens.js?v=20261212-close'; document.head.appendChild(screens);
   }
 
   function installSpeculationRules() {

@@ -213,7 +213,7 @@
             <p class="account-status account-recovery-status" data-recovery-status role="status" aria-live="polite"></p>
             <button class="account-primary" type="submit" data-recovery-submit>Enviar código</button>
             <div class="account-recovery-actions">
-              <button class="account-link" type="button" data-recovery-back>Volver a ingresar</button>
+              <button class="account-link" type="button" data-recovery-back aria-label="Cerrar recuperación de contraseña">×</button>
               <button class="account-link" type="button" data-recovery-resend hidden>Reenviar código</button>
             </div>
           </form>
@@ -909,7 +909,10 @@
     submit.textContent = request ? "Enviar código" : "Guardar contraseña";
     submit.disabled = Boolean(recovery?.busy);
     const back = form.querySelector("[data-recovery-back]");
-    back.textContent = code ? "Cambiar correo" : session ? "Volver a mi cuenta" : "Volver a ingresar";
+    back.textContent = code ? "Cambiar correo" : "×";
+    back.classList.toggle("is-step-close", !code);
+    back.title = code ? "Cambiar correo" : "Cerrar recuperación de contraseña";
+    back.setAttribute("aria-label", back.title);
     back.disabled = Boolean(recovery?.busy);
     form.elements.email.readOnly = Boolean(recovery?.busy);
     form.elements.code.readOnly = Boolean(recovery?.busy);

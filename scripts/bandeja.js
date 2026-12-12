@@ -554,7 +554,7 @@
 
     window.addEventListener("estudiemos:open-agenda", (event) => {
       const detail = event.detail || {};
-      openAgendaBoard();
+      openAgendaBoard({secondary:detail.secondary});
       if (/^\d{4}-\d{2}-\d{2}$/.test(detail.date || "")) selectAgendaDate(detail.date);
       if (!detail.assistant) return;
       openAgendaAssistant();
@@ -610,7 +610,7 @@
     const wasOpen = document.body.classList.contains("agenda-open");
     document.body.classList.add("agenda-open");
     document.querySelector(".agenda-board")?.setAttribute("aria-hidden", "false");
-    const screen = window.EstudiemosScreens?.open(document.querySelector('.agenda-board'), 'calendar', () => closeAgendaBoard({history:false}));
+    const screen = window.EstudiemosScreens?.open(document.querySelector('.agenda-board'), 'calendar', () => closeAgendaBoard({history:false}), options);
     if (!screen && !wasOpen && options.history !== false && history.state?.estudiemosUi !== "agenda") {
       history.pushState({ ...(history.state || {}), estudiemosUi: "agenda" }, "", location.href);
     }
