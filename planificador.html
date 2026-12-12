@@ -13,7 +13,7 @@
   <title>Planificador semanal universitario | Estudiemos</title>
   <script src="/shared/timetable.js?v=20261023-repeat" defer></script>
   <script src="/shared/study-views.js?v=20261204-planner" defer></script>
-  <script src="/scripts/weekly-planner.js?v=20261204-planner" defer></script>
+  <script src="/scripts/weekly-planner.js?v=20261210-agenda" defer></script>
 </head>
 <body data-study-view="planner">
   <a class="study-skip" href="#contenido">Ir al contenido</a>
@@ -33,6 +33,7 @@
         <button class="study-button" type="button" data-planner-start>Usar este ejemplo</button>
         <button class="study-button" type="button" data-planner-blank>Empezar en blanco</button>
         <button class="study-button" type="button" data-planner-example hidden>Ver ejemplo</button>
+        <button class="study-button study-primary" type="button" data-planner-agenda hidden>Pasar a mi Agenda</button>
         <button class="study-button" type="button" data-planner-export hidden>Exportar .ics</button>
         <button class="study-button" type="button" data-planner-print hidden>Imprimir</button>
       </div>
@@ -66,7 +67,7 @@
       </div>
     </section>
     <section class="study-context planner-period" data-planner-period hidden aria-labelledby="planner-period-title">
-      <div><h2 id="planner-period-title">Período de cursada</h2><p>El archivo repite tus horarios cada semana hasta esta fecha de fin, inclusive. No agrega clases fuera del período elegido.</p></div>
+      <div><h2 id="planner-period-title">Período de cursada</h2><p>Tanto en tu Agenda como en el archivo .ics, los horarios se repiten cada semana hasta la fecha de fin, inclusive. No agrega clases fuera del período elegido.</p></div>
       <div class="study-form-pair"><label>Inicio<input type="date" data-planner-from required></label><label>Fin<input type="date" data-planner-until required></label></div>
       <p class="study-status" role="alert" data-planner-period-error></p>
     </section>

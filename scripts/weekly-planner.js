@@ -37,6 +37,7 @@
     q('[data-planner-blank]').hidden=!example||draft!==null;
     q('[data-planner-example]').hidden=example;
     q('[data-planner-export]').hidden=example||!items.length;
+    if(q('[data-planner-agenda]'))q('[data-planner-agenda]').hidden=example||!items.length;
     status.textContent=message||(example?'Ejemplo ficticio de una cursada de ingeniería.':'Tu horario se guarda en este navegador.');
     grid.replaceChildren(...views.days.map(day=>{
       const cell=element('section'), list=element('ul');
@@ -120,8 +121,8 @@
     render(save()?'Horario quitado.':'No se pudo guardar el cambio en este navegador.');
     q('[data-planner-add]').focus();
   });
-  q('[data-planner-export]').addEventListener('click',()=>{
-    if(example||!draft?.length)return;
+  function chosenPeriod(){
+    if(example||!draft?.length)return null;
     const startDate=fromControl?fromControl.value:period.startDate,endDate=untilControl?untilControl.value:period.endDate;
     if(!rules.date(startDate)||!rules.date(endDate)||startDate>endDate){
       periodError.textContent='Elegí fechas válidas y una fecha de fin igual o posterior al inicio.';
@@ -129,6 +130,19 @@
     }
     period={startDate,endDate};
     periodError.textContent='';
+    return period;
+  }
+  q('[data-planner-agenda]')?.addEventListener('click',()=>{
+    if(!chosenPeriod())return;
+    try{
+      if(!save())throw new Error();
+      localStorage.setItem(periodKey,JSON.stringify(period));
+    }catch(_){status.textContent='No pudimos guardar el borrador. Todavía podés exportarlo como .ics.';return;}
+    location.assign('/?importarHorario=1');
+  });
+  q('[data-planner-export]').addEventListener('click',()=>{
+    if(!chosenPeriod())return;
+    const {startDate,endDate}=period;
     try{localStorage.setItem(periodKey,JSON.stringify(period));}catch(_){}
     const calendar=views.ics(draft,new Date(),()=>crypto.randomUUID(),period);
     if(!calendar.includes('BEGIN:VEVENT')){periodError.textContent='No hay clases en ese período. Revisá las fechas y los días elegidos.';return;}

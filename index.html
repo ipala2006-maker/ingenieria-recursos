@@ -2,6 +2,8 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <link rel="stylesheet" href="./styles/app-launch.css?v=20261211">
+    <script src="./scripts/app-launch.js?v=20261211"></script>
     <script defer src="/scripts/inmobi-choice-tag.js?v=20261204-on-demand"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Estudiemos es tu organizador universitario gratuito: horarios, tareas, fechas de cátedra y sesiones de estudio. Probá el planificador sin registro." />
@@ -32,7 +34,7 @@
     <link rel="stylesheet" href="./styles/release.css?v=20261107-jakarta" />
     <link rel="preload" href="./assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles/professional.css?v=20261107-jakarta" />
-    <script src="./scripts/theme-init.js?v=20261026-course-links"></script>
+    <script src="./scripts/theme-init.js?v=20261211-navigation"></script>
     <link rel="stylesheet" href="./styles/app.css?v=20261110-course-entry" />
     <link rel="stylesheet" href="./styles/workspace.css?v=20261020-controls" />
     <link rel="stylesheet" href="./styles/workspace-drive.css?v=20261107-panel-ux" />
@@ -43,7 +45,7 @@
     <link rel="stylesheet" href="./styles/study-depth.css?v=20261007-flat-controls" />
     <link rel="stylesheet" href="./styles/home-console.css?v=20261113-study-reports" />
     <link rel="stylesheet" href="./styles/home-layout.css?v=20261110-stable-home" />
-    <link rel="stylesheet" href="./styles/home-start.css?v=20261121-first-visit" />
+    <link rel="stylesheet" href="./styles/home-start.css?v=20261210-agenda" />
     <link rel="stylesheet" href="./styles/study-chart.css?v=20261107-jakarta" />
     <link rel="stylesheet" href="./styles/calendar-month.css?v=20261107-panel-polish" />
     <link rel="stylesheet" href="./styles/surface-motion.css?v=20261111-launch-candidate" />
@@ -53,6 +55,16 @@
   </head>
 
   <body class="workspace-home">
+    <div class="app-launch" aria-hidden="true">
+      <div class="app-launch__lockup">
+        <svg viewBox="0 0 64 64" width="72" height="72" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="#457aff"/>
+          <!-- The same Sigma mark as assets/favicon.svg (Lucide, MIT). -->
+          <path pathLength="1" transform="translate(8 8) scale(2)" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>
+        </svg>
+        <span>Estudiemos</span>
+      </div>
+    </div>
     <script src="./scripts/home-boot.js?v=20261110-stable-home"></script>
     <header class="topbar">
       <a class="brand" href="./">
@@ -75,6 +87,16 @@
             </button>
           </div>
         </header>
+        <section class="home-empty home-first-start" data-home-empty hidden aria-label="Empezá tu cursada">
+          <h2>¿Cómo querés empezar?</h2>
+          <p>Organizá tus clases o sumate a la cátedra de tu comisión.</p>
+          <div class="home-empty__actions">
+            <a href="/planificador" class="home-start-primary"><img src="./assets/icons/calendar-days.svg" width="18" height="18" alt="">Armá tu horario</a>
+            <a href="?materias=1&amp;unir=1" data-home-join-code class="home-start-secondary"><img src="./assets/icons/graduation-cap.svg" width="18" height="18" alt="">Tengo un código</a>
+          </div>
+          <button type="button" class="home-first-note" data-quick-note-open>Crear una tarea</button>
+          <a href="/?tutorial=1" class="home-first-note" data-onboarding-replay>Tutorial</a>
+        </section>
         <div class="study-home__tools">
           <section class="study-focus" aria-labelledby="homeFocusTitle" data-home-space="focus">
             <header class="study-tool-head"><h2 id="homeFocusTitle">Pomodoro</h2><button type="button" class="study-icon" data-home-open="pomodoro" aria-label="Abrir temporizador Pomodoro" title="Abrir Pomodoro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></header>
@@ -216,17 +238,6 @@
                   <svg viewBox="0 0 24 24"><path d="M4 5h10v14H4V5Zm13 1 2 2-7.5 7.5-3 .7.7-3L17 6Z"/></svg>
                 </button>
               </header>
-              <div class="home-empty" data-home-empty hidden>
-                <img class="home-empty__icon" src="./assets/icons/book-open.svg" width="32" height="32" alt="" />
-                <h3>¡Bienvenido a Estudiemos!</h3>
-                <p>Horarios, tareas y fechas de tu cursada, en un solo lugar. Empezá con tu primera tarea o armá tu horario semanal sin registrarte.</p>
-                <div class="home-empty__actions">
-                  <button type="button" class="home-start-primary" data-quick-note-open><img src="./assets/icons/plus.svg" width="18" height="18" alt="" />Crear mi primera tarea</button>
-                  <a href="/planificador" class="home-start-secondary"><img src="./assets/icons/calendar-days.svg" width="18" height="18" alt="" />Armar mi horario</a>
-                  <button type="button" data-home-connect-drive><img src="./assets/icons/folder.svg" width="18" height="18" alt="" />Conectar Google Drive</button>
-                </div>
-                <p class="home-empty__help"><a href="/?tutorial=1" data-onboarding-replay>Tutorial</a><a href="/about">Acerca de Estudiemos</a></p>
-              </div>
               <div class="dashboard-agenda__list" data-dashboard-agenda></div>
               <div class="home-suggestions" data-home-suggestions hidden>
                 <span>Sumá a tu inicio</span>
@@ -291,7 +302,7 @@
     <script src="./scripts/onboarding.js?v=20261121-first-visit"></script>
     <script src="./data/data.js?v=20260804-quimica-completa"></script>
     <script src="./shared/study-goal.js?v=20261010-daily-goal"></script>
-    <script src="./scripts/global-search.js?v=20261121-first-visit"></script>
+    <script src="./scripts/global-search.js?v=20261211-navigation"></script>
 
     <script src="./shared/plans.js?v=20260827-real-plans"></script>
     <script src="./shared/drive-files.js?v=20261107-panel-ux"></script>
@@ -300,7 +311,8 @@
     <script src="./scripts/dashboard.js?v=20261111-launch-candidate"></script>
     <script type="module" src="./scripts/study-home.js?v=20261024-tour"></script>
     <script src="./scripts/home-customizer.js?v=20261110-stable-home"></script>
-    <script src="./scripts/home-start.js?v=20261121-first-visit"></script>
+    <script src="./scripts/home-start.js?v=20261210-agenda"></script>
+    <script src="./scripts/planner-agenda.js?v=20261210-agenda"></script>
     <script type="module" src="./scripts/cmp-preferences.js?v=20261113"></script>
 
     <script src="./scripts/page-shell.js?v=20260831-launch-audit"></script>

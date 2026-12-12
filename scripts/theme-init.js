@@ -116,13 +116,13 @@
       applyTheme(readTheme(), false);
     }
     var link = document.createElement('link'); link.rel = 'stylesheet';
-    link.href = base + 'styles/workspace-chrome.css?v=20261208-dock'; link.onerror = unavailable; document.head.appendChild(link);
+    link.href = base + 'styles/workspace-chrome.css?v=20261211-navigation'; link.onerror = unavailable; document.head.appendChild(link);
     var script = document.createElement('script'); script.defer = true;
-    script.src = base + 'scripts/workspace-chrome.js?v=20261208-dock'; script.onerror = unavailable; document.head.appendChild(script);
+    script.src = base + 'scripts/workspace-chrome.js?v=20261211-navigation'; script.onerror = unavailable; document.head.appendChild(script);
     var interactions = document.createElement('script'); interactions.defer = true;
-    interactions.src = base + 'scripts/workspace-interactions.js?v=20261208-dock'; document.head.appendChild(interactions);
+    interactions.src = base + 'scripts/workspace-interactions.js?v=20261211-navigation'; document.head.appendChild(interactions);
     var screens = document.createElement('script'); screens.defer = true;
-    screens.src = base + 'scripts/tool-screens.js?v=20261208-dock'; document.head.appendChild(screens);
+    screens.src = base + 'scripts/tool-screens.js?v=20261211-navigation'; document.head.appendChild(screens);
   }
 
   function installSpeculationRules() {
@@ -189,7 +189,7 @@
       window.EstudiemosRoot = rootPath || "./";
     }
     var script = document.createElement("script");
-    script.src = rootPath + "scripts/smooth-nav.js?v=20260822-history-fix";
+    script.src = rootPath + "scripts/smooth-nav.js?v=20261211-navigation";
     script.defer = true;
     document.head.appendChild(script);
   }

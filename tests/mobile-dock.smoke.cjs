@@ -1,4 +1,4 @@
-const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit}=require(require.resolve('playwright',{paths:[__dirname,require('node:path').resolve(__dirname,'../tmp/ui-check'),...require('node:module').globalPaths]}));
 const {createPreview}=require('./helpers/workspace-preview.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
@@ -63,6 +63,10 @@ const fs=require('node:fs/promises');
       await page.waitForFunction(()=>document.documentElement.dataset.workspaceScreen==='note');
       const input=page.locator('[data-quick-panel=note] [name=title]');
       await input.fill('Borrador conservado en el iPhone');await input.blur();
+      await more.tap();
+      assert.equal(await input.evaluate(node=>getComputedStyle(node.closest('.workspace-tool-screen')).visibility),'hidden');
+      assert.equal(await sheet.evaluate(node=>Math.round(node.getBoundingClientRect().width)),width,'Más uses its own full-width view');
+      await more.tap();assert.equal(await input.inputValue(),'Borrador conservado en el iPhone');
       await more.tap();await sheet.locator('[data-pomodoro-open]').tap();
       await page.waitForFunction(()=>document.documentElement.dataset.workspaceScreen==='pomodoro');
       await page.locator('[data-pomodoro-toggle]').tap();
@@ -84,6 +88,16 @@ const fs=require('node:fs/promises');
       await page.waitForFunction(()=>document.querySelector('[data-workspace-menu-toggle]').hasAttribute('data-nav-active'));
       const screen=await page.locator('.workspace-tool-screen').boundingBox(),bar=await dock.boundingBox();
       assert.ok(screen.y+screen.height<=bar.y,'tool controls never sit behind the dock');
+      if(width===390||width===1024){
+        let release,requested;
+        const hold=new Promise(r=>{release=r;}),start=new Promise(r=>{requested=r;});
+        await page.route('**/scripts/classrooms.js*',async route=>{requested();await hold;await route.continue();});
+        await dock.locator('[data-classes-open]').tap();await start;
+        await dock.locator('[data-quick-note-open]').tap();release();
+        await page.waitForFunction(()=>window.EstudiemosClassroomUI&&!EstudiemosClasses.pendingLaunch());
+        assert.equal(await page.locator('html').getAttribute('data-workspace-screen'),'note');
+        assert.equal(await page.locator('.workspace-tool-screen').count(),1);
+      }
       await dock.locator('[data-nav-key=home]').tap();
       await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
       await labels();

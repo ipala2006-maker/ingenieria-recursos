@@ -16,6 +16,25 @@
 .home-empty .home-start-secondary img { width:18px;height:18px;flex:none; }
 .home-empty .home-empty__help { display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:12px; }
 .home-empty__help a { display:inline-flex;align-items:center;min-height:32px;color:var(--accent);text-underline-offset:3px; }
+.planner-import { box-sizing:border-box; width:min(500px,calc(100% - 24px)); max-height:85dvh; overflow:auto; padding:24px; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; }
+.planner-import::backdrop { background:rgb(0 0 0/.55); }
+.planner-import h2 { font-size:24px; margin:4px 0; }
+.planner-import :is(small,p,li span) { color:var(--muted); line-height:1.5; }
+.planner-import ul { list-style:none; padding:0; }
+.planner-import li { display:grid; padding:10px 0; border-top:1px solid var(--border); overflow-wrap:anywhere; }
+.planner-import li small { color:var(--accent); }
+.planner-import footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.planner-import a { color:var(--text); }
+.planner-import button { padding:10px 16px; min-height:44px; border:0; border-radius:6px; background:var(--accent); color:var(--accent-contrast,#101824); font:inherit; cursor:pointer; }
+.planner-import button:disabled { opacity:.55; }
+.home-first-start { padding:24px 0; align-self:start; }
+.home-first-start h2 { margin:0 0 8px; font-size:22px; }
+.home-first-start a { text-decoration:none; }
+.home-first-note { margin-top:16px; padding:6px 0; background:none; color:var(--muted); border:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.home-board .home-first-start { position:absolute; inset:92px 0 auto; }
+body:not(.home-layout-editing):not(:has(.onboarding-layer[open])) .home-panels:has(.study-home:not([hidden]) .home-first-start:not([hidden])) :is([data-home-space],.study-home__head-actions,.study-home__meta a,.study-home__shortcuts) { display:none!important; }
+.home-first-note + .home-first-note { margin-inline-start:12px; }
+body.home-layout-editing .home-first-start,body:has(.onboarding-layer[open]) .home-first-start { display:none; }
 .home-empty__icon { opacity:.8; }
 .home-empty img,.home-suggestions img,.home-tools-open img,.home-classes img { filter:invert(.75) sepia(.15) saturate(2) hue-rotate(175deg); }
 .theme-light :is(.home-empty,.home-suggestions,.home-tools-open,.home-classes) img { filter:none;opacity:.75; }

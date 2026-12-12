@@ -13,7 +13,7 @@ function fixture() {
   const nodes={'[data-home-empty]':empty,'[data-dashboard-agenda]':inbox,'[data-home-classes-list]':courses,'[data-home-suggestions]':suggestions};
   const state={user:null,synced:true,drive:{ready:true,connected:false},model:null,failed:false,opened:null,layout:{preset:'light',visible:{focus:false,classes:false}}};
   const window={EstudiemosAccount:{getUser:()=>state.user,isSynchronized:()=>state.synced},EstudiemosDriveLibrary:{status:()=>state.drive},EstudiemosClasses:{snapshot:()=>state.model,status:()=>({failed:state.failed}),open:value=>{state.opened=value}},EstudiemosHomeLayout:{read:()=>state.layout},addEventListener:(name,fn)=>{events[name]=fn;}};
-  vm.runInNewContext(source,{window,document:{body:{classList:{contains:()=>true}},querySelector:key=>nodes[key],createElement:()=>new Node(),addEventListener(){}},localStorage:{getItem:key=>values[key]||null},requestAnimationFrame:fn=>{fn();return 1;},cancelAnimationFrame(){}});
+  vm.runInNewContext(source,{window,document:{body:{classList:{contains:()=>true}},querySelector:key=>nodes[key],createElement:()=>new Node(),addEventListener(){}},localStorage:{getItem:key=>values[key]||null,setItem:(key,value)=>{values[key]=value;}},requestAnimationFrame:fn=>{fn();return 1;},cancelAnimationFrame(){}});
   return {state,empty,inbox,courses,suggestions,values,render:()=>events['estudiemos:cloud-restored']()};
 }
 test('an empty settled profile gets a welcome; saving a task restores the real Inbox',()=>{
@@ -33,6 +33,12 @@ test('welcome never replaces an account still restoring, a connected Drive, or s
   }
 });
 
+test('the first-use view does not return after removing the last item or joining an empty class',()=>{
+  const f=fixture();f.values.bandeja_agenda='[{"title":"Parcial"}]';f.render();
+  delete f.values.bandeja_agenda;f.render();assert.equal(f.empty.hidden,true);
+  f.state.user={id:'student'};f.state.model={classes:[],calendar:[]};f.render();assert.equal(f.empty.hidden,false);
+  f.state.model.classes=[{id:'new',title:'Física'}];f.render();assert.equal(f.empty.hidden,true);
+});
 test('an anonymous empty visitor does not wait for Drive to see the useful welcome',()=>{
   const f=fixture();f.state.drive={ready:false,connected:false};f.render();
   assert.equal(f.empty.hidden,false);assert.equal(f.inbox.hidden,true);

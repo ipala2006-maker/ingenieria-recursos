@@ -1,0 +1,17 @@
+.app-launch { display:none; }
+html[data-app-launch] .app-launch {
+  position:fixed; inset:0; z-index:1000; display:grid; place-items:center;
+  background:var(--bg,#0a0a0a); color:var(--text,#f8fafc); pointer-events:none;
+}
+.app-launch__lockup { display:grid; justify-items:center; gap:16px; }
+.app-launch__lockup span { font:700 28px/1.15 var(--font-display,system-ui); }
+html[data-app-launch=leaving] .app-launch { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-app-launch] .app-launch { transition:opacity 150ms ease-out; }
+  .app-launch svg { animation:launch-tile 330ms cubic-bezier(.2,.8,.3,1) both; }
+  .app-launch path { stroke-dasharray:1; animation:launch-draw 720ms cubic-bezier(.4,0,.2,1) both; }
+  .app-launch span { animation:launch-name 440ms 70ms ease-out both; }
+  @keyframes launch-tile { from { opacity:.4; transform:translateY(4px) scale(.91); } }
+  @keyframes launch-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @keyframes launch-name { from { opacity:0; transform:translateY(4px); } }
+}

@@ -186,7 +186,13 @@
 .classroom-toggle input:is([role=switch],[name=allDay])::before { content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .16s; }
 .classroom-toggle input:is([role=switch],[name=allDay]):checked { background:var(--accent);border-color:var(--accent); }
 .classroom-toggle input:is([role=switch],[name=allDay]):checked::before { transform:translateX(16px);background:var(--bg); }
-.is-choosing-role .classroom-sidebar { display:none; }
+.is-course-sample .classroom-sidebar,.is-choosing-role .classroom-sidebar { display:none; }
+.is-course-sample .classroom-shell { grid-template-columns:minmax(0,1fr); }
+.classroom-example { display:grid; gap:18px; max-width:620px; margin:12px auto; }
+.classroom-example header h3 { margin:12px 0 4px; }
+.classroom-example .classroom-row { grid-template-columns:24px minmax(0,1fr); }
+.classroom-example summary { cursor:pointer; font-weight:600; padding:12px 0; }
+.classroom-example ol { line-height:1.6; padding-inline-start:24px; }
 .is-choosing-role .classroom-shell { grid-template-columns:minmax(0,1fr); }
 .classroom-role { max-width:640px; margin:auto; display:grid; gap:28px; padding:40px 0; }
 .classroom-role h3 { text-align:center; }

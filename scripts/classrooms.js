@@ -40,18 +40,26 @@
   function draw(){
     dialog.dataset.view=view;
     sidebar();dialog.classList.toggle('has-selection',view!=='list');
-    const choosing=view==='role'||!roles?.get();
+    const choosing=view==='role'||view==='create'&&!roles?.get();
+    const sample=view==='list'&&!courses().length&&(!accountId()||Boolean(api.snapshot()));
+    dialog.classList.toggle('is-course-sample',sample);
     dialog.classList.toggle('is-choosing-role',choosing);
     q('[data-class-join]').hidden=standalone||choosing;
     q('[data-class-create]').hidden=choosing;
-    q('[data-class-role]').hidden=choosing;
+    q('[data-class-role]').hidden=choosing||!roles?.get();
     if(choosing){main.innerHTML=`<div class="classroom-role"><h3>¿Cómo vas a usar Materias?</h3><div class="classroom-role-options"><button type="button" data-class-role-choice="teacher">${icon('graduation-cap')}<strong>Soy Profesor</strong><span>Fechas, archivos y tu curso.</span></button><button type="button" data-class-role-choice="student">${icon('book-open')}<strong>Soy Alumno</strong><span>Mis herramientas y mis materias.</span></button></div></div>`;return;}
+    if(sample){
+      main.innerHTML=`<article class="classroom-example"><header><span class="classroom-rank">Cátedra de ejemplo</span><h3>Física I · Comisión A</h3><p class="classroom-muted">Las fechas y guías que comparte tu comisión, juntas.</p></header>
+        <div class="classroom-row">${icon('calendar-days')}<div><small>Próxima evaluación · 12 de mayo, 9:00</small><strong>Primer parcial de Cinemática</strong><p>Movimiento rectilíneo y lectura de gráficos.</p></div></div>
+        <details><summary>Guía 1 · Movimiento rectilíneo</summary><ol><li>Un móvil recorre 120 m en 8 s a velocidad constante. Calculá su rapidez.</li><li>Dibujá su gráfico de posición en función del tiempo. ¿Qué representa la pendiente?</li></ol></details></article>`;
+      return;
+    }
+    if(view==='join'){drawJoin();return;}
     if(!window.EstudiemosAccount?.getUser()){main.innerHTML=`<div class="classroom-empty"><h3>Tus materias, en Estudiemos</h3><button type="button" data-class-login>Iniciar sesión</button></div>`;return;}
     const course=current();
     if(view==='list'){
       main.innerHTML=`<div class="classroom-empty">${icon('graduation-cap')}<h3>${courses().length?'Elegí una materia':'¿Con qué materia empezamos?'}</h3><div class="classroom-actions">${standalone?'':'<button type="button" class="classroom-primary" data-class-join>Unirme a una materia</button>'}<button type="button" ${standalone?'class="classroom-primary"':''} data-class-create>${standalone?'Crear materia':'Crear espacio de materia'}</button></div><button type="button" data-class-refresh>${icon('refresh-cw')}Actualizar</button></div>`;return;
     }
-    if(view==='join'){drawJoin();return;}
     if(view==='settings'&&!teacher())view='class';
     if(view==='create'||view==='settings'){drawCourseForm(view==='settings'?course:null);return;}
     if(!course){view='list';selected='';detail=null;draw();return;}
@@ -286,7 +294,13 @@
   dialog.addEventListener('submit',async event=>{
     const form=event.target.closest('[data-class-form]');if(!form)return;event.preventDefault();if(busy)return;const values=Object.fromEntries(new FormData(form)),action=form.dataset.classForm;
     try{
-      if(action==='join'){const code=rules.invitation(values.code,root.origin);if(!code)throw new Error('Revisá el enlace o código de la materia.');joinCode=code;mutate('join',{code},'Ya estás en la materia. Sus fechas aparecen en tu calendario.');}
+      if(action==='join'){const code=rules.invitation(values.code,root.origin);if(!code){status('Revisá el enlace o código de la materia.',true);form.elements.code.focus();return;}joinCode=code;
+        if(!accountId()){
+          window.EstudiemosCourseInvitation?.save(code);
+          autoJoin=true;resume=true;if(!standalone)closeHost();window.EstudiemosAccount?.open();return;
+        }
+        if(!roles?.get())roles?.set('student');
+        mutate('join',{code},'Ya estás en la materia. Sus fechas aparecen en tu calendario.');}
       else if(action==='create'||action==='update'){
         const save=()=>mutate(action,rules.course(values),action==='create'?'Clase creada. Ya podés compartir tu invitación.':'Clase actualizada.');
         if(action==='update'&&current().ownerRole==='collaborator'&&values.ownerRole==='teacher')confirmAction('Al pasar a cátedra docente, todos los moderadores vuelven a ser alumnos sin permisos de edición. ¿Guardar este cambio?',save);else save();
@@ -332,9 +346,16 @@
   dialog.addEventListener('click',async event=>{
     const button=event.target.closest('button');if(!button)return;if(button.hasAttribute('data-class-close'))return closeHost();if(busy)return;
     if(button.hasAttribute('data-class-role')){view='role';draw();return;}
-    if(button.hasAttribute('data-class-role-choice')){const value=button.dataset.classRoleChoice;roles.choose(value);view=joinCode?'join':'list';draw();return;}
+    if(button.hasAttribute('data-class-role-choice')){const value=button.dataset.classRoleChoice;if(view==='create'){
+      roles.set(value);
+      if((value==='teacher')!==standalone){
+        const target=value==='teacher'?roles.teacherUrl():roles.studentUrl();
+        target.searchParams.set('crear','1');location.assign(target);return;
+      }
+      draw();return;
+    }roles.choose(value);view=joinCode?'join':'list';draw();return;}
     if(button.hasAttribute('data-class-login')){resume=true;if(!standalone)closeHost();return window.EstudiemosAccount?.open();}
-    if(button.hasAttribute('data-class-join')){view='join';draw();return;}
+    if(button.hasAttribute('data-class-join')){view='join';draw();q('[name=code]')?.focus();return;}
     if(button.hasAttribute('data-class-create')){view='create';draw();return;}
     if(button.hasAttribute('data-class-select'))return choose(button.dataset.classSelect);
     if(button.hasAttribute('data-class-back')){if(['event','material','save-material','settings','share','history'].includes(view))view='class';else{sequence++;view='list';selected='';detail=null;}draw();status('');if(view==='class'&&!detail&&selected)loadDetail(selected);return;}
@@ -387,7 +408,7 @@
   window.addEventListener('estudiemos:account-change',()=>{
     const owner=accountId();if(owner===accountOwner)return;accountOwner=owner;
     sequence++;selected='';detail=null;uploaded=null;document.querySelectorAll('.classroom-confirm[open]').forEach(node=>node.close());
-    view=joinCode?'join':'list';busy=false;draw();lock(false);
+    view=joinCode?'join':resume&&owner&&view==='create'?'create':'list';busy=false;draw();lock(false);
     if((resume||standalone||autoJoin)&&owner){if(resume&&autoJoin)window.EstudiemosAccount?.close?.();resume=false;showHost();if(autoJoin&&joinCode)joinInvitation();else refresh();}
   });
   window.addEventListener('estudiemos:classes-updated',event=>{
@@ -401,9 +422,9 @@
     if(busy)return;
     lastFocus=document.activeElement;status('');joinCode=options.join||joinCode;autoJoin=options.autoJoin===true;
     if(!standalone&&!joinCode)try{const pending=JSON.parse(sessionStorage.getItem(rules.PENDING_KEY)||'null');if(pending?.expires>Date.now()&&(!pending.owner||pending.owner===window.EstudiemosAccount?.getUser()?.id))joinCode=pending.code;else sessionStorage.removeItem(rules.PENDING_KEY);}catch(_){}
-    sequence++;view=joinCode?'join':'list';selected=options.id||'';detail=null;if(selected&&current())view='class';
+    sequence++;view=joinCode||options.joinForm?'join':options.create?'create':'list';selected=options.id||'';detail=null;if(selected&&current())view='class';
     if(options.promptAccount&&autoJoin&&joinCode&&!accountId()){resume=true;window.EstudiemosAccount?.open();return;}
-    showHost();draw();
+    showHost();draw();if(options.joinForm)q('[name=code]')?.focus();
     if(autoJoin&&joinCode&&accountId()){joinInvitation();return;}
     if(window.EstudiemosAccount?.getUser())refresh().then(()=>{if(!isOpen())return;if(options.id&&current()&&view==='list'){view='class';draw();}const saveId=options.upload?window.EstudiemosCourseDrive?.resumeSave(selected):'';if(saveId&&detail?.materials.some(item=>item.id===saveId)){savingMaterial=saveId;view='save-material';draw();}else if(options.upload&&can('filesAdd')){view='material';editing='';uploaded=null;materialDraftId=crypto.randomUUID();draw();}joinInvitation();});
   }});

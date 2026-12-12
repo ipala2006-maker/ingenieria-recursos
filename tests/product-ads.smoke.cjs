@@ -109,14 +109,14 @@ async function firstVisit(browser,width,name){
     await welcome.waitFor({state:'visible'});
     assert.equal(await page.locator('dialog[open]').count(),0,'Trying the tools must not require dismissing setup dialogs');
     assert.equal(await page.evaluate(()=>EstudiemosOnboarding.pending()),false);
-    assert.equal(await welcome.getByRole('link',{name:'Armar mi horario'}).getAttribute('href'),'/planificador');
+    assert.equal(await welcome.getByRole('link',{name:'Armá tu horario'}).getAttribute('href'),'/planificador');
     await welcome.getByRole('link',{name:'Tutorial',exact:true}).click();
     const tour=page.locator('.onboarding-layer');
     await tour.waitFor({state:'visible'});
     await tour.getByRole('button',{name:'Omitir',exact:true}).click();
     await tour.waitFor({state:'hidden'});
     assert.equal(await page.locator('dialog[open]').count(),0,'The optional tutorial must not be followed by an automatic goal prompt');
-    await welcome.getByRole('button',{name:'Crear mi primera tarea'}).click();
+    await welcome.getByRole('button',{name:'Crear una tarea'}).click();
     const title=page.locator('[data-quick-panel=note] [name=title]');
     await title.fill('Preparar el parcial');await title.press('Enter');
     await welcome.waitFor({state:'hidden'});

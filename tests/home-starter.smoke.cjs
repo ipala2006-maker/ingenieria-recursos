@@ -26,7 +26,7 @@ else (async()=>{
         const url=new URL(route.request().url());
         if(!url.hostname.match(/^(localhost|127\.0\.0\.1)$/))return route.abort();
         if(url.pathname==='/scripts/onboarding.js')return route.fulfill({contentType:'text/javascript',body:''});
-        if(url.pathname==='/scripts/classroom-sync.js')return route.fulfill({contentType:'text/javascript',body:`window.__courses=null;window.__courseFailure=false;window.__openedCourse='';window.EstudiemosClasses={snapshot:()=>window.__courses,status:()=>({failed:window.__courseFailure}),open:options=>{window.__openedCourse=options?.id||'list'},refresh:async()=>{window.__courseFailure=false;window.__courses={classes:[],calendar:[]}},events:()=>[]};window.dispatchEvent(new CustomEvent('estudiemos:classes-updated'));`});
+        if(url.pathname==='/scripts/classroom-sync.js')return route.fulfill({contentType:'text/javascript',body:`window.__courses=null;window.__courseFailure=false;window.__openedCourse='';window.EstudiemosClasses={snapshot:()=>window.__courses,status:()=>({failed:window.__courseFailure}),open:options=>{window.__openedCourse=options?.joinForm?'join':options?.id||'list'},refresh:async()=>{window.__courseFailure=false;window.__courses={classes:[],calendar:[]}},events:()=>[]};window.dispatchEvent(new CustomEvent('estudiemos:classes-updated'));`});
         return route.continue();
       });
       await context.addInitScript(()=>{
@@ -39,13 +39,13 @@ else (async()=>{
       assert.deepEqual(await page.evaluate(()=>Object.entries(EstudiemosHomeLayout.read().visible).filter(([,value])=>value).map(([key])=>key)),['calendar','inbox']);
       if(mobile){
         assert.equal(await page.locator('[data-home-view=overview]').getAttribute('aria-selected'),'true');
-        assert.equal(await page.locator('[data-home-space=calendar]').isVisible(),true);
-        assert.equal(await page.locator('[data-home-space=inbox]').isVisible(),true);
+        assert.equal(await page.locator('[data-home-space=calendar]').isVisible(),false);
+        assert.equal(await page.locator('[data-home-space=inbox]').isVisible(),false);
         assert.equal(await page.locator('[data-home-space=focus]').isVisible(),false);
       }
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       if(!mobile)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true);
-      const connect=await page.locator('[data-home-connect-drive]').boundingBox(),content=await page.locator('[data-home-empty]').boundingBox();
+      const connect=await page.locator('[data-home-join-code]').boundingBox(),content=await page.locator('[data-home-empty]').boundingBox();
       assert.ok(connect.y>=content.y-1&&connect.y+connect.height<=content.y+content.height+1,'Both welcome actions fit without a nested scroll');
       if(mobile){
         const welcomeAction=await page.locator('.home-start-primary').boundingBox(),home=await page.locator('.home-panels').boundingBox();
@@ -58,9 +58,8 @@ else (async()=>{
         await page.evaluate(()=>EstudiemosTheme.set('dark'));
       }
       if(viewport.width===1440){
-        await page.locator('[data-home-connect-drive]').click();
-        assert.equal(await page.evaluate(()=>window.__loginOpened),true,'Drive starts the existing account authorization flow');
-        assert.equal(await page.locator('[data-home-space=workspace]').isVisible(),true);
+        await page.locator('[data-home-join-code]').click();
+        assert.equal(await page.evaluate(()=>window.__openedCourse),'join','Code opens the join form directly');
       }
       await page.locator('[data-home-empty] [data-quick-note-open]').click();
       const title=page.locator('[data-quick-panel=note] [name=title]');await title.fill('Repasar para el parcial');await title.press('Enter');

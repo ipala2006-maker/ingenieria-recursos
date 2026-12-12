@@ -17,7 +17,7 @@
     header.classList.add('workspace-rail');
     nav.id = 'workspaceNavigation';
     nav.setAttribute('aria-label', 'Herramientas de Estudiemos');
-    let open = false, preview = false, frame = 0;
+    let open = false, preview = false, frame = 0, ready = false;
     const inertBefore = new Map();
     const dockOrigins = new Map();
     const sections = new Map();
@@ -175,11 +175,14 @@
         if (section.hidden !== hidden) section.hidden = hidden;
       }
       active();
+      if(!ready && header.querySelector('[data-quick-note-open]') && header.querySelector('[data-agenda-open]') && header.querySelector('[data-classes-open]')){
+        ready=true;window.dispatchEvent(new Event('estudiemos:navigation-ready'));
+      }
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(collect); }
     function active(view) {
       for (const node of header.querySelectorAll('a[data-nav-key]')) {
-        const current = !html.dataset.workspaceScreen && path(node.href) === path(location.href);
+        const current = !open && !html.dataset.workspaceScreen && !node.hasAttribute('data-dock-fallback') && path(node.href) === path(location.href);
         if (current) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
       }
       const inbox = nav.querySelector('[data-nav-key="inbox"]');
@@ -211,7 +214,9 @@
       pin.title = pinned ? 'Contraer herramientas' : 'Mantener herramientas abiertas';
     }
     function setOpen(value, restoreFocus = false) {
-      open = Boolean(value); render();
+      const next=Boolean(value),entering=next&&!open;
+      open = next; render();
+      if(entering)nav.scrollTop=0;
       if (restoreFocus) toggle.focus({preventScroll:true});
     }
     function setPinned() {
@@ -228,8 +233,8 @@
     header.addEventListener('click', event => {
       if (!mobile.matches || !open || !event.target.closest('[data-nav-label],.brand')) return;
       if (event.target.closest('[data-theme-toggle]')) return;
-      queueMicrotask(() => setOpen(false));
-    });
+      setOpen(false);
+    }, true);
     header.addEventListener('keydown', event => {
       if (!mobile.matches || !open) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false, true); return; }
@@ -244,6 +249,7 @@
       queueMicrotask(() => { if (document.activeElement === document.body) toggle.focus({preventScroll:true}); });
     }, true);
     mobile.addEventListener('change', () => { open = false; collect(); render(); });
+    window.addEventListener('pagehide', () => setOpen(false));
     window.addEventListener('pageshow', () => { setOpen(false); active(); });
     window.addEventListener('popstate', () => { setOpen(false); active(); });
     window.addEventListener('estudiemos:home-view', event => active(event.detail?.view));

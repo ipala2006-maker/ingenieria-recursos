@@ -52,7 +52,7 @@
   }
   if (!document.querySelector('script[data-classrooms]')) {
     const classes = document.createElement('script'); classes.dataset.classrooms = '';
-    classes.src = rootPath + 'scripts/classroom-sync.js?v=20261110-course-entry';
+    classes.src = rootPath + 'scripts/classroom-sync.js?v=20261211-navigation';
     document.head.appendChild(classes);
   }
   if (!document.querySelector('script[data-course-drive]')) {

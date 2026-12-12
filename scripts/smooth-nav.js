@@ -6,7 +6,7 @@
   const pending = new Map();
   const MAX_IDLE_PREFETCH = 12;
   const MAIN_SELECTOR = "main.container";
-  let navigating = false;
+  let navigationId = 0;
   let renderedUrl = location.href;
 
   saveCurrentHistoryState();
@@ -23,9 +23,11 @@
 
     window.addEventListener("popstate", (event) => {
       const url = event.state?.url || location.href;
+      navigationId++;
+      document.documentElement.classList.remove("is-navigating");
       if (url === renderedUrl) return;
       if (canSwapUrl(url)) {
-        swapTo(url, { push: false, restoreScroll: true });
+        swapTo(url, { push: false, restoreScroll: true }).catch(() => location.replace(url));
       }
     });
 
@@ -130,12 +132,12 @@
   }
 
   async function swapTo(url, options) {
-    if (navigating) return;
-    navigating = true;
+    const id=++navigationId;
     document.documentElement.classList.add("is-navigating");
 
     try {
       const html = await getPageHtml(url);
+      if(id!==navigationId)return;
       const next = parsePage(html);
       if (!next.main) throw new Error("Pagina sin contenido principal");
 
@@ -147,6 +149,7 @@
       else saveCurrentHistoryState();
 
       currentMain.replaceWith(next.main);
+      if(!matchMedia('(prefers-reduced-motion:reduce)').matches)next.main.animate?.([{opacity:.8,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
       renderedUrl = new URL(url, location.href).href;
 
       if (options.restoreScroll) {
@@ -157,9 +160,10 @@
 
       afterSwap();
       prefetchVisibleLinksSoon();
+    } catch(error){
+      if(id===navigationId)throw error;
     } finally {
-      navigating = false;
-      document.documentElement.classList.remove("is-navigating");
+      if(id===navigationId)document.documentElement.classList.remove("is-navigating");
     }
   }
 

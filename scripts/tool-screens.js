@@ -23,6 +23,7 @@
     if (key) url.searchParams.set('pantalla', definitions[key][0]); else url.searchParams.delete('pantalla');
     return url.pathname + url.search + url.hash;
   }
+  let navigationVersion=0;
   function visible(entry) { return entry.node instanceof HTMLDialogElement ? entry.node.open : entry.node.getAttribute('aria-hidden') === 'false'; }
   function render() {
     document.documentElement.classList.toggle('workspace-screen-active', Boolean(active));
@@ -138,6 +139,7 @@
     }, true);
     document.addEventListener('click', event => {
       const target = event.target.closest('.workspace-rail [data-nav-key]');
+      if(target||event.target.closest('.workspace-rail [data-workspace-menu-toggle],.workspace-rail .brand'))navigationVersion++;
       const next = target?.dataset.navKey;
       navigating = definitions[next] && active?.key !== next ? next : '';
       const home = event.target.closest('.workspace-rail [data-nav-key=home],.workspace-rail .brand');
@@ -145,7 +147,7 @@
       replaying = true; deactivate(); replaying = false;
       history.pushState({...history.state, estudiemosUi:null, estudiemosScreen:null, estudiemosScreenEntry:false}, '', screenUrl(''));
     }, true);
-    window.addEventListener('popstate', () => { restoring = ''; leaving = false; restore(); });
+    window.addEventListener('popstate', () => { navigationVersion++; restoring = ''; leaving = false; restore(); });
     window.addEventListener('pageshow', schedule);
     window.addEventListener('estudiemos:onboarding-finished', schedule);
     schedule();
@@ -161,6 +163,6 @@
     history.replaceState({...history.state,estudiemosUi:null,estudiemosScreen:null,estudiemosScreenEntry:false},'',screenUrl(''));
     return true;
   }
-  window.EstudiemosScreens = Object.freeze({open, back, release, reset, isActive(node) { return active?.node === node; }, enabled});
+  window.EstudiemosScreens = Object.freeze({open, back, release, reset, navigationVersion:()=>navigationVersion, isActive(node) { return active?.node === node; }, enabled});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, {once:true}); else initialize();
 })();

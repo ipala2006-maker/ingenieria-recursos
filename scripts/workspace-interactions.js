@@ -10,9 +10,9 @@
     function enter(panel) {
       if (!panel?.getClientRects().length || reduced.matches || touring() || typeof panel.animate !== 'function') return;
       const previous = animations.get(panel), style = previous?.playState === 'running' ? getComputedStyle(panel) : null;
-      const from = style ? {opacity:style.opacity,translate:style.translate} : {opacity:.5,translate:'0 10px'};
+      const from = style ? {opacity:style.opacity,translate:style.translate} : {opacity:.82,translate:'0 3px'};
       previous?.cancel();
-      const animation = panel.animate([from,{opacity:1,translate:'0 0'}], {duration:280,easing:'cubic-bezier(.16,1,.3,1)'});
+      const animation = panel.animate([from,{opacity:1,translate:'0 0'}], {duration:150,easing:'cubic-bezier(.16,1,.3,1)'});
       animations.set(panel, animation);
       running.add(animation);
       animation.onfinish = animation.oncancel = () => { running.delete(animation); if (animations.get(panel) === animation) animations.delete(panel); };
@@ -43,14 +43,15 @@
         ['.calendar-reader[open],.agenda-board[aria-hidden="false"]','calendar'],
         ['.pomodoro-menu[aria-hidden="false"]','pomodoro'], ['.streak-menu[aria-hidden="false"]','progress']
       ];
-      const key = surfaces.find(([selector]) => document.querySelector(selector))?.[1] || '';
+      const showingMore=document.documentElement.classList.contains('workspace-menu-open');
+      const key = showingMore ? '' : surfaces.find(([selector]) => document.querySelector(selector))?.[1] || '';
       if (header.dataset.activeTool !== key) header.dataset.activeTool = key;
       for (const node of header.querySelectorAll('[data-nav-key]')) {
         const active = node.dataset.navKey === key;
         if (node.hasAttribute('data-nav-active') !== active) node.toggleAttribute('data-nav-active',active);
         if (node.dataset.navKey === 'home') {
           const clean = value => new URL(value, location.href).pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-          if (!key && clean(node.href) === clean(location.href)) node.setAttribute('aria-current', 'page');
+          if (!showingMore && !key && clean(node.href) === clean(location.href)) node.setAttribute('aria-current', 'page');
           else node.removeAttribute('aria-current');
         }
       }
@@ -88,12 +89,16 @@
         }
         if (record.type === 'attributes') {
           if (record.attributeName === 'hidden' && !record.target.hidden && record.target.matches('.friends-dialog [data-panel],.calendar-reader [role=tabpanel]')) views.add(record.target);
+          if(record.attributeName==='aria-expanded'){
+            if(record.target.hasAttribute('data-workspace-menu-toggle'))schedule();
+            continue;
+          }
           if (record.attributeName === 'open' || record.attributeName === 'hidden') refresh();
           else schedule(record.target.closest(groups));
         }
       }
     });
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-hidden','open','hidden']});
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-hidden','open','hidden','aria-expanded']});
     window.addEventListener('resize',refresh,{passive:true});
     reduced.addEventListener('change', () => { if (reduced.matches) for (const animation of running) animation.cancel(); });
     window.addEventListener('estudiemos:onboarding-finished',refresh);
