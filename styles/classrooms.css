@@ -193,8 +193,11 @@
 .classroom-example { display:grid; gap:18px; max-width:620px; margin:12px auto; }
 .classroom-example header h3 { margin:12px 0 4px; }
 .classroom-example .classroom-row { grid-template-columns:24px minmax(0,1fr); }
-.classroom-example summary { cursor:pointer; font-weight:600; padding:12px 0; }
-.classroom-example ol { line-height:1.6; padding-inline-start:24px; }
+.classroom-example [data-example-guide] { margin-top:8px; }
+.classroom-example-guide h3 { margin:0; font-size:20px; }
+.classroom-example-guide ol { line-height:1.6; padding-inline-start:24px; }
+.classroom-example-guide li + li { margin-top:12px; }
+.classroom-example-guide form { display:flex; justify-content:flex-end; }
 .is-choosing-role .classroom-shell { grid-template-columns:minmax(0,1fr); }
 .classroom-role { max-width:640px; margin:auto; display:grid; gap:28px; padding:40px 0; }
 .classroom-role h3 { text-align:center; }

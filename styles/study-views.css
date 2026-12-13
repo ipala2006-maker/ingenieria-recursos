@@ -21,7 +21,9 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.5
 a { color: var(--accent); text-underline-offset: 3px; }
 :where(a,button,input):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 :where(a,button) { touch-action: manipulation; }
-.study-wrap { width: min(100% - 32px, 76rem); margin-inline: auto; }
+.study-wrap { width:calc(100% - clamp(32px,5%,96px)); margin-inline:auto; }
+body:has(.study-main) { min-height:100dvh; display:flex; flex-direction:column; }
+.study-main { flex:1; }
 .study-skip { position: absolute; inset: 8px auto auto 8px; padding: 8px; background: var(--surface); transform: translateY(-150%); z-index: 1; }
 .study-skip:focus { transform: none; }
 .study-view-header { border-bottom: 1px solid var(--line); }

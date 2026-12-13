@@ -10,7 +10,7 @@ const path=require('node:path');
   const safari=process.env.TEST_WEBKIT==='1',browser=safari?await webkit.launch():await chromium.launch({channel:'chrome'});
   try{
     await fs.mkdir('tmp/tool-screens',{recursive:true});
-    for(const [width,height,theme] of [[1440,1000,'dark'],[1024,768,'light'],[390,844,'dark'],[320,640,'light']]){
+    for(const [width,height,theme] of [[1440,1000,'dark'],[1024,768,'light'],[820,1024,'light'],[390,844,'dark'],[320,640,'light']]){
       if(process.env.TEST_WIDTHS&&!process.env.TEST_WIDTHS.split(',').map(Number).includes(width))continue;
       const context=await browser.newContext({viewport:{width,height},hasTouch:width<=900,isMobile:width<600,serviceWorkers:'block',locale:'es-AR'});
       await context.addInitScript(theme=>{
@@ -46,6 +46,12 @@ const path=require('node:path');
         assert.equal(await surface.evaluate(node=>getComputedStyle(node).backdropFilter),'none');
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
         const close=surface.locator('[data-screen-back]');
+        const layout=await surface.evaluate(node=>{
+          const s=getComputedStyle(node),panel=node.querySelector(':scope > :is(.quick-panel,.streak-menu__panel,.pomodoro-menu__panel,.account-panel,.agenda-board__panel,.classroom-shell,.calendar-reader__body)');
+          return {width:node.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight),panel:panel?.getBoundingClientRect().width,overflow:node.scrollWidth-node.clientWidth};
+        });
+        assert.ok(layout.overflow<=1,key+' horizontal overflow: '+JSON.stringify(layout));
+        if(layout.panel)assert.ok(layout.panel>=layout.width-2,key+' panel too narrow: '+JSON.stringify(layout));
         assert.equal(await close.count(),secondary?1:0);
         assert.equal(await surface.locator('[data-screen-native-close]:visible').count(),0);
         if(secondary){assert.equal(await close.innerText(),'');assert.match(await close.getAttribute('aria-label'),/^Cerrar /);const hit=await close.boundingBox();assert.ok(hit.width>=44&&hit.height>=44);}
@@ -56,6 +62,10 @@ const path=require('node:path');
       await note.locator('[name=title]').fill('Conservar mi borrador al cambiar de pantalla');
       await page.screenshot({path:path.join('tmp/tool-screens',prefix+'-note.png')});
       await action('[data-pomodoro-open]');await screen('pomodoro');
+      const dial=page.locator('.workspace-tool-screen .pomodoro-timer'),bounds=await dial.boundingBox();
+      assert.ok(bounds.width>=(width>=800?235:175)&&Math.abs(bounds.height-bounds.width)<2,JSON.stringify(bounds));
+      const settings=page.locator('[data-pomodoro-config-toggle]');await settings.click();
+      await page.locator('.pomodoro-settings-panel').waitFor({state:'visible'});await settings.click();
       await page.locator('[data-pomodoro-toggle]').click();
       assert.equal(await page.evaluate(()=>EstudiemosStudy.snapshot().running),true);
       await page.goBack();await screen('note');

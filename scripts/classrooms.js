@@ -52,7 +52,7 @@
     if(sample){
       main.innerHTML=`<article class="classroom-example"><header><span class="classroom-rank">Cátedra de ejemplo</span><h3>Física I · Comisión A</h3><p class="classroom-muted">Las fechas y guías que comparte tu comisión, juntas.</p></header>
         <div class="classroom-row">${icon('calendar-days')}<div><small>Próxima evaluación · 12 de mayo, 9:00</small><strong>Primer parcial de Cinemática</strong><p>Movimiento rectilíneo y lectura de gráficos.</p></div></div>
-        <details><summary>Guía 1 · Movimiento rectilíneo</summary><ol><li>Un móvil recorre 120 m en 8 s a velocidad constante. Calculá su rapidez.</li><li>Dibujá su gráfico de posición en función del tiempo. ¿Qué representa la pendiente?</li></ol></details></article>`;
+        <div class="classroom-row">${icon('book-open')}<div><strong>Guía 1 · Movimiento rectilíneo</strong><button type="button" data-example-guide>Abrir guía de ejemplo</button></div></div></article>`;
       return;
     }
     if(view==='join'){drawJoin();return;}
@@ -104,6 +104,14 @@
     const visible=api.calendarVisible(course.id),toggle=q('[data-class-calendar-visible]');
     if(toggle)toggle.checked=visible;
     main.querySelectorAll('[data-class-calendar]').forEach(button=>button.hidden=course.archived||!visible);
+  }
+  function openExampleGuide(){
+    const guide=document.createElement('dialog');
+    guide.className='classroom-confirm classroom-example-guide';
+    guide.setAttribute('aria-labelledby','sample-guide-heading');
+    guide.innerHTML='<h3 id="sample-guide-heading">Guía 1 · Movimiento rectilíneo</h3><ol><li>Un móvil recorre 120 m en 8 s a velocidad constante. Calculá su rapidez en m/s.</li><li>Una bicicleta parte a 10 m del origen y avanza a 3 m/s. Dibujá su posición durante los primeros 6 s e indicá qué representa la pendiente.</li></ol><form method="dialog"><button type="submit" autofocus>Cerrar guía</button></form>';
+    guide.addEventListener('close',()=>{guide.remove();if(isOpen())q('[data-example-guide]')?.focus({preventScroll:true});},{once:true});
+    document.body.append(guide);guide.showModal();
   }
   function drawJoin(){
     main.innerHTML=autoJoin&&accountId()
@@ -346,6 +354,7 @@
   });
   dialog.addEventListener('click',async event=>{
     const button=event.target.closest('button');if(!button)return;if(button.hasAttribute('data-class-close'))return closeHost();if(busy)return;
+    if(button.hasAttribute('data-example-guide'))return openExampleGuide();
     if(button.hasAttribute('data-class-role')){view='role';draw();return;}
     if(button.hasAttribute('data-class-role-choice')){const value=button.dataset.classRoleChoice;if(view==='create'){
       roles.set(value);

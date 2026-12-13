@@ -16,7 +16,14 @@ const server=require('./helpers/workspace-preview.cjs').createPreview({built:pro
       assert.equal(await page.locator('[data-home-space=inbox]').isVisible(),false);
       await welcome.getByText('Tengo un código').click();await page.locator('[data-class-form=join] input').waitFor();
       assert.equal(await page.locator('[data-class-role-choice]').count(),0);
-      await page.locator('[data-class-back]').click();await page.locator('.classroom-example summary').click();await page.getByText(/Un móvil recorre/).waitFor();
+      await page.locator('[data-class-back]').click();
+      const openGuide=page.getByRole('button',{name:'Abrir guía de ejemplo'});
+      for(const closeByKey of [false,true]){
+        await openGuide.click();const guide=page.getByRole('dialog',{name:'Guía 1 · Movimiento rectilíneo'});
+        assert.equal(await guide.locator('ol li').count(),2);await guide.getByText(/Un móvil recorre/).waitFor();
+        if(closeByKey)await page.keyboard.press('Escape');else await guide.getByRole('button',{name:'Cerrar guía'}).click();
+        await guide.waitFor({state:'detached'});assert.equal(await openGuide.evaluate(el=>el===document.activeElement),true);
+      }
       await page.locator('[data-class-create]').first().click();await page.locator('[data-class-role-choice=student]').waitFor();
       const close=page.locator('[data-class-back]');assert.equal(await close.innerText(),'');assert.equal(await close.getAttribute('aria-label'),'Cerrar selección de rol');
       await close.click();await page.locator('.classroom-example').waitFor();await page.keyboard.press('Escape');
@@ -45,6 +52,23 @@ const server=require('./helpers/workspace-preview.cjs').createPreview({built:pro
       await dialog.getByRole('button',{name:'Confirmar'}).click();
       const updated=await read();assert.equal(updated.length,2);assert.equal(updated[1].title,'Mecánica II');assert.equal(updated[1].id,saved[1].id);assert.equal(updated[1].recurrence,undefined);
       await page.reload();assert.deepEqual(await read(),updated);
+      await page.goto(base+'/planificador');
+      await page.locator('[data-planner-add]').click();await page.locator('[name=title]').fill('Física II');
+      await page.locator('[name=start]').fill('09:15');await page.locator('[name=end]').fill('10:30');
+      await page.getByRole('button',{name:'Guardar horario'}).click();
+      const from='2027-03-01',until='2027-06-30';
+      await page.locator('[data-planner-from]').fill(from);await page.locator('[data-planner-until]').fill(until);
+      const draft=await page.evaluate(()=>localStorage.getItem('estudiemos_public_week_v1'));
+      await page.locator('[data-planner-agenda]').click();
+      await dialog.getByText('Lunes · 09:15–10:00').waitFor();await dialog.getByText('Mecánica II y Física II').waitFor();
+      await dialog.getByRole('link',{name:'Volver a corregir'}).click();
+      await page.locator('[data-planner-agenda]').waitFor({state:'visible'});
+      assert.equal(await page.locator('[data-planner-from]').inputValue(),from);assert.equal(await page.locator('[data-planner-until]').inputValue(),until);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('estudiemos_public_week_v1')),draft);assert.deepEqual(await read(),updated);
+      for(let pass=0;pass<2;pass++){
+        await page.locator('[data-planner-agenda]').click();await dialog.getByRole('button',{name:'Importar igual'}).click();
+        assert.equal((await read()).length,3);await page.goto(base+'/planificador');
+      }
       assert.deepEqual(errors,[]);await context.close();console.log('PASS '+width+'px: first visit, code, example guide, role on create, cancel, import, repeat, update and reload');
     }
   }finally{await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

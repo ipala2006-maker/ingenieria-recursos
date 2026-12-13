@@ -52,7 +52,7 @@
   }
   if (!document.querySelector('script[data-classrooms]')) {
     const classes = document.createElement('script'); classes.dataset.classrooms = '';
-    classes.src = rootPath + 'scripts/classroom-sync.js?v=20261212-close';
+    classes.src = rootPath + 'scripts/classroom-sync.js?v=20261213-workspace';
     document.head.appendChild(classes);
   }
   if (!document.querySelector('script[data-course-drive]')) {
@@ -359,7 +359,7 @@
     if (document.querySelector('script[src*="scripts/pomodoro.js"]')) return;
 
     const script = document.createElement("script");
-    script.src = `${rootPath}scripts/pomodoro.js?v=20261124-auto-cycle`;
+    script.src = `${rootPath}scripts/pomodoro.js?v=20261213-workspace`;
     script.defer = true;
     document.head.appendChild(script);
   }

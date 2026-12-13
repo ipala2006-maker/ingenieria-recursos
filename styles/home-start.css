@@ -28,6 +28,11 @@
 .planner-import-close:is(:hover,:focus-visible) { background:var(--ui-control-hover); }
 .planner-import button { padding:10px 16px; min-height:44px; border:0; border-radius:6px; background:var(--accent); color:var(--accent-contrast,#101824); font:inherit; cursor:pointer; }
 .planner-import button:disabled { opacity:.55; }
+.planner-conflict-notice { padding:12px 16px; border-inline-start:3px solid var(--ui-amber,var(--accent)); background:var(--panel-2); border-radius:6px; }
+.planner-conflict-notice h3 { margin:0; font-size:16px; }
+.planner-conflict-notice ul { margin:6px 0 0; max-height:14rem; overflow:auto; }
+.planner-conflict-notice li { gap:2px; }
+.planner-import [data-correct]:not([hidden]) { display:inline-flex; align-items:center; min-height:44px; color:var(--text); margin-inline-end:auto; text-underline-offset:3px; }
 .home-first-start { padding:24px 0; align-self:start; }
 .home-first-start h2 { margin:0 0 8px; font-size:22px; }
 .home-first-start a { text-decoration:none; }

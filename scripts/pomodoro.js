@@ -371,6 +371,7 @@
           </div>
         </header>
 
+        <div class="pomodoro-workbench"><div class="pomodoro-focus">
         <div class="pomodoro-cycle-status">
           <span data-pomodoro-cycle>Bloque 1 de 4</span>
           <strong data-pomodoro-phase>Estudio</strong>
@@ -396,6 +397,7 @@
           <button class="pomodoro-secondary-btn" type="button" data-pomodoro-skip aria-label="Pasar al siguiente bloque" title="Siguiente bloque">${icon("skip")}</button>
         </div>
 
+        </div><div class="pomodoro-preferences">
         <div class="pomodoro-streak" data-pomodoro-streak-panel>
           <span class="pomodoro-streak__icon" aria-hidden="true">${icon("streak")}</span>
           <span class="pomodoro-streak__copy">
@@ -454,6 +456,7 @@
             <button type="button" class="pomodoro-alarm-preview" data-pomodoro-alarm-preview>${icon("bell")}<span>Probar alarma</span></button>
           </section>
         </section>
+        </div></div>
       </div>
     `;
     document.body.appendChild(menu);
@@ -977,7 +980,7 @@
     if (event.target.closest("button, input, select, textarea, a, [role='button']")) return;
 
     const menu = document.querySelector(".pomodoro-menu");
-    if (!menu || !isOpen()) return;
+    if (!menu || !isOpen() || menu.classList.contains("workspace-tool-screen")) return;
     const rect = menu.getBoundingClientRect();
     dragState = {
       pointerId: event.pointerId,
