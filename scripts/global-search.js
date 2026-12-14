@@ -5,49 +5,26 @@
   if (!topbar || document.querySelector(".global-search")) return;
 
   const rootPath = getRootPath();
-  if (!window.EstudiemosCourseRole) {
-    const role = document.createElement('script'); role.src=rootPath+'scripts/course-role.js?v=20261024-roles';role.onload=initialize;document.head.append(role);return;
-  }
-  if (!window.EstudiemosPomodoroSync) {
-    const sync = document.createElement('script');
-    sync.src = rootPath + 'shared/pomodoro-sync.js?v=20261124-auto-cycle';
-    sync.onload = initialize;
-    document.head.appendChild(sync);
-    return;
-  }
-  if (!window.EstudiemosStudyCredit) {
-    const credit = document.createElement('script');
-    credit.src = rootPath + 'shared/study-credit.js?v=20261020-day';
-    credit.onload = initialize;
-    document.head.appendChild(credit);
-    return;
-  }
-  if (!window.EstudiemosStudyGoal) {
-    const goals = document.createElement('script');
-    goals.src = rootPath + 'shared/study-goal.js?v=20261010-daily-goal';
-    goals.onload = initialize;
-    document.head.appendChild(goals);
-    return;
-  }
-  if (!window.EstudiemosTimetableRules) {
-    const rules = document.createElement('script');
-    rules.src = rootPath + 'shared/timetable.js?v=20261023-repeat';
-    rules.onload = initialize;
-    document.head.appendChild(rules);
-    return;
-  }
-  if (!window.EstudiemosCourseAppLinks) {
-    const links = document.createElement('script');
-    links.src = rootPath + 'shared/course-app-links.js?v=20261109-official-access';
-    links.onload = initialize;
-    document.head.appendChild(links);
-    return;
-  }
-  if (!window.EstudiemosClassroomRules) {
-    const classes = document.createElement('script');
-    classes.src = rootPath + 'shared/classrooms.js?v=20261109-official-access';
-    classes.onload = initialize;
-    document.head.appendChild(classes);
+  // Download together, execute in order: classrooms needs timetable and course links.
+  const prerequisites = [
+    ['EstudiemosCourseRole','scripts/course-role.js?v=20261024-roles'],
+    ['EstudiemosPomodoroSync','shared/pomodoro-sync.js?v=20261124-auto-cycle'],
+    ['EstudiemosStudyCredit','shared/study-credit.js?v=20261020-day'],
+    ['EstudiemosStudyGoal','shared/study-goal.js?v=20261010-daily-goal'],
+    ['EstudiemosTimetableRules','shared/timetable.js?v=20261023-repeat'],
+    ['EstudiemosCourseAppLinks','shared/course-app-links.js?v=20261109-official-access'],
+    ['EstudiemosClassroomRules','shared/classrooms.js?v=20261109-official-access']
+  ];
+  const missing = prerequisites.filter(([name]) => !window[name]);
+  if (missing.length) {
+    for (const [index,[,path]] of missing.entries()) {
+      const script = document.createElement('script');
+      script.async = false; script.src = rootPath + path;
+      if (index === missing.length - 1) script.onload = () => {
+        if (missing.every(([name]) => window[name])) initialize();
+      };
+      document.head.appendChild(script);
+    }
     return;
   }
   if (!document.querySelector('script[data-classrooms]')) {
@@ -359,7 +336,7 @@
     if (document.querySelector('script[src*="scripts/pomodoro.js"]')) return;
 
     const script = document.createElement("script");
-    script.src = `${rootPath}scripts/pomodoro.js?v=20261213-workspace`;
+    script.src = `${rootPath}scripts/pomodoro.js?v=20261213-speed`;
     script.defer = true;
     document.head.appendChild(script);
   }
@@ -405,7 +382,7 @@
     if (document.querySelector('script[src*="scripts/account.js"]')) return;
 
     const script = document.createElement("script");
-    script.src = `${rootPath}scripts/account.js?v=20261212-close`;
+    script.src = `${rootPath}scripts/account.js?v=20261213-speed`;
     script.defer = true;
     document.head.appendChild(script);
   }

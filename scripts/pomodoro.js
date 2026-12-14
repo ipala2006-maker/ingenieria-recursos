@@ -61,6 +61,11 @@
   let streakChartRange = "week";
   let streakChartValues = [];
   let streakChartSelected = -1;
+  const streakDates = {};
+  function streakDate(kind, options, date) {
+    return (streakDates[kind] ||= new Intl.DateTimeFormat("es-AR", options)).format(date);
+  }
+  let lastStudySecond = -1;
   let streakReminderTimer = 0;
   let streakReminderBusy = false;
   let streakReminderCleanupKey = '';
@@ -872,7 +877,7 @@
   function placeStreakMenu() {
     const button = document.querySelector("[data-streak-open]");
     const panel = document.querySelector(".streak-menu__panel");
-    if (!button || !panel || !isStreakOpen()) return;
+    if (!button || !panel || !isStreakOpen() || panel.closest('.workspace-tool-screen')) return;
     const buttonRect = button.getBoundingClientRect();
     const width = Math.min(340, window.innerWidth - 20);
     const rail = document.documentElement.classList.contains('workspace-frame') && window.innerWidth > 900;
@@ -934,7 +939,7 @@
   function placeMenu() {
     const button = document.querySelector("[data-pomodoro-open]");
     const menu = document.querySelector(".pomodoro-menu");
-    if (!button || !menu) return;
+    if (!button || !menu || menu.classList.contains('workspace-tool-screen')) return;
 
     if (isMobileFloating()) {
       draggedPosition = null;
@@ -1531,7 +1536,7 @@
         return;
       }
       state.remaining = remaining;
-      renderTimerOnly();
+      renderTimerOnly(true);
     }, 100);
   }
 
@@ -1626,7 +1631,7 @@
     renderTimerOnly();
   }
 
-  function renderTimerOnly() {
+  function renderTimerOnly(tick = false) {
     const preciseRemaining = state.running ? preciseRemainingSeconds() : state.remaining;
     const remaining = Math.ceil(preciseRemaining);
     const minutes = Math.floor(remaining / 60);
@@ -1635,11 +1640,12 @@
     const label = document.querySelector("[data-pomodoro-label]");
     const timeText = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
     if (time) {
-      time.textContent = timeText;
+      if (time.textContent !== timeText) time.textContent = timeText;
       time.classList.toggle("is-long", timeText.length > 6);
       time.classList.toggle("is-very-long", timeText.length > 9);
     }
-    if (label) label.textContent = state.phase === "study" ? `Bloque ${state.currentBlock}` : "Descanso";
+    const blockLabel = state.phase === "study" ? `Bloque ${state.currentBlock}` : "Descanso";
+    if (label && label.textContent !== blockLabel) label.textContent = blockLabel;
 
     const total = durationSeconds(state.phase);
     const progress = total > 0 ? Math.min(1, Math.max(0, 1 - preciseRemaining / total)) : 0;
@@ -1654,7 +1660,11 @@
     }
     syncVideoPipControlState();
     renderPipTimer(timeText);
-    if (window.EstudiemosStudy) window.dispatchEvent(new CustomEvent("estudiemos:study-update"));
+    // The dial animates at tick rate; dashboard subscribers display whole seconds.
+    if (window.EstudiemosStudy && (!tick || lastStudySecond !== remaining)) {
+      lastStudySecond = remaining;
+      window.dispatchEvent(new CustomEvent("estudiemos:study-update"));
+    }
   }
 
   function renderPipControls() {
@@ -2312,7 +2322,7 @@
         ? `Racha de ${summary.currentStreak} ${summary.currentStreak === 1 ? "día" : "días"}`
         : "Racha de estudio";
     }
-    renderStreakMenu(summary);
+    if (isStreakOpen()) renderStreakMenu(summary);
   }
 
   function renderStreakMenu(summary = streakSummary()) {
@@ -2353,7 +2363,7 @@
     if (!month || !grid) return;
 
     const monthDate = new Date(streakViewYear, streakViewMonth, 1);
-    const monthText = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(monthDate);
+    const monthText = streakDate("month", { month: "long", year: "numeric" }, monthDate);
     month.textContent = monthText.charAt(0).toUpperCase() + monthText.slice(1);
     const startOffset = (monthDate.getDay() + 6) % 7;
     const start = new Date(streakViewYear, streakViewMonth, 1 - startOffset);
@@ -2364,7 +2374,7 @@
       const value = dateValue(date);
       const active = goals.active(streakState, value, today);
       const outside = date.getMonth() !== streakViewMonth;
-      const label = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" }).format(date);
+      const label = streakDate("day", { weekday: "long", day: "numeric", month: "long" }, date);
       cells.push(`
         <span class="streak-calendar__day ${outside ? "is-outside" : ""} ${value === today ? "is-today" : ""} ${active ? "is-active" : ""}" aria-label="${label}${active ? ", presencia registrada" : ""}">
           <span>${date.getDate()}</span>
@@ -2415,7 +2425,7 @@
       const item = values[index];
       const label = streakChartRange === "month"
         ? String(item.date.getDate())
-        : new Intl.DateTimeFormat("es-AR", { weekday: "short" }).format(item.date).slice(0, 1).toUpperCase();
+        : streakDate("weekday", { weekday: "short" }, item.date).slice(0, 1).toUpperCase();
       return `<span style="left:${((points[index].x / 308) * 100).toFixed(2)}%">${label}</span>`;
     }).join("");
 
@@ -2475,7 +2485,7 @@
   }
 
   function formatLongStudyDate(date) {
-    return new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "short" }).format(date);
+    return streakDate("chart", { weekday: "long", day: "numeric", month: "short" }, date);
   }
 
   function syncStreakWithAndroid() {

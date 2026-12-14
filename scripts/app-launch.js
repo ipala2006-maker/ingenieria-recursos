@@ -9,7 +9,7 @@
   root.dataset.appLaunch='loading';
   const listeners=new AbortController();
   const options={signal:listeners.signal};
-  const deadline=setTimeout(finish,2200);
+  const deadline=setTimeout(finish,1200);
   function clear(){delete root.dataset.appLaunch;}
   function finish(){
     clearTimeout(deadline);listeners.abort();
@@ -17,6 +17,7 @@
     root.dataset.appLaunch='leaving';setTimeout(clear,160);
   }
   window.addEventListener('estudiemos:navigation-ready',finish,options);
+  document.addEventListener('DOMContentLoaded',finish,options);
   window.addEventListener('pagehide',()=>{finish();clear();},{...options,once:true});
   // Don't cover a deep-linked dialog or an interaction on an already usable page.
   for(const name of ['pointerdown','keydown','focusin'])document.addEventListener(name,finish,{...options,capture:true,passive:true});

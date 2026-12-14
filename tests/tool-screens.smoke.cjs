@@ -57,6 +57,7 @@ const path=require('node:path');
         if(secondary){assert.equal(await close.innerText(),'');assert.match(await close.getAttribute('aria-label'),/^Cerrar /);const hit=await close.boundingBox();assert.ok(hit.width>=44&&hit.height>=44);}
         return surface;
       };
+      assert.equal(await page.locator('[data-streak-calendar] .streak-calendar__day').count(),0,'do not render the hidden calendar at startup');
       await action('[data-quick-note-open]');
       const note=await screen('note');
       await note.locator('[name=title]').fill('Conservar mi borrador al cambiar de pantalla');
@@ -65,6 +66,10 @@ const path=require('node:path');
       const dial=page.locator('.workspace-tool-screen .pomodoro-timer'),bounds=await dial.boundingBox();
       assert.ok(bounds.width>=(width>=800?235:175)&&Math.abs(bounds.height-bounds.width)<2,JSON.stringify(bounds));
       const settings=page.locator('[data-pomodoro-config-toggle]');await settings.click();
+      for(const selector of ['.pomodoro-head','.pomodoro-cycle-status','.pomodoro-head h2']){
+        const size=await page.locator('.workspace-tool-screen '+selector).evaluate(el=>[el.clientWidth,el.scrollWidth,el.clientHeight,el.scrollHeight]);
+        assert.ok(size[1]<=size[0]+1 && size[3]<=size[2]+1,selector+' clipped: '+size);
+      }
       await page.locator('.pomodoro-settings-panel').waitFor({state:'visible'});await settings.click();
       await page.locator('[data-pomodoro-toggle]').click();
       assert.equal(await page.evaluate(()=>EstudiemosStudy.snapshot().running),true);
@@ -75,6 +80,11 @@ const path=require('node:path');
       await page.locator('[data-pomodoro-toggle]').click();
       await page.screenshot({path:path.join('tmp/tool-screens',prefix+'-pomodoro.png')});
       await action('[data-streak-open]');const progress=await screen('progress');
+      assert.equal(await progress.locator('.streak-calendar__day').count(),42);
+      await progress.locator('[data-streak-chart-range=month]').click();
+      assert.equal(await progress.locator('.streak-chart__point').count(),30);
+      const scrollers=await progress.evaluate(n=>[...n.querySelectorAll('*')].filter(el=>el.scrollHeight>el.clientHeight+1&&['auto','scroll'].includes(getComputedStyle(el).overflowY)).map(el=>el.className));
+      assert.deepEqual(scrollers,[],'progress has one scroll owner');
       await progress.locator('[data-screen-bar] > span').click();await screen('progress');
       await action('[data-friends-open]');await screen('friends');
       await action('[data-classes-open]');await screen('classes');

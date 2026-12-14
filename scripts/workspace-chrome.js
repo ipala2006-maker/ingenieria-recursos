@@ -4,7 +4,7 @@
   const KEY = 'estudiemos_workspace_navigation_v1';
   function initialize() {
     if (document.documentElement.dataset.workspaceChromeUnavailable === 'true') return;
-    const sheet = document.querySelector('link[href*="styles/workspace-chrome.css"]');
+    const sheet = document.querySelector('link[rel="stylesheet"][href*="styles/workspace-chrome.css"]');
     if (sheet && !sheet.sheet) { sheet.addEventListener('load', initialize, {once:true}); return; }
     const header = document.querySelector('.topbar');
     if (!header || window.EstudiemosWorkspaceNav || document.querySelector('[data-desktop-widget-host]')) return;
@@ -31,7 +31,7 @@
       node.alt = ''; node.width = 20; node.height = 20;
       return node;
     };
-    const icons = {home:teacher?'graduation-cap':'house',planner:'calendar-days',calendar:'calendar-days',note:'file-text',space:'folder',pomodoro:'timer',progress:'flame',assistant:'book-open',classes:'graduation-cap',friends:'users-round',account:'user-round',theme:'settings-2',install:'download',notifications:'bell',resources:'book-open',suggestions:'message-square',about:'book-open'};
+    const icons = {home:teacher?'graduation-cap':'house',planner:'calendar-days',calendar:'calendar-days',note:'file-text',space:'folder',pomodoro:'timer',progress:'flame',assistant:'book-open',classes:'graduation-cap',friends:'users-round',account:'user-round',theme:'settings-2',install:'download',androidWidgets:'panel-left',notifications:'bell',resources:'book-open',suggestions:'message-square',about:'book-open'};
     function decorate(node) {
       for (const text of [...node.childNodes]) if (text.nodeType === Node.TEXT_NODE && text.textContent.trim()) text.remove();
       let icon = node.querySelector('.workspace-nav-icon');
@@ -49,7 +49,7 @@
     }
     const mark = header.querySelector('.brand__mark');
     if (mark) {
-      const logo = image('house'); logo.src = new URL('assets/favicon.svg', root).href;
+      const logo = document.createElement('img'); logo.alt = ''; logo.src = new URL('assets/favicon.svg', root).href;
       logo.width = 36; logo.height = 36; mark.replaceChildren(logo);
     }
     const toggle = document.createElement('button');
@@ -108,6 +108,7 @@
       ['[data-classes-open]', 'C\u00e1tedras', 'together', 'classes'],
       ['[data-friends-open]', 'Amigos', 'together', 'friends'],
       ['[data-account-open]', 'Mi cuenta', 'personal', 'account'],
+      ['[data-android-widgets-open]', 'Widgets de Android', 'personal', 'androidWidgets'],
       ['[data-theme-toggle]', 'Apariencia', 'personal', 'theme'],
       ['[data-app-install]', 'Instalar Estudiemos', 'personal', 'install'],
       ['[data-streak-notification-enable]', 'Recordatorios', 'personal', 'notifications'],
@@ -160,7 +161,7 @@
         if (key) for (const previous of header.querySelectorAll('[data-nav-key="' + key + '"]')) if (previous !== child) previous.remove();
         child.dataset.navLabel = label; if (key) child.dataset.navKey = key;
         // Keep the real controls and their listeners; only add presentation metadata.
-        if (!child.querySelector('svg,img')) child.prepend(image(key === 'planner' ? 'calendar-days' : 'book-open'));
+        // decorate() supplies the icon; don't fetch a second, hidden image.
         if (child.matches('a') && child.textContent.trim()) {
           for (const text of [...child.childNodes]) if (text.nodeType === Node.TEXT_NODE) text.remove();
           child.setAttribute('aria-label', label);

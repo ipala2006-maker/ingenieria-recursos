@@ -283,14 +283,17 @@
         </section>
 
         <section class="account-android-widgets account-group" data-account-android-widgets aria-labelledby="accountAndroidWidgetsHeading" hidden>
-          <h3 id="accountAndroidWidgetsHeading">Widgets de Android</h3>
-          <div>
+          <h3 id="accountAndroidWidgetsHeading" tabindex="-1">Widgets de Android</h3>
+          <div data-android-widget-list>
             <button class="account-secondary" type="button" data-account-widget="workspace">Mi espacio</button>
             <button class="account-secondary" type="button" data-account-widget="agenda">Inbox</button>
             <button class="account-secondary" type="button" data-account-widget="calendar">Calendario</button>
             <button class="account-secondary" type="button" data-account-widget="pomodoro">Pomodoro</button>
             <button class="account-secondary" type="button" data-account-widget="streak">Racha</button>
           </div>
+          <a class="account-link" data-android-widget-install href="${getRootPath()}instalar#android-widgets" hidden>Abrir o instalar la app para agregar widgets</a>
+          <small data-android-widget-help>También podés mantener presionada la pantalla de inicio y elegir Widgets → Estudiemos.</small>
+          <p data-android-widget-feedback role="status" hidden></p>
         </section>
 
         <section class="account-android-widgets account-desktop-widgets account-group" data-account-desktop-widgets aria-labelledby="accountDesktopWidgetsHeading" hidden>
@@ -316,8 +319,7 @@
         <p class="account-privacy">Tus datos privados solo pueden ser leídos por tu propia cuenta.</p>
       </div>`;
     document.body.appendChild(shell);
-    const widgetActions = shell.querySelector("[data-account-android-widgets]");
-    if (widgetActions) widgetActions.hidden = !hasAndroidBridge();
+    refreshAndroidWidgets();
     const desktopWidgetActions = shell.querySelector("[data-account-desktop-widgets]");
     if (desktopWidgetActions) desktopWidgetActions.hidden = !supportsDesktopWidgets();
     const desktopInstaller = shell.querySelector("[data-account-install-widgets]");
@@ -400,7 +402,7 @@
       if (document.visibilityState === "visible") scheduleRemoteRefresh();
     });
     window.addEventListener("online", () => { syncRetryAt = 0; scheduleRemoteRefresh(); });
-    window.addEventListener("estudiemos-android-ready", syncAccountWithAndroid);
+    window.addEventListener("estudiemos-android-ready", () => {refreshAndroidWidgets();syncAccountWithAndroid();});
     window.addEventListener("estudiemos-android-native-session", applyNativeSession);
     window.addEventListener("estudiemos-android-push-token", registerAndroidPushToken);
     window.addEventListener("pagehide", disconnectRealtime);
@@ -2061,11 +2063,30 @@
     } catch (_) {}
   }
 
+  function refreshAndroidWidgets() {
+    const section=document.querySelector('[data-account-android-widgets]');
+    if (!section) return;
+    const native=hasAndroidBridge(), android=native || /Android/i.test(navigator.userAgent);
+    section.hidden=!android;
+    section.querySelector('[data-android-widget-list]').hidden=!native;
+    section.querySelector('[data-android-widget-install]').hidden=native;
+    section.querySelector('[data-android-widget-help]').hidden=!native;
+    const nav=document.querySelector('.topbar__nav');
+    if (android && nav && document.body.classList.contains('workspace-home') && !document.querySelector('[data-android-widgets-open]')) {
+      const button=document.createElement('button');button.type='button';button.dataset.androidWidgetsOpen='';
+      button.className='topbar__link';button.textContent='Widgets de Android';button.setAttribute('aria-label',button.textContent);
+      button.addEventListener('click',()=>openDialog({widgets:true}));nav.append(button);
+    }
+  }
   function requestAndroidWidget(widget) {
     if (widget === 'workspace' && (!window.EstudiemosRelease?.enabled('driveWorkspace')||window.EstudiemosAndroidDriveWidget!==true)) return setStatus('Actualizá Estudiemos para agregar el widget de Google Drive.', 'success');
     if (!hasAndroidBridge() || !["agenda", "calendar", "streak", "pomodoro", "workspace"].includes(widget)) return;
-    window.EstudiemosAndroid.postMessage(JSON.stringify({ type: "widget-pin", widget }));
-    setStatus("Android abrirá la confirmación para agregar el widget.", "success");
+    const feedback=document.querySelector('[data-android-widget-feedback]');
+    try {
+      window.EstudiemosAndroid.postMessage(JSON.stringify({ type: "widget-pin", widget }));
+      feedback.textContent="Confirmá en Android. Si no aparece el aviso, elegí Estudiemos en el menú Widgets de tu pantalla de inicio.";
+    } catch (_) { feedback.textContent="No pudimos pedir el widget. Podés agregarlo desde la pantalla de inicio."; }
+    feedback.hidden=false;
   }
 
   function supportsDesktopWidgets() {
@@ -2383,6 +2404,10 @@
     renderRecovery();
     window.setTimeout(() => {
       if (!shell.open) return;
+      if(options.widgets && !recovery){
+        const heading=shell.querySelector('#accountAndroidWidgetsHeading');
+        heading.scrollIntoView({block:'start'});heading.focus({preventScroll:true});return;
+      }
       const target = recovery
         ? recoveryForm().elements[recovery.step === "request" ? "email" : recovery.step === "code" && !recovery.verifiedAuth ? "code" : "newPassword"]
         : shell.querySelector("input, button");
