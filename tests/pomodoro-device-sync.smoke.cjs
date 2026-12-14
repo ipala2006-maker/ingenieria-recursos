@@ -1,4 +1,4 @@
-const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit}=require(require.resolve('playwright',{paths:[__dirname,require('node:path').resolve(__dirname,'../tmp/ui-check'),...require('node:module').globalPaths]}));
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
 const root=path.resolve(__dirname,'..'),owner='11111111-1111-4111-8111-111111111111';
@@ -75,6 +75,8 @@ const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)'
     }
     const [pc,phone]=pages;
     for(const [i,page] of pages.entries()){
+      const more=page.locator('[data-workspace-menu-toggle]');
+      if(await more.isVisible())await more.click();
       await page.locator('[data-account-open]').click();
       const account=page.locator('.account-panel');
       await account.getByRole('region',{name:'Cuenta y sincronización'}).waitFor();
@@ -90,7 +92,8 @@ const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)'
       assert.equal(await account.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
       fs.mkdirSync(path.join(root,'tmp/sync-efficiency'),{recursive:true});
       await page.locator('.account-panel').screenshot({path:path.join(root,'tmp/sync-efficiency/account-'+(i?'phone':'pc')+'.png')});
-      await page.locator('[data-account-close]').click();
+      await page.locator('[data-nav-key=home]:visible').click();
+      await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
     }
     const readCount=reads.length;await Promise.all(pages.map(page=>page.evaluate(()=>EstudiemosAccount.refresh())));
     assert.equal(reads.length,readCount,'Widget refreshes share the account cooldown');

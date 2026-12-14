@@ -144,10 +144,12 @@
     shell.setAttribute("aria-hidden", "true");
     shell.innerHTML = `
       <div class="account-panel">
+        <div class="account-layout">
+        <div class="account-personal">
         <header class="account-head">
           <div>
-            <p class="tray-kicker">Estudiemos</p>
-            <h2 id="accountTitle">Tu cuenta</h2>
+            <p class="tray-kicker" data-account-audience>Estudiantes y docentes</p>
+            <h2 id="accountTitle" tabindex="-1">Mi cuenta</h2>
           </div>
           <button class="tray-close" type="button" data-account-close aria-label="Cerrar">${closeIcon()}</button>
         </header>
@@ -158,7 +160,7 @@
         </div>
 
         <div class="account-auth" data-account-auth hidden>
-          <p class="account-intro">Usá la misma cuenta en tu computadora, tablet y celular para mantener tus datos sincronizados.</p>
+          <p class="account-intro" data-account-intro></p>
           <form class="account-form" data-account-form>
             <label>
               <span>Correo electrónico</span>
@@ -263,24 +265,25 @@
         </section>
 
         <div class="account-unavailable" data-account-unavailable hidden>
-          <p>La sincronización de cuentas está casi lista, pero falta conectar el almacenamiento seguro.</p>
+          <p>No se pudo comprobar tu sesión.</p>
+        </div>
         </div>
 
-        <section class="account-app-actions account-group" aria-labelledby="accountPreferencesHeading">
-          <h3 id="accountPreferencesHeading">Preferencias generales</h3>
-          <div class="account-preference-links">
-            <a class="account-link" href="https://estudiemos.ar/consentimiento?preferencias=1" data-cmp-preferences>Preferencias de cookies</a>
-            <a class="account-link" href="${getRootPath()}?tutorial=1" data-onboarding-replay>Tutorial</a>
-          </div>
+        <section class="account-device" data-account-device aria-labelledby="accountDeviceHeading">
+          <header class="account-device-head">
+            <p class="tray-kicker">Este dispositivo</p>
+            <h2 id="accountDeviceHeading"></h2>
+          </header>
+          <div class="account-app-actions account-device-update">
           <button class="account-update" type="button" data-account-update>
             ${updateIcon()}
             <span>
               <strong data-account-update-label>Actualizar Estudiemos</strong>
-              <small>Buscar y aplicar la versión más reciente</small>
+              <small data-account-update-detail></small>
             </span>
           </button>
           <a class="account-link" data-account-update-manual hidden href="https://github.com/ipala2006-maker/ingenieria-recursos/releases/download/android-latest/Estudiemos-Android.apk" target="_self" rel="noreferrer">${updateIcon()}<span>Descarga alternativa para Android</span></a>
-        </section>
+          </div>
 
         <section class="account-android-widgets account-group" data-account-android-widgets aria-labelledby="accountAndroidWidgetsHeading" hidden>
           <h3 id="accountAndroidWidgetsHeading" tabindex="-1">Widgets de Android</h3>
@@ -298,6 +301,7 @@
 
         <section class="account-android-widgets account-desktop-widgets account-group" data-account-desktop-widgets aria-labelledby="accountDesktopWidgetsHeading" hidden>
           <h3 id="accountDesktopWidgetsHeading">Widgets de escritorio</h3>
+          <p class="account-device-hint" data-desktop-widget-hint></p>
           <div>
             <button class="account-secondary" type="button" data-account-desktop-widget="workspace">+ Mi espacio</button>
             <button class="account-secondary" type="button" data-account-desktop-widget="inbox">+ Inbox</button>
@@ -315,16 +319,19 @@
           </button>
         </section>
 
+        <section class="account-group account-preferences" aria-labelledby="accountPreferencesHeading">
+          <h3 id="accountPreferencesHeading">Preferencias generales</h3>
+          <div class="account-preference-links">
+            <a class="account-link" href="https://estudiemos.ar/consentimiento?preferencias=1" data-cmp-preferences>Preferencias de cookies</a>
+            <a class="account-link" href="${getRootPath()}?tutorial=1" data-onboarding-replay>Ver tutorial</a>
+          </div>
+        </section>
+        </section>
+        </div>
         <p class="account-status" data-account-status role="status" aria-live="polite"></p>
-        <p class="account-privacy">Tus datos privados solo pueden ser leídos por tu propia cuenta.</p>
       </div>`;
     document.body.appendChild(shell);
-    refreshAndroidWidgets();
-    const desktopWidgetActions = shell.querySelector("[data-account-desktop-widgets]");
-    if (desktopWidgetActions) desktopWidgetActions.hidden = !supportsDesktopWidgets();
-    const desktopInstaller = shell.querySelector("[data-account-install-widgets]");
-    if (desktopInstaller) desktopInstaller.hidden = !isWindowsDevice();
-    shell.querySelector('[data-account-setup-alarms]').hidden = !isWindowsDevice();
+    refreshDeviceOptions();
   }
 
   function bindAccountEvents() {
@@ -402,7 +409,8 @@
       if (document.visibilityState === "visible") scheduleRemoteRefresh();
     });
     window.addEventListener("online", () => { syncRetryAt = 0; scheduleRemoteRefresh(); });
-    window.addEventListener("estudiemos-android-ready", () => {refreshAndroidWidgets();syncAccountWithAndroid();});
+    window.addEventListener("estudiemos-android-ready", () => {refreshDeviceOptions();syncAccountWithAndroid();});
+    window.addEventListener("estudiemos:course-role", refreshAccountAudience);
     window.addEventListener("estudiemos-android-native-session", applyNativeSession);
     window.addEventListener("estudiemos-android-push-token", registerAndroidPushToken);
     window.addEventListener("pagehide", disconnectRealtime);
@@ -898,7 +906,9 @@
     const mode = signIn.querySelector("[data-account-course-mode]");
     mode.hidden = !invitation;
     mode.textContent = emailOnly ? "Usar contraseña" : "Usar enlace por correo";
-    title.textContent = request ? "Recuperar contraseña" : recovery ? "Nueva contraseña" : invitation ? "Unirte a la cátedra" : "Tu cuenta";
+    title.textContent = request ? "Recuperar contraseña" : recovery ? "Nueva contraseña" : invitation ? "Unirte a la cátedra" : session ? "Mi perfil" : configAvailable ? "Ingresá a tu cuenta" : "Mi cuenta";
+    panel.querySelector('[data-account-device]').hidden = Boolean(recovery || invitation || document.body.classList.contains('course-invitation-page'));
+    refreshAccountAudience();
     section.querySelector("[data-recovery-intro]").textContent = request
       ? "Ingresá el correo de tu cuenta."
       : code ? `Si hay una cuenta para ${recovery.email}, vas a recibir un correo. Revisá también Spam.`
@@ -1849,6 +1859,8 @@
     window.dispatchEvent(new CustomEvent("estudiemos:account-change", {
       detail: { available: configAvailable, user: session?.user || null }
     }));
+    // Classroom sync binds the role to the new account during the change event.
+    refreshAccountAudience();
   }
 
   function updateAccountIndicator(connected) {
@@ -2063,11 +2075,41 @@
     } catch (_) {}
   }
 
-  function refreshAndroidWidgets() {
+  function refreshAccountAudience() {
+    const teacherSpace = document.body.classList.contains('teacher-workspace');
+    const invitation = courseInvitation();
+    const role = window.EstudiemosCourseRole?.get();
+    const audience = document.querySelector('[data-account-audience]');
+    audience.textContent = recovery ? 'Seguridad de la cuenta' : invitation ? 'Invitación a cátedra'
+      : teacherSpace ? 'Espacio docente' : role === 'teacher' ? 'Cátedras · Docente'
+      : role === 'student' ? 'Cátedras · Estudiante' : 'Estudiantes y docentes';
+    document.querySelector('[data-account-intro]').textContent = invitation
+      ? (invitation.preview?.title ? 'Entrá a ' + invitation.preview.title + ' con tu correo.' : 'Entrá a la cátedra con tu correo.')
+      : teacherSpace ? 'Ingresá para administrar tus cátedras y compartir material con tus estudiantes.'
+      : 'Ingresá para tener tu agenda y tu progreso en todos tus dispositivos. Si es tu primera vez, creá una cuenta con tu correo.';
+    document.querySelector('#accountSyncHeading').textContent = AUTH_ONLY ? 'Sesión de la cuenta' : 'Cuenta y sincronización';
+  }
+
+  function refreshDeviceOptions() {
     const section=document.querySelector('[data-account-android-widgets]');
     if (!section) return;
     const native=hasAndroidBridge(), android=native || /Android/i.test(navigator.userAgent);
-    section.hidden=!android;
+    // iPadOS can request desktop sites with a Macintosh user agent.
+    const ua = navigator.userAgent;
+    const ipad = /iPad/i.test(ua) || (/Macintosh|MacIntel/i.test(ua + ' ' + navigator.platform) && navigator.maxTouchPoints > 1);
+    const ios = !android && (ipad || /iPhone|iPod/i.test(ua));
+    const windows = !android && !ios && isWindowsDevice();
+    const desktop = !android && !ios && !/Mobile|Tablet/i.test(ua);
+    const platform = android ? 'Android' : ipad ? 'iPad' : ios ? 'iPhone' : windows ? 'Windows'
+      : /CrOS/.test(ua) ? 'ChromeOS' : /Mac/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : desktop ? 'Computadora' : 'Móvil';
+    const installed = native || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    document.querySelector('#accountDeviceHeading').textContent = platform + (installed ? ' · App instalada' : ' · Navegador');
+    document.querySelector('[data-account-update-detail]').textContent = native ? 'Buscar una actualización de la app para Android' : 'Volver a cargar la versión publicada de Estudiemos';
+    document.querySelector('[data-account-desktop-widgets]').hidden = !desktop || AUTH_ONLY;
+    document.querySelector('[data-account-install-widgets]').hidden = !windows;
+    document.querySelector('[data-account-setup-alarms]').hidden = !windows;
+    document.querySelector('[data-desktop-widget-hint]').textContent = windows ? 'Elegí un widget para agregar al escritorio de Windows.' : 'Elegí un widget para abrirlo en una ventana independiente.';
+    section.hidden=!android || AUTH_ONLY;
     section.querySelector('[data-android-widget-list]').hidden=!native;
     section.querySelector('[data-android-widget-install]').hidden=native;
     section.querySelector('[data-android-widget-help]').hidden=!native;
@@ -2087,11 +2129,6 @@
       feedback.textContent="Confirmá en Android. Si no aparece el aviso, elegí Estudiemos en el menú Widgets de tu pantalla de inicio.";
     } catch (_) { feedback.textContent="No pudimos pedir el widget. Podés agregarlo desde la pantalla de inicio."; }
     feedback.hidden=false;
-  }
-
-  function supportsDesktopWidgets() {
-    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || hasAndroidBridge()) return false;
-    return true;
   }
 
   function isWindowsDevice() {
@@ -2386,10 +2423,6 @@
     if (!screen && !shell.open) shell.showModal();
     document.body.classList.add("account-open");
     const invitation = courseInvitation();
-    const accountIntro = shell.querySelector('.account-intro');
-    if (accountIntro) accountIntro.textContent = invitation
-      ? (invitation.preview?.title ? 'Entrá a ' + invitation.preview.title + ' con tu correo.' : 'Entrá a la cátedra con tu correo.')
-      : 'Usá la misma cuenta en tu computadora, tablet y celular para mantener tus datos sincronizados.';
     renderSyncUsage();
     if (session && COMMERCIAL_LAUNCH_ENABLED && options.refreshReferrals !== false) refreshReferralStatus(true);
     if (sessionStorage.getItem("estudiemos_app_update_complete") === "true") {
@@ -2410,7 +2443,7 @@
       }
       const target = recovery
         ? recoveryForm().elements[recovery.step === "request" ? "email" : recovery.step === "code" && !recovery.verifiedAuth ? "code" : "newPassword"]
-        : shell.querySelector("input, button");
+        : shell.querySelector('#accountTitle');
       target?.focus({ preventScroll: true });
     }, 0);
   }

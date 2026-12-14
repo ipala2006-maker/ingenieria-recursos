@@ -4558,7 +4558,37 @@ body.account-open{overflow:hidden}
   color:var(--text);
 }
 .account-form input:focus{border-color:var(--accent);box-shadow:var(--ring)}
-.account-panel.is-recovering > :is(.account-group,[data-account-status],.account-privacy){display:none}
+.account-layout { display:grid; align-items:start; gap:24px; }
+.account-personal,.account-device { min-width:0; }
+.account-personal :is(.account-auth,.account-profile,[data-account-recovery]) { max-inline-size:34rem; }
+.account-personal .account-head { margin-bottom:16px; }
+.account-personal .account-intro { max-inline-size:56ch; font-size:.94rem; }
+.account-device { border-block-start:1px solid var(--border); padding-block-start:20px; }
+.account-device[hidden],.account-panel.is-recovering :is(.account-device,.account-profile,[data-account-unavailable],[data-account-status]) { display:none; }
+.account-device-head h2 { margin:3px 0 0; font-size:1.125rem; line-height:1.35; }
+.account-device-head .tray-kicker { margin:0; }
+.account-device .account-device-update { margin:12px 0; }
+.account-device .account-device-hint { margin:0; color:var(--muted); font-size:.8125rem; line-height:1.5; }
+.account-device .account-preference-links { gap:2px 10px; }
+.account-device .account-preference-links a { padding-inline:0; }
+.account-panel .account-status:empty { display:none; }
+.course-invitation-page .account-device { display:none; }
+@container tool-screen (min-width:750px) {
+  .account-layout { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:32px; max-inline-size:68rem; margin-inline:auto; }
+  .account-device { padding:0 0 0 28px; border-block-start:0; border-inline-start:1px solid var(--border); }
+  .account-panel.is-recovering .account-layout { grid-template-columns:minmax(0,34rem); }
+  .account-panel > [data-account-status] { max-inline-size:68rem; margin-inline:auto; }
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen .account-personal .account-head {
+  border:0; padding:0; background:none;
+}
+html.workspace-ui.workspace-frame .account-device :is(.account-widget-installer,.account-update,.account-secondary) {
+  border-radius:8px; white-space:normal; text-align:start;
+}
+html.workspace-ui.workspace-frame .account-device .account-secondary { text-align:center; }
+.account-shell .account-device .account-android-widgets > div { grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
+.account-shell .account-device .account-group { margin-block:0; }
+.account-device :is([data-account-install-widgets],[data-account-setup-alarms])[hidden] { display:none; }
 .account-recovery-intro{margin-bottom:16px;overflow-wrap:anywhere}
 .account-recovery-form{gap:10px}
 .account-recovery-form [hidden]{display:none}

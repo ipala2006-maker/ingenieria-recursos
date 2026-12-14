@@ -36,7 +36,7 @@
     save(code,'',existing?.preview);
     document.body.classList.add('course-invitation-page');
     if(!document.querySelector('link[href*="styles/app.css"]')){
-      const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('styles/app.css?v=20261110-course-entry',root);
+      const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('styles/app.css?v=20261213-account',root);
       document.head.insertBefore(style,document.querySelector('link[rel="stylesheet"]'));
     }
     let section=document.querySelector('.course-install-invitation');
@@ -74,7 +74,7 @@
     let ready;
     const loadAccount=()=>ready||(ready=new Promise(resolve=>{
       if(window.EstudiemosAccount)return resolve(window.EstudiemosAccount);
-      const script=document.createElement('script');script.src=new URL('scripts/account.js?v=20261111-launch-candidate',root);
+      const script=document.createElement('script');script.src=new URL('scripts/account.js?v=20261213-account',root);
       script.onload=()=>resolve(window.EstudiemosAccount||null);script.onerror=()=>resolve(null);document.head.append(script);
     }));
     section.addEventListener('click',async event=>{

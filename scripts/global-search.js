@@ -382,7 +382,7 @@
     if (document.querySelector('script[src*="scripts/account.js"]')) return;
 
     const script = document.createElement("script");
-    script.src = `${rootPath}scripts/account.js?v=20261213-speed`;
+    script.src = `${rootPath}scripts/account.js?v=20261213-account`;
     script.defer = true;
     document.head.appendChild(script);
   }
