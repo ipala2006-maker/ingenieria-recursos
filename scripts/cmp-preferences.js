@@ -19,11 +19,50 @@ document.addEventListener('click', event => {
 });
 
 if (document.querySelector('[data-cmp-settings-page]') && new URLSearchParams(location.search).has('preferencias')) {
-  let opened = false;
-  window.__tcfapi?.('addEventListener', 2, (data, success) => {
-    if (opened || !success || data?.cmpStatus !== 'loaded' || !['tcloaded', 'cmpuishown'].includes(data.eventStatus)) return;
-    opened = true;
-    if (Number.isInteger(data.listenerId)) window.__tcfapi('removeEventListener', 2, () => {}, data.listenerId);
-    if (data.eventStatus === 'tcloaded') showPreferences();
-  });
+  const status = document.querySelector('[data-cmp-status]');
+  const link = document.querySelector('[data-cmp-preferences]');
+  const label = link.textContent;
+  const unavailable = () => {
+    status.hidden = false;
+    status.textContent = 'No pudimos abrir las preferencias. Este intento no otorga consentimiento.';
+    link.textContent = 'Reintentar';
+  };
+  status.hidden = false;
+  status.textContent = 'Abriendo las preferencias…';
+  // A blocked SDK can leave a stub that queues commands but never replies.
+  const timeout = setTimeout(() => {
+    // Some providers show the detail panel without a second cmpuishown event.
+    let visible = false;
+    try {
+      window.__tcfapi?.('ping', 2, data => { visible = data?.displayStatus === 'visible'; });
+    } catch (_) { /* Unavailable CMP. */ }
+    if (visible) status.hidden = true;
+    else unavailable();
+  }, 8000);
+  let requested = false;
+  try {
+    window.__tcfapi('addEventListener', 2, (data, success) => {
+      if (!success || data?.cmpStatus === 'error') {
+        clearTimeout(timeout);
+        unavailable();
+        return;
+      }
+      if (data?.cmpStatus !== 'loaded') return;
+      if (data.eventStatus === 'tcloaded') {
+        if (requested) return;
+        requested = true;
+        try { showPreferences(); }
+        catch (_) { clearTimeout(timeout); unavailable(); }
+        return;
+      }
+      if (!['cmpuishown', 'useractioncomplete'].includes(data.eventStatus)) return;
+      clearTimeout(timeout);
+      status.hidden = true;
+      link.textContent = label;
+      if (Number.isInteger(data.listenerId)) window.__tcfapi('removeEventListener', 2, () => {}, data.listenerId);
+    });
+  } catch (_) {
+    clearTimeout(timeout);
+    unavailable();
+  }
 }

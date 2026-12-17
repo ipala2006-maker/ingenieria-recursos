@@ -51,6 +51,11 @@
     <link rel="stylesheet" href="./styles/study-home.css?v=20261107-jakarta" />
     <link rel="stylesheet" href="./styles/home-start.css?v=20261214-entry" />
     <link rel="stylesheet" href="./styles/home-boot.css?v=20261027-stable-start" />
+    <noscript>
+      <style>
+        .workspace-home :is([data-public-tool]:not([data-public-tool="install"]), .study-home__head-actions, .home-start-secondary, .home-first-note, .home-public-tools, [data-cmp-preferences]) { display:none !important; }
+      </style>
+    </noscript>
     <script src="./shared/home-layout-storage.js?v=20261027-light"></script>
     <script src="./shared/home-board.js?v=20261027-adaptive"></script>
     <script src="./scripts/home-entry.js?v=20261217-entry"></script>
@@ -101,7 +106,7 @@
         </header>
         <section class="home-empty home-first-start" data-home-empty aria-label="Empezá tu cursada">
           <h2>¿Cómo querés empezar?</h2>
-          <p>Tu horario, tus tareas y tu tiempo de estudio, en un mismo lugar.</p>
+          <p>Probá el Planificador sin registrarte: sumá las horas de cursada y detectá qué materias se superponen antes de pasar el horario a tu Agenda.</p>
           <div class="home-empty__actions">
             <a href="/planificador" class="home-start-primary"><img src="./assets/icons/calendar-days.svg" width="18" height="18" alt="">Armá tu horario</a>
             <a href="?materias=1&amp;unir=1" data-home-join-code class="home-start-secondary"><img src="./assets/icons/graduation-cap.svg" width="18" height="18" alt="">Tengo un código</a>
@@ -114,7 +119,7 @@
             <a href="/progreso"><img src="./assets/icons/flame.svg" width="20" height="20" alt=""><span>Progreso<small>Tu actividad de estudio</small></span></a>
             <a href="/?pantalla=catedras"><img src="./assets/icons/graduation-cap.svg" width="20" height="20" alt=""><span>Cátedras<small>Fechas y materiales</small></span></a>
           </nav>
-          <noscript><p class="home-no-script">El Planificador y la información del sitio están disponibles sin JavaScript. Agenda, Pomodoro y la cuenta lo necesitan para guardar tus cambios en este dispositivo.</p></noscript>
+          <noscript><p class="home-no-script">Sin JavaScript podés consultar la semana de ejemplo y su carga por día. Para editar el horario, exportarlo o usar las demás herramientas, activá JavaScript.</p></noscript>
           <p class="home-load-error" data-home-load-error role="alert" hidden>No pudimos cargar las herramientas. <a href="">Reintentar</a></p>
         </section>
         <div class="study-home__tools">

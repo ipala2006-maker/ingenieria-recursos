@@ -51,6 +51,10 @@ const {createPreview}=require('./helpers/workspace-preview.cjs');
           assert.ok(!requests.slice(before).some(url=>url.includes('noembed.com')));
           const overlap=await page.evaluate(()=>{const a=document.querySelector('.global-search')?.getBoundingClientRect(),b=document.querySelector('#topicTitle').getBoundingClientRect();return a&&a.bottom>b.top;});
           assert.ok(!overlap);await page.screenshot({path:path.join(out,`${engine}-${width}-catalog.png`),fullPage:true});
+        }else{
+          assert.equal(await page.locator('a[href*="pantalla="]:visible, [data-home-join-code]:visible, [data-onboarding-replay]:visible').count(),0);
+          await page.locator('.home-start-primary').click();
+          assert.equal(await page.locator('[data-planner-hours]').innerText(),'11 h');
         }
         assert.deepEqual(errors,[]);console.log(`PASS ${engine} ${width} ${javaScriptEnabled?'JS: lazy entry, menu, Pomodoro, catalog':'noJS: meaningful content and links'}`);await context.close();
       }}finally{await browser.close();}
