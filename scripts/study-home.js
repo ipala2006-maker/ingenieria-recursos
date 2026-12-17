@@ -131,20 +131,28 @@ if (home) {
     path.setAttribute('d',motionEnabled?'M7 5h4v14H7V5Zm6 0h4v14h-4V5Z':'M8 5.2v13.6L19 12 8 5.2Z');
     svg.appendChild(path);motionButton.replaceChildren(svg);motionButton.dataset.mode=label;
   }
+  const visible = node => Boolean(node?.getClientRects().length && getComputedStyle(node).visibility !== 'hidden' && !node.closest('[inert]'));
   async function prepareDepth() {
-    if ((depth && progressDepth && organizerDepth) || depthPending || reduced.matches || navigator.connection?.saveData || document.hidden || home.hidden) return;
+    if (depthPending || reduced.matches || navigator.connection?.saveData || document.hidden || home.hidden) return;
+    const timerNeeded = !depth && visible(host);
+    const organizerNeeded = !organizerDepth && window.EstudiemosRelease?.enabled('ai') && visible(modelHost);
+    if (!timerNeeded && !organizerNeeded) return;
     const request = ++generation;
     depthPending = true;
     try {
-      const module = await import('./study-scene.js?v=20261003-refined');
-      if (request !== generation || reduced.matches || home.hidden) return;
-      if(!depth) depth = module.createStudyScene(host);
-      update();
-      const organizer=await import('./organizer-depth.js?v=20260919-layout');
-      if(request !== generation || reduced.matches || home.hidden)return;
-      if(!organizerDepth) organizerDepth=organizer.createOrganizerDepth(modelHost,{motion:motionEnabled,onOpen:view=>window.dispatchEvent(new CustomEvent('estudiemos:home-navigate',{detail:{view}}))});
-      organizerDepth.setVisible(!sessionDialog.open);
-      motionButton.hidden=false;updateMotionButton();
+      if (timerNeeded) {
+        const module = await import('./study-scene.js?v=20261003-refined');
+        if (request !== generation || reduced.matches || home.hidden) return;
+        if (!depth && visible(host)) depth = module.createStudyScene(host);
+        update();
+      }
+      if (organizerNeeded) {
+        const organizer = await import('./organizer-depth.js?v=20260919-layout');
+        if (request !== generation || reduced.matches || home.hidden || !visible(modelHost)) return;
+        if (!organizerDepth) organizerDepth = organizer.createOrganizerDepth(modelHost,{motion:motionEnabled,onOpen:view=>window.dispatchEvent(new CustomEvent('estudiemos:home-navigate',{detail:{view}}))});
+        organizerDepth.setVisible(!sessionDialog.open);
+        motionButton.hidden=false;updateMotionButton();
+      }
     } catch (_) {
       // The timer remains fully usable without WebGL.
     } finally { if (request === generation) depthPending = false; }
@@ -353,8 +361,11 @@ if (home) {
     home.querySelector('[data-progress-reset]').hidden=true;
     prepareDepth();
   });
-  window.addEventListener('pagehide', () => { endHold();depth?.dispose(); depth = null; progressDepth?.dispose(); progressDepth=null;organizerDepth?.dispose();organizerDepth=null; generation++; depthPending = false; });
-  window.addEventListener('pageshow', () => { prepareDepth(); update(); });
+  const depthVisibility = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) prepareDepth(); });
+  const observeDepth = () => { if (host) depthVisibility.observe(host); if (modelHost) depthVisibility.observe(modelHost); };
+  observeDepth();
+  window.addEventListener('pagehide', () => { depthVisibility.disconnect();endHold();depth?.dispose(); depth = null; progressDepth?.dispose(); progressDepth=null;organizerDepth?.dispose();organizerDepth=null; generation++; depthPending = false; });
+  window.addEventListener('pageshow', () => { observeDepth();prepareDepth(); update(); });
   update();
   prepareDepth();
 }

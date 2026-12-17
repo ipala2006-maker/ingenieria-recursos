@@ -480,6 +480,8 @@ img{ max-width: 100%; display:block; }
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
 }
+main.container > .global-search { width:min(100%,560px);margin:0 0 20px;flex:none; }
+main.container > .global-search .global-search__results { left:0;right:auto;max-width:100%;box-sizing:border-box; }
 .global-search__input{
   width: 100%;
   border: 1px solid rgba(255,255,255,.12);
@@ -1940,6 +1942,10 @@ kbd{
 }
 
 .resource-card{
+  font:inherit;
+  color:var(--text);
+  text-align:left;
+  width:100%;
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -1976,6 +1982,9 @@ kbd{
       rgba(255,255,255,.03)
     );
 }
+
+.resource-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.catalog-study-context{max-width:70ch;line-height:1.65;margin:16px 0;}
 
 .resource-card h3{
   margin:0 0 6px;

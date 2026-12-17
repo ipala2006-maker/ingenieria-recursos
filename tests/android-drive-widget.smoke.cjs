@@ -1,4 +1,4 @@
-const {chromium}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),owner='11111111-1111-4111-8111-111111111111';
 const folder='drive-root-folder',mime='application/vnd.google-apps.folder';

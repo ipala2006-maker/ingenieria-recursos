@@ -1,4 +1,4 @@
-const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit}=require('playwright');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const installMockTcf=require('./fixtures/ad-tcf.cjs');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'tmp/ads-banner');

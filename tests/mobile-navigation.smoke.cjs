@@ -1,4 +1,4 @@
-const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),live=process.env.TEST_BASE_URL;
 if(live)assert.equal(new URL(live).origin,'https://estudiemos.ar');

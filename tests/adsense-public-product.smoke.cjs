@@ -1,4 +1,4 @@
-const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const origin='https://estudiemos.ar',root=path.resolve(__dirname,'../dist-cloudflare');
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};

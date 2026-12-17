@@ -32,6 +32,8 @@ No hace falta instalar paquetes ni generar un build.
 2. Ejecutar `python -m http.server 8000`.
 3. Abrir `http://localhost:8000` en el navegador.
 
+Para las pruebas de navegador, instalá Playwright de forma local (`npm install --no-save --package-lock=false playwright@1.62.1`) y WebKit (`npx playwright install webkit`). Con Chrome instalado, ejecutá `node tests/public-entry.smoke.cjs` para comprobar el inicio, el menú y el catálogo. Para una vista previa local sin servicios de cuenta reales: `node tests/helpers/workspace-preview.cjs`.
+
 ## Build
 
 No existe un paso de build. Vercel publica directamente los archivos del repositorio.

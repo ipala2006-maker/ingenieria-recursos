@@ -1,4 +1,4 @@
-const {chromium}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'tmp/android-update');
 const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)').headers;

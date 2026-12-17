@@ -102,7 +102,7 @@ test('the standalone CMP settings page excludes ad hosts and cannot be indexed',
     const preview = await request('https://estudiemos.ar' + pathname);
     assert.equal(preview.status, 200);
     assert.equal(preview.headers.get('x-robots-tag'), 'noindex, nofollow');
-    assert.equal(preview.headers.get('cache-control'), 'no-store');
+    assert.equal(preview.headers.get('cache-control'), 'no-store, no-transform');
     const policy = preview.headers.get('content-security-policy');
     assert.match(policy, /script-src 'self' https:\/\/cmp\.inmobi\.com/);
     assert.doesNotMatch(policy, /googlesyndication|doubleclick|supabase|unsafe-eval/);

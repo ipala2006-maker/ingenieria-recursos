@@ -321,7 +321,7 @@ const DATA = {
             {
               slug: "cinematica",
               title: "Cinemática",
-              meta: "Movimiento sin fuerzas",
+              meta: "Posición, velocidad y aceleración",
               videos: [
                 { url: "https://www.youtube.com/watch?v=QjYdiIq2weQ" },
                 { url: "https://www.youtube.com/watch?v=DjmC8An-5oo" }

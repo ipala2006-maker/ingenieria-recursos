@@ -1,4 +1,4 @@
-const { chromium, webkit } = require('../tmp/ui-check/node_modules/playwright');
+const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -88,7 +88,8 @@ async function run(engine, width, height) {
     page.on('pageerror', error => errors.push(error.message));
     await page.clock.install({time:new Date('2026-11-08T15:00:00Z')});
     await page.goto(origin);
-    const dialog = page.getByRole('dialog');
+    const dialog = page.locator('.account-shell');
+    if (mobile) await page.locator('[data-workspace-menu-toggle]').click();
     await page.getByRole('button',{name:'Abrir cuenta'}).click();
     await dialog.getByRole('button',{name:'Olvidé mi contraseña'}).click();
     await dialog.getByRole('heading',{name:'Recuperar contraseña'}).waitFor();
@@ -165,7 +166,7 @@ async function run(engine, width, height) {
     assert.equal(await intro.textContent(), 'Si hay una cuenta para ausente@example.test, vas a recibir un correo. Revisá también Spam.');
     await dialog.getByRole('button',{name:'Cambiar correo'}).click();
     await dialog.getByRole('heading',{name:'Recuperar contraseña'}).waitFor();
-    await dialog.getByRole('button',{name:'Volver a ingresar'}).click();
+    await dialog.getByRole('button',{name:'Cerrar recuperación de contraseña'}).click();
     await dialog.getByRole('button',{name:'Olvidé mi contraseña'}).waitFor();
     await dialog.getByRole('button',{name:'Olvidé mi contraseña'}).click();
     await dialog.getByRole('textbox',{name:'Correo electrónico'}).fill('prueba@example.test');
@@ -190,7 +191,7 @@ async function run(engine, width, height) {
       await fixture(linkContext, {link:true});
       const link = await linkContext.newPage();
       await link.goto(origin+'/materias.html');
-      const panel = link.getByRole('dialog');
+      const panel = link.locator('.account-shell');
       await panel.getByRole('heading',{name:'Nueva contraseña'}).waitFor();
       assert.equal(await panel.getByLabel('Código de verificación').isVisible(), false);
       await panel.getByLabel('Nueva contraseña',{exact:true}).fill('fixture-link-new');

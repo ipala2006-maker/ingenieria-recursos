@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
-const { chromium } = require('../tmp/ui-check/node_modules/playwright');
+const { chromium } = require('playwright');
 const base = 'http://127.0.0.1:8190';
 const out = path.resolve(__dirname, '../tmp/cloudflare-ui');
 

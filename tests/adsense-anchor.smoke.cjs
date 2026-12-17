@@ -1,4 +1,4 @@
-const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const installMockTcf=require('./fixtures/ad-tcf.cjs');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'tmp/adsense-anchor');

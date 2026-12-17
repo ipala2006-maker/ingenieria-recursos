@@ -1,4 +1,4 @@
-const {chromium}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium}=require('playwright');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
 (async()=>{

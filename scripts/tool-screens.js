@@ -118,7 +118,9 @@
     const key = keyFromUrl();
     if (active?.key === key && visible(active)) return;
     if (!key) { if (active) { replaying = true; deactivate(); replaying = false; } return; }
-    const button = document.querySelector('.topbar ' + definitions[key][2]) || document.querySelector(definitions[key][2]);
+    const widgets = key === 'account' && new URL(location.href).searchParams.get('widgets') === '1';
+    const selector = widgets ? '[data-android-widgets-open]' : definitions[key][2];
+    const button = document.querySelector('.topbar ' + selector) || document.querySelector(selector);
     const ready = {note:'[data-quick-panel=note]',calendar:'.agenda-board',day:'[data-calendar-reader]',pomodoro:'.pomodoro-menu',progress:'.streak-menu',classes:'.classroom-dialog',friends:'.friends-dialog',account:'.account-shell',tools:'.home-customizer'};
     if (!button || (key === 'classes' ? !window.EstudiemosClasses : !document.querySelector(ready[key])) || (key === 'tools' && !window.EstudiemosHomeCustomizer) || restoring === key) return;
     restoring = key;

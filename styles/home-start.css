@@ -40,6 +40,19 @@
 .home-board .home-first-start { position:absolute; inset:92px 0 auto; }
 body:not(.home-layout-editing):not(:has(.onboarding-layer[open])) .home-panels:has(.study-home:not([hidden]) .home-first-start:not([hidden])) :is([data-home-space],.study-home__head-actions,.study-home__meta a,.study-home__shortcuts) { display:none!important; }
 .home-first-note + .home-first-note { margin-inline-start:12px; }
+.home-public-tools { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;max-width:560px;margin-top:24px;padding-top:16px;border-top:1px solid var(--border); }
+.home-public-tools a { display:flex;align-items:center;gap:12px;min-height:64px;padding:8px;border-radius:6px;color:var(--text);box-sizing:border-box; }
+.home-public-tools a:hover { background:var(--panel-2); }
+.home-public-tools img { flex:none; }
+.home-public-tools span { min-width:0;font-size:14px;font-weight:600;overflow-wrap:anywhere; }
+.home-public-tools small { display:block;margin-top:4px;font-size:12px;font-weight:400;color:var(--muted); }
+.home-first-start .home-no-script,.home-first-start .home-load-error { margin-top:16px;font-size:13px; }
+.home-first-start .home-load-error[hidden] { display:none; }
+html:not([data-home-runtime="ready"]) .home-first-start { max-height:calc(100dvh - 160px - var(--workspace-dock-space,0px));overflow:auto;scrollbar-width:thin; }
+html[data-home-runtime="welcome"] .home-board .home-first-start { position:relative;inset:auto; }
+html[data-home-runtime="welcome"] .home-panels { height:auto;min-height:0;overflow:visible; }
+html[data-home-runtime="loading"] .home-first-start { display:none; }
+@media(max-width:420px) { .home-public-tools { gap:4px 8px; }.home-public-tools a { gap:8px;padding:8px 2px; } }
 body.home-layout-editing .home-first-start,body:has(.onboarding-layer[open]) .home-first-start { display:none; }
 .home-empty__icon { opacity:.8; }
 .home-empty img,.home-suggestions img,.home-tools-open img,.home-classes img { filter:invert(.75) sepia(.15) saturate(2) hue-rotate(175deg); }

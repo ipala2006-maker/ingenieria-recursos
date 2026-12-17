@@ -91,9 +91,10 @@
 
     if (path.includes("/pages/tema/")) {
       const categories = document.getElementById("categoriesView");
-      if (categories && getComputedStyle(categories).display === "none" && typeof window.showCategories === "function") {
-        window.showCategories(false);
-        return "__handled__";
+      if (categories && getComputedStyle(categories).display === "none") {
+        const back = [...document.querySelectorAll('[data-resource-view="categories"]')].find(button => button.getClientRects().length);
+        if (back) { back.click(); return "__handled__"; }
+        if (typeof window.showCategories === 'function') { window.showCategories(false); return "__handled__"; }
       }
 
       const topicSlug = getCurrentSlug();
@@ -190,6 +191,7 @@
   }
 
   function prefetchVisibleLinksSoon() {
+    if (document.body?.classList.contains('workspace-home')) return;
     const run = () => {
       const links = Array.from(document.querySelectorAll("a[href]"));
       let count = 0;
@@ -212,6 +214,7 @@
   }
 
   function prefetchPage(url) {
+    if (document.body?.classList.contains('workspace-home')) return;
     if (cache.has(url) || pending.has(url)) return;
     if (navigator.connection?.saveData) return;
 

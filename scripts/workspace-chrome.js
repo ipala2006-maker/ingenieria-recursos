@@ -97,6 +97,10 @@
     });
     if (!teacher && !nav.querySelector('a[href$="/planificador"]')) link('Planificador', 'calendar-days', 'planificador', 'organize', 'planner');
     if (!nav.querySelector('a[href*="about"]')) link('Acerca de Estudiemos', 'book-open', 'about', 'personal', 'about');
+    if (html.dataset.homeRuntime === 'welcome' && /Android/i.test(navigator.userAgent)) {
+      const widgets = link('Widgets de Android', 'panel-left', './?pantalla=cuenta&widgets=1', 'personal', 'androidWidgets');
+      widgets.dataset.publicTool = 'androidWidgets';
+    }
 
     const definitions = [
       ['[data-agenda-open]', 'Calendario', 'organize', 'calendar'],
@@ -149,7 +153,7 @@
       const incoming = [...nav.children, ...header.querySelectorAll('.workspace-nav-group > button:not([data-nav-label]),.workspace-nav-group > a[href]:not([data-nav-label]),.workspace-mobile-dock > button:not([data-nav-label]):not([data-workspace-menu-toggle])')];
       for (const child of incoming) {
         if (child.classList.contains('workspace-nav-group') || child === accountSlot || child === moreTitle) continue;
-        const definition = definitions.find(([selector]) => child.matches(selector));
+        const definition = definitions.find(([selector,,,key]) => child.matches(selector) || child.dataset.publicTool === key);
         let label, section, key;
         if (definition) [, label, section, key] = definition;
         else if (child.matches('a[href]')) {
@@ -183,7 +187,7 @@
     function schedule() { if (!frame) frame = requestAnimationFrame(collect); }
     function active(view) {
       for (const node of header.querySelectorAll('a[data-nav-key]')) {
-        const current = !open && !html.dataset.workspaceScreen && !node.hasAttribute('data-dock-fallback') && path(node.href) === path(location.href);
+        const current = !open && !html.dataset.workspaceScreen && !node.hasAttribute('data-dock-fallback') && !node.hasAttribute('data-public-tool') && path(node.href) === path(location.href);
         if (current) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
       }
       const inbox = nav.querySelector('[data-nav-key="inbox"]');
@@ -236,7 +240,7 @@
       if (event.target.closest('[data-theme-toggle]')) return;
       setOpen(false);
     }, true);
-    header.addEventListener('keydown', event => {
+    document.addEventListener('keydown', event => {
       if (!mobile.matches || !open) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false, true); return; }
       if (event.key !== 'Tab') return;
@@ -251,7 +255,7 @@
     }, true);
     mobile.addEventListener('change', () => { open = false; collect(); render(); });
     window.addEventListener('pagehide', () => setOpen(false));
-    window.addEventListener('pageshow', () => { setOpen(false); active(); });
+    window.addEventListener('pageshow', event => { if (event.persisted) setOpen(false); active(); });
     window.addEventListener('popstate', () => { setOpen(false); active(); });
     window.addEventListener('estudiemos:home-view', event => active(event.detail?.view));
     window.addEventListener('estudiemos:onboarding-finished', () => { preview = false; render(); });

@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { chromium, webkit } = require('../tmp/ui-check/node_modules/playwright');
+const { chromium, webkit } = require('playwright');
 const { createPreview } = require('./helpers/app-preview.cjs');
 
 const app = createPreview({withNotice:false});

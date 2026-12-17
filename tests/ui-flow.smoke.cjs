@@ -1,4 +1,4 @@
-const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit}=require('playwright');
 const {clickTool}=require('./helpers/workspace-actions.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:8183/',out='tmp/ui-flow';

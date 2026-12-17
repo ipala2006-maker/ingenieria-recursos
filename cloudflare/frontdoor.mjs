@@ -75,7 +75,10 @@ export default {
           if (key === 'Content-Security-Policy') headers.set(key, withCmp(value));
           else if (!headers.has(key)) headers.set(key, value);
         }
+        if (url.searchParams.has('pantalla') || /^\/mi-espacio(?:\.html|\/)?$/.test(url.pathname) || /^\/materias(?:\.html|\/)?$/.test(url.pathname)) headers.set('X-Robots-Tag', 'noindex, follow');
       }
+      const cache = headers.get('Cache-Control') || 'public, max-age=0, must-revalidate';
+      if (!/\bno-transform\b/.test(cache)) headers.set('Cache-Control', cache + ', no-transform');
       return new Response(response.body, { status: response.status, headers });
     } catch {
       return new Response('Servicio temporalmente no disponible.', { status: 503, headers: {

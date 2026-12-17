@@ -10,6 +10,7 @@ const operationalScripts = new Set(['scripts/security-check.js', 'scripts/csp-ch
 
 function allowed(file) {
   if (file.includes('..') || operationalScripts.has(file)) return false;
+  if (/^pages\/(carrera|materia|tema)\/\[slug\]\.html$/.test(file)) return false;
   if (/(?:service-account|credentials|secrets|\.agekey|\.dump)/i.test(file)) return false;
   if (file === 'scripts/vendor/driver/driver.js.mjs') return true;
   const parts = file.split('/');
@@ -34,9 +35,12 @@ function build() {
   const rules = config.headers.map(rule => [rule.source === '/(.*)' ? '/*' : rule.source, ...rule.headers.map(header => `  ${header.key}: ${header.value}`)].join('\n')).join('\n\n');
   // Legacy resource indexes remain navigable, but aren't standalone study guides.
   const catalogRules = ['carrera', 'materia', 'tema'].map(section =>
-    `/pages/${section}/*\n  X-Robots-Tag: noindex, follow`
+    `/pages/${section}/*\n  X-Robots-Tag: noindex, follow\n  Cache-Control: public, max-age=0, must-revalidate, no-transform`
   ).join('\n\n');
-  fs.writeFileSync(path.join(output, '_headers'), rules + '\n\n' + catalogRules +
+  const publicRules = ['about', 'instalar'].flatMap(name => ['/' + name, '/' + name + '.html']).map(route =>
+    `${route}\n  Cache-Control: public, max-age=0, must-revalidate, no-transform`
+  ).join('\n\n');
+  fs.writeFileSync(path.join(output, '_headers'), rules + '\n\n' + catalogRules + '\n\n' + publicRules +
     '\n\n/planificador\n  Cache-Control: public, must-revalidate, max-age=0, no-transform' +
     '\n\n/semana\n  Cache-Control: public, must-revalidate, max-age=0, no-transform\n  X-Robots-Tag: noindex, follow' +
     '\n\n/progreso\n  Cache-Control: public, must-revalidate, max-age=0, no-transform\n  X-Robots-Tag: noindex, follow' +

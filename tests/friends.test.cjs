@@ -205,7 +205,7 @@ test('the incremental migration preserves pending contacts, blocks, profiles and
     const streak=await db.query("select pg_get_functiondef('public.friend_streak(uuid,text)'::regprocedure) as definition");
     const migration=fs.readFileSync(path.join(root,'supabase/friend-invite-acceptance.sql'),'utf8');
     const canonical=fs.readFileSync(path.join(root,'supabase/friends.sql'),'utf8').split('create or replace function public.friends_action(')[1];
-    assert.equal(migration.split('create or replace function public.friends_action(')[1].trim(),canonical.replace(/\r\n/g,'\n').trim(),'incremental and fresh installs use the same action function');
+    assert.equal(migration.split('create or replace function public.friends_action(')[1].replace(/\r\n/g,'\n').trim(),canonical.replace(/\r\n/g,'\n').trim(),'incremental and fresh installs use the same action function');
     await db.exec(migration);await db.exec(migration);
     assert.deepEqual(await call(db,a),before);
     assert.deepEqual(await db.query("select pg_get_functiondef('public.friend_streak(uuid,text)'::regprocedure) as definition"),streak);

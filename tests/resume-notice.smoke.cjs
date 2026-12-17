@@ -1,4 +1,4 @@
-const {chromium}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium}=require('playwright');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const source=fs.readFileSync(require.resolve('../scripts/account.js'),'utf8'),start=source.indexOf('  function showResumeNotice()');
 const helper=source.slice(start,source.indexOf('\n  function ',start+10));

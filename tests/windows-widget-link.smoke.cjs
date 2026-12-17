@@ -1,4 +1,4 @@
-const { chromium, webkit } = require('../tmp/ui-check/node_modules/playwright');
+const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

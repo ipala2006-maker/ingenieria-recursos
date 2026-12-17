@@ -1,4 +1,4 @@
-const {chromium,webkit}=require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const base=process.env.TEST_BASE_URL || 'http://127.0.0.1:8132/';

@@ -1,8 +1,8 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { chromium } = require("../tmp/ui-check/node_modules/playwright");
+const { chromium } = require("playwright");
 
-const baseUrl = process.env.TEST_BASE_URL || "http://127.0.0.1:8136";
+const baseUrl = (process.env.TEST_BASE_URL || "http://127.0.0.1:8136").replace(/\/$/, '');
 
 function dateValue(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

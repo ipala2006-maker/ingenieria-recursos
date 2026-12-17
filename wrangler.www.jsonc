@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "account_id": "7dc38ab200688eea2a1a951a04225fa4",
+  "name": "estudiemos-www",
+  "main": "cloudflare/www-redirect.mjs",
+  "compatibility_date": "2026-10-28",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.estudiemos.ar", "custom_domain": true }]
+}

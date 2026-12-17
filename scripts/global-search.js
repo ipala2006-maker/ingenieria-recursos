@@ -89,8 +89,8 @@
     <div id="globalSearchResults" class="global-search__results" hidden></div>
   `;
 
-  const nav = topbar.querySelector(".topbar__nav");
-  if (nav) topbar.insertBefore(search, nav);
+  const content = document.querySelector('main.container');
+  if (content) content.prepend(search);
   else topbar.appendChild(search);
 
   const input = search.querySelector("#globalSearchInput");
@@ -101,6 +101,7 @@
   document.addEventListener("estudiemos:navigation", () => {
     resources = null;
     results.hidden = true;
+    document.querySelector('main.container')?.prepend(search);
   });
 
   document.addEventListener("click", (event) => {

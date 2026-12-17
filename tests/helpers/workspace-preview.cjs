@@ -7,7 +7,7 @@ const types = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascri
 function createPreview({built=false}={}) {
   const assets = built ? path.join(root, 'dist-cloudflare') : root;
   return http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://localhost');
+    const url = new URL(req.url.replace(/^\/+/, '/'), 'http://localhost');
     if (url.pathname.startsWith('/api/')) { res.setHeader('Content-Type','application/json'); res.end('{"enabled":false}'); return; }
     let pathname;
     try { pathname = decodeURIComponent(url.pathname); } catch (_) { res.writeHead(400).end(); return; }

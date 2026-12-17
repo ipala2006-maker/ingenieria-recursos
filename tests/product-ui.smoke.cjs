@@ -1,5 +1,5 @@
 // npm install --prefix tmp/ui-check playwright pngjs; serve the repo on port 8126.
-const {chromium,webkit} = require('../tmp/ui-check/node_modules/playwright');
+const {chromium,webkit} = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {PNG} = require('../tmp/ui-check/node_modules/pngjs');

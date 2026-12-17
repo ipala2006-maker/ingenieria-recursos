@@ -90,7 +90,7 @@
       shell.innerHTML = `
         <div class="quick-panel">
           <aside class="quick-note-preview" aria-hidden="true">
-            <span class="quick-note-preview__label"><img src="./assets/icons/file-text.svg" width="18" height="18" alt="" />Anotación</span>
+            <span class="quick-note-preview__label"><img src="${window.EstudiemosRoot || '/'}assets/icons/file-text.svg" width="18" height="18" alt="" />Anotación</span>
             <div class="quick-note-preview__copy"><strong data-note-preview-day>Sin fecha</strong><span data-note-preview-month></span><h3 data-note-preview-title>Nueva tarea</h3><p data-note-preview-date>Inbox</p></div>
           </aside>
           <header class="quick-panel__head">

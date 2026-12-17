@@ -43,46 +43,47 @@
       <section class="panel">
 
         <h1 id="topicTitle">Cinemática</h1>
-        <p id="topicDesc" class="muted"></p>
-        <p><a class="btn" href="/guias/cinematica-mrua">Guía resuelta: cómo calcular un frenado</a></p>
+        <p id="topicDesc" class="muted">Posición, velocidad y aceleración</p>
+        <p class="catalog-study-context">Elegí origen, sentido positivo y tiempo inicial antes de usar una ecuación. En las gráficas, la pendiente de posición es velocidad y la de velocidad es aceleración.</p>
 
         <div class="hr"></div>
 
+        <noscript><h2>Material y herramientas</h2><ul><li><a href="https://openstax.org/books/f%C3%ADsica-universitaria-volumen-1/pages/3-4-movimiento-con-aceleracion-constante" target="_blank" rel="noopener noreferrer">OpenStax Física Universitaria 1 - Movimiento con aceleración constante</a></li><li><a href="https://openstax.org/books/f%C3%ADsica-universitaria-volumen-1/pages/4-3-movimiento-de-proyectil" target="_blank" rel="noopener noreferrer">OpenStax Física Universitaria 1 - Movimiento de proyectil</a></li><li><a href="https://www.fisicalab.com/apartado/simulacion-cinematica" target="_blank" rel="noopener noreferrer">Fisicalab - Simulación de cinemática</a></li><li><a href="https://phet.colorado.edu/es/simulations/projectile-motion" target="_blank" rel="noopener noreferrer">PhET - Movimiento de proyectiles</a></li><li><a href="https://www.desmos.com/calculator?lang=es" target="_blank" rel="noopener noreferrer">Desmos - Gráficas posición, velocidad y aceleración</a></li></ul></noscript>
         <div id="categoriesView" class="resource-categories">
 
-          <div class="resource-card" onclick="showVideos()">
+          <button type="button" class="resource-card" data-resource-view="videos">
             <h3>Videos</h3>
             <p>Explicaciones y clases</p>
-          </div>
+          </button>
 
-          <div class="resource-card" onclick="showPDFs()">
+          <button type="button" class="resource-card" data-resource-view="material">
             <h3>Material</h3>
             <p>Apuntes y guías</p>
-          </div>
+          </button>
 
-          <div class="resource-card" onclick="showTools()">
+          <button type="button" class="resource-card" data-resource-view="tools">
             <h3>Herramientas</h3>
             <p>Simuladores</p>
-          </div>
+          </button>
 
         </div>
 
         <div id="videosView" style="display:none;">
-          <button class="btn" onclick="showCategories()">Volver</button>
+          <button class="btn" data-resource-view="categories">Volver</button>
           <div class="hr"></div>
           <h2>Videos</h2>
           <div id="videoList" class="video-grid"></div>
         </div>
 
         <div id="pdfsView" style="display:none;">
-          <button class="btn" onclick="showCategories()">Volver</button>
+          <button class="btn" data-resource-view="categories">Volver</button>
           <div class="hr"></div>
           <h2>Material</h2>
           <div id="pdfList" class="pdf-grid"></div>
         </div>
 
         <div id="toolsView" style="display:none;">
-          <button class="btn" onclick="showCategories()">Volver</button>
+          <button class="btn" data-resource-view="categories">Volver</button>
           <div class="hr"></div>
           <h2>Herramientas</h2>
           <div id="toolList" class="tool-grid"></div>
@@ -90,7 +91,7 @@
 
         <div class="hr"></div>
 
-        <a class="btn" id="backToMateriaBtn">Volver a la materia</a>
+        <a class="btn" id="backToMateriaBtn" href="../materia/fisica-1.html">Volver a la materia</a>
 
       </section>
 
@@ -99,158 +100,7 @@
     <script src="../../data/data.js?v=20260804-ai-profesores"></script>
     <script src="../../scripts/global-search.js?v=20261107-jakarta"></script>
 
-    <script>
-      function hideAll() {
-        document.getElementById("categoriesView").style.display = "none";
-        document.getElementById("videosView").style.display = "none";
-        document.getElementById("pdfsView").style.display = "none";
-        document.getElementById("toolsView").style.display = "none";
-      }
-
-      function showCategories(push = true) {
-        hideAll();
-        document.getElementById("categoriesView").style.display = "grid";
-      }
-
-      function showVideos(push = true) {
-        hideAll();
-        document.getElementById("videosView").style.display = "block";
-      }
-
-      function showPDFs(push = true) {
-        hideAll();
-        document.getElementById("pdfsView").style.display = "block";
-      }
-
-      function showTools(push = true) {
-        hideAll();
-        document.getElementById("toolsView").style.display = "block";
-      }
-
-      const pathParts = location.pathname.split("/").filter(Boolean);
-      const topicSlug = pathParts[pathParts.length - 1].replace(".html", "");
-
-      let materia = null;
-      let topic = null;
-
-      for (const carrera of DATA.carreras) {
-        for (const m of carrera.materias) {
-          for (const t of m.temas) {
-            if (t.slug === topicSlug) {
-              materia = m;
-              topic = t;
-            }
-          }
-        }
-      }
-
-      if (!materia || !topic) {
-        document.body.innerHTML = "<h1>Tema no encontrado</h1>";
-      } else {
-
-        document.getElementById("topicTitle").textContent = topic.title;
-        document.getElementById("topicDesc").textContent = topic.meta;
-        document.title = `${topic.title} | Estudiemos`;
-
-        const pdfList = document.getElementById("pdfList");
-
-        if (topic.pdfs?.length) {
-          pdfList.innerHTML = topic.pdfs.map(pdf => `
-            <a class="topic-card" href="${pdf.url}" target="_blank" rel="noopener noreferrer">
-              <div>
-                <p class="topic-card__title">${pdf.title}</p>
-              </div>
-            </a>
-          `).join("");
-        } else {
-          pdfList.innerHTML = "<p class='muted'>No hay material disponible todavía.</p>";
-        }
-
-        async function renderVideos() {
-          const container = document.getElementById("videoList");
-          const videos = topic.videos || [];
-
-          if (videos.length === 0) {
-            container.innerHTML = "<p class='muted'>No hay videos disponibles todavía.</p>";
-            return;
-          }
-
-          container.innerHTML = "Cargando...";
-
-          const html = await Promise.all(videos.map(async video => {
-
-            let data = {};
-
-            try {
-              const res = await fetch(`https://noembed.com/embed?url=${video.url}`);
-              data = await res.json();
-            } catch (error) {
-              data = {};
-            }
-
-            let videoId = "";
-
-            if (video.url.includes("watch?v=")) {
-              videoId = video.url.split("watch?v=")[1].split("&")[0];
-            } else if (video.url.includes("youtu.be/")) {
-              videoId = video.url.split("youtu.be/")[1].split("?")[0];
-            } else if (video.url.includes("/live/")) {
-              videoId = video.url.split("/live/")[1].split("?")[0];
-            }
-
-            const thumbnail = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-            const title = document.createElement("p");
-            title.className = "video-card__title";
-            title.textContent = data.title || video.title || "Video sin título";
-
-            return `
-              <a class="video-card" href="${video.url}" target="_blank" rel="noopener noreferrer">
-                <img src="${thumbnail}" alt="" loading="lazy">
-                <div class="video-card__body">
-                  ${title.outerHTML}
-                </div>
-              </a>
-            `;
-          }));
-
-          container.innerHTML = html.join("");
-        }
-
-        renderVideos();
-
-        const toolList = document.getElementById("toolList");
-
-        if (topic.herramientas?.length) {
-          toolList.innerHTML = topic.herramientas.map(tool => `
-            <a class="topic-card" href="${tool.url}" target="_blank" rel="noopener noreferrer">
-              <div>
-                <p class="topic-card__title">${tool.title}</p>
-              </div>
-            </a>
-          `).join("");
-        } else {
-          toolList.innerHTML = "<p class='muted'>No hay herramientas disponibles todavía.</p>";
-        }
-
-        const backToMateriaBtn = document.getElementById("backToMateriaBtn");
-        backToMateriaBtn.href = "../materia/" + materia.slug + ".html";
-        backToMateriaBtn.addEventListener("click", (event) => {
-          if (document.referrer.includes("/pages/materia/")) {
-            event.preventDefault();
-            history.back();
-          }
-        });
-
-        document.getElementById("breadcrumbs").innerHTML = `
-          <a href="../../">Carreras</a>
-          <span>/</span>
-          <span>${materia.title}</span>
-          <span>/</span>
-          <span>${topic.title}</span>
-        `;
-        showCategories(false);
-      }
-    </script>
+    <script src="../../scripts/catalog-topic.js?v=20261214"></script>
 
   </body>
 </html>
