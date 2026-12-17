@@ -57,7 +57,7 @@ export default {
         const page = await env.ASSETS.fetch(new Request(retired, {method:request.method}));
         const headers = new Headers(page.headers);
         headers.set('X-Robots-Tag', 'noindex, follow');
-        headers.set('Cache-Control', 'public, max-age=3600');
+        headers.set('Cache-Control', 'public, max-age=3600, no-transform');
         return new Response(request.method === 'HEAD' ? null : page.body, {status:410, headers});
       }
       const preferences = consentPaths.has(url.pathname);

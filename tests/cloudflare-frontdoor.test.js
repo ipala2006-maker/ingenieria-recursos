@@ -11,6 +11,7 @@ test('retired guides return an honest 410 to visitors and crawlers without readi
         BACKEND:{fetch:()=>assert.fail('Retired public content never reads account data')}
       });
       assert.equal(response.status,410);assert.equal(response.headers.get('x-robots-tag'),'noindex, follow');
+      assert.match(response.headers.get('cache-control'), /\bno-transform\b/);
       assert.equal(await response.text(),'recurso retirado');
     }
   }
