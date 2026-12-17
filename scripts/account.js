@@ -275,6 +275,11 @@
             <h2 id="accountDeviceHeading"></h2>
           </header>
           <div class="account-app-actions account-device-update">
+          <a class="account-widget-installer" data-account-install-windows href="${getRootPath()}instalar#pc" hidden>
+            ${desktopIcon()}
+            <span><strong>Instalar Estudiemos para Windows</strong><small>Un instalador (.exe) para la app, los widgets y las alarmas.</small></span>
+          </a>
+          <p class="account-device-hint" data-account-ios-help hidden></p>
           <button class="account-update" type="button" data-account-update>
             ${updateIcon()}
             <span>
@@ -294,8 +299,9 @@
             <button class="account-secondary" type="button" data-account-widget="pomodoro">Pomodoro</button>
             <button class="account-secondary" type="button" data-account-widget="streak">Racha</button>
           </div>
-          <a class="account-link" data-android-widget-install href="${getRootPath()}instalar#android-widgets" hidden>Abrir o instalar la app para agregar widgets</a>
-          <small data-android-widget-help>También podés mantener presionada la pantalla de inicio y elegir Widgets → Estudiemos.</small>
+          <p class="account-device-hint" data-android-widget-requirement>Para agregar widgets a la pantalla de inicio necesitás la app de Android, no el acceso web.</p>
+          <a class="account-link" data-android-widget-install href="${getRootPath()}instalar#android-widgets" hidden>Abrir o instalar Estudiemos para Android (.apk)</a>
+          <small data-android-widget-help>Elegí un widget para tu pantalla de inicio. También podés mantenerla presionada y elegir Widgets → Estudiemos.</small>
           <p data-android-widget-feedback role="status" hidden></p>
         </section>
 
@@ -311,7 +317,7 @@
           </div>
           <button class="account-widget-installer" type="button" data-account-install-widgets>
             ${desktopIcon()}
-            <span><strong>Configurar widgets</strong><small>Continuar la instalación o resolver un problema</small></span>
+            <span><strong>Configurar widgets de Windows</strong><small>Solo widgets: instalalos por separado o revisá la configuración.</small></span>
           </button>
           <button class="account-widget-installer" type="button" data-account-setup-alarms>
             ${desktopIcon()}
@@ -2103,13 +2109,20 @@
     const platform = android ? 'Android' : ipad ? 'iPad' : ios ? 'iPhone' : windows ? 'Windows'
       : /CrOS/.test(ua) ? 'ChromeOS' : /Mac/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : desktop ? 'Computadora' : 'Móvil';
     const installed = native || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    document.querySelector('#accountDeviceHeading').textContent = platform + (installed ? ' · App instalada' : ' · Navegador');
-    document.querySelector('[data-account-update-detail]').textContent = native ? 'Buscar una actualización de la app para Android' : 'Volver a cargar la versión publicada de Estudiemos';
+    document.querySelector('#accountDeviceHeading').textContent = platform + (native ? ' · App instalada' : installed ? ' · App web' : ' · Navegador');
+    document.querySelector('[data-account-install-windows]').hidden = !windows || AUTH_ONLY;
+    const iosHelp = document.querySelector('[data-account-ios-help]');
+    iosHelp.hidden = !ios || AUTH_ONLY;
+    if (ios) iosHelp.textContent = (installed ? 'Ya tenés el acceso en tu pantalla de inicio.' : 'En Safari, tocá Compartir → Agregar a pantalla de inicio.') + ' No hay widgets nativos para ' + platform + '.';
+    const update = document.querySelector('[data-account-update]');
+    if (!update.disabled) update.querySelector('strong').textContent = native ? 'Actualizar Estudiemos' : 'Recargar versión web';
+    document.querySelector('[data-account-update-detail]').textContent = native ? 'Buscar una actualización de la app para Android' : 'Abrí la última versión publicada sin instalar nada.';
     document.querySelector('[data-account-desktop-widgets]').hidden = !desktop || AUTH_ONLY;
     document.querySelector('[data-account-install-widgets]').hidden = !windows;
     document.querySelector('[data-account-setup-alarms]').hidden = !windows;
-    document.querySelector('[data-desktop-widget-hint]').textContent = windows ? 'Elegí un widget para agregar al escritorio de Windows.' : 'Elegí un widget para abrirlo en una ventana independiente.';
+    document.querySelector('[data-desktop-widget-hint]').textContent = windows ? 'Elegí qué agregar al escritorio de Windows. Si ya instalaste la app, no necesitás otra descarga.' : 'En ' + platform + ' cada widget se abre en una ventana del navegador. No necesitás descargar nada.';
     section.hidden=!android || AUTH_ONLY;
+    section.querySelector('[data-android-widget-requirement]').hidden=native;
     section.querySelector('[data-android-widget-list]').hidden=!native;
     section.querySelector('[data-android-widget-install]').hidden=native;
     section.querySelector('[data-android-widget-help]').hidden=!native;

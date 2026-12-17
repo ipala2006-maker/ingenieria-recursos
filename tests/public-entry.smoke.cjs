@@ -19,6 +19,16 @@ const {createPreview}=require('./helpers/workspace-preview.cjs');
         await page.screenshot({path:path.join(out,`${engine}-${width}-${javaScriptEnabled?'js':'nojs'}.png`),fullPage:true});
         if(javaScriptEnabled){
           assert.equal(await page.evaluate(()=>document.documentElement.dataset.homeRuntime),'welcome');
+          const edges=await page.evaluate(()=>['#studyHomeTitle','.home-first-start h2','.home-first-note','.home-public-tools a'].map(s=>document.querySelector(s).getBoundingClientRect().left));
+          assert.ok(Math.max(...edges)-Math.min(...edges)<2, 'aligned home content: '+edges);
+          await page.evaluate(()=>{window.entryMarker=true;});
+          await page.locator('.home-public-tools a[href*="catedras"]').click();
+          await page.locator('.classroom-dialog[open] [data-example-guide]').waitFor();
+          assert.equal(await page.evaluate(()=>window.entryMarker),true);
+          await page.goBack();
+          await page.locator('[data-home-empty]').waitFor();
+          await page.locator('.classroom-dialog[open]').waitFor({state:'hidden'});
+          await page.goto(base);
           if(width<=820){
             await page.locator('[data-workspace-menu-toggle]').click();
             await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:false})));

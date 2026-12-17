@@ -38,6 +38,10 @@ const { createPreview } = require('./helpers/workspace-preview.cjs');
       assert.equal(await panel.locator('[data-account-desktop-widgets]').isVisible(), desktop);
       assert.equal(await panel.locator('[data-account-android-widgets]').isVisible(), android);
       assert.equal(await panel.locator('[data-account-setup-alarms]').isVisible(), name === 'Windows');
+      assert.equal(await panel.locator('[data-account-install-windows][href$="instalar#pc"]').isVisible(), name === 'Windows');
+      assert.equal(await panel.locator('[data-android-widget-install][href$="instalar#android-widgets"]').isVisible(), android);
+      assert.equal(await panel.locator('[data-account-ios-help]').isVisible(), ['iPhone','iPad'].includes(name));
+      assert.equal(await panel.locator('[data-account-update-label]').textContent(), 'Recargar versión web');
       assert.equal(await panel.locator('[data-account-audience]').innerText().then(s => s.toLowerCase()), 'estudiantes y docentes');
       await page.evaluate(() => window.EstudiemosCourseRole.set('student'));
       assert.match(await panel.locator('[data-account-audience]').textContent(), /Estudiante$/);
@@ -47,6 +51,10 @@ const { createPreview } = require('./helpers/workspace-preview.cjs');
       if (android) {
         await page.evaluate(() => {window.EstudiemosAndroid = {postMessage() {}}; window.dispatchEvent(new Event('estudiemos-android-ready'));});
         assert.equal(await panel.locator('#accountDeviceHeading').textContent(), 'Android · App instalada');
+        assert.equal(await panel.locator('[data-android-widget-install]').isVisible(), false);
+        assert.equal(await panel.locator('[data-android-widget-requirement]').isVisible(), false);
+        assert.equal(await panel.locator('[data-android-widget-list]').isVisible(), true);
+        assert.equal(await panel.locator('[data-account-update-label]').textContent(), 'Actualizar Estudiemos');
       }
       await panel.locator('[data-account-reset]').click();
       assert.equal(await panel.locator('#accountTitle').textContent(), 'Recuperar contraseña');

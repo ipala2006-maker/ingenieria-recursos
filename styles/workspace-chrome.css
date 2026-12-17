@@ -623,7 +623,9 @@ html.workspace-ui.workspace-frame .workspace-tool-screen.calendar-reader { displ
 html.workspace-ui.workspace-frame .workspace-tool-screen .calendar-reader__body { width:100%; }
 html.workspace-ui.workspace-frame .workspace-tool-screen .classroom-sidebar { background:transparent; }
 html.workspace-ui.workspace-frame .workspace-tool-screen .account-group:first-child { border-top:0; }
-html.workspace-ui.workspace-frame .workspace-tool-screen :is(.classroom-head,.friends-head,.account-head,.quick-panel__head,.pomodoro-head,.streak-menu__head,.agenda-board__head) { border-inline-start:3px solid transparent; padding-inline-start:16px; padding-block:12px; background:transparent; }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.classroom-head,.friends-head,.account-head,.quick-panel__head,.pomodoro-head,.streak-menu__head,.agenda-board__head) { border-inline-start:0; padding:12px 0; background:transparent; }
+html.workspace-ui.workspace-frame .workspace-tool-screen.account-shell .workspace-screen-bar { max-inline-size:68rem; margin-inline:auto; }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.classroom-head,.friends-head,.account-head,.quick-panel__head,.pomodoro-head,.streak-menu__head,.agenda-board__head) > div:first-child { min-width:0; overflow-wrap:anywhere; }
 html.workspace-ui.workspace-frame :is(.classroom-confirm,.drive-dialog,.inbox-alarm-dialog,.note-color-dialog,.calendar-tools-dialog,.home-customizer,.study-session-dialog,.calendar-reader,.quick-panel-shell,.account-shell)::backdrop { -webkit-backdrop-filter:none; backdrop-filter:none; }
 html.workspace-ui.workspace-frame :is(.inbox-alarm-dialog,.calendar-tools-dialog,.drive-dialog,.windows-setup,.study-session-dialog,.study-goal-dialog) {
   position:fixed; inset:var(--workspace-caption-height) 0 0; width:100%; height:calc(100dvh - var(--workspace-caption-height)); max-width:none; max-height:none;

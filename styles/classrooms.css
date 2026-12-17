@@ -193,7 +193,8 @@
 .classroom-example { display:grid; gap:18px; max-width:620px; margin:12px auto; }
 .classroom-example header h3 { margin:12px 0 4px; }
 .classroom-example .classroom-row { grid-template-columns:24px minmax(0,1fr); }
-.classroom-example [data-example-guide] { margin-top:8px; }
+.classroom-example .classroom-row > div { display:grid; justify-items:start; gap:6px; }
+.classroom-example [data-example-guide] { max-width:100%; white-space:normal; }
 .classroom-example-guide h3 { margin:0; font-size:20px; }
 .classroom-example-guide ol { line-height:1.6; padding-inline-start:24px; }
 .classroom-example-guide li + li { margin-top:12px; }
@@ -240,7 +241,8 @@ body.teacher-workspace { height:100dvh; min-height:0; display:flex; flex-directi
   .classroom-status { padding:10px 14px; }
   .classroom-head h2 { font-size:15px; }
   .classroom-head { flex-wrap:wrap; }
-  .classroom-head>.classroom-actions { margin-left:auto; }
+  .classroom-head>.classroom-actions { flex-wrap:wrap; }
+  .workspace-tool-screen.is-course-sample .classroom-main { padding-inline:0; }
   .classroom-code-line [data-class-copy-link] { font-size:12px; }
   .classroom-settings-tabs button { flex-direction:column;gap:4px;font-size:12px; }
   .classroom-form:is([data-class-form=create],[data-class-form=update]) { grid-template-columns:minmax(0,1fr); }

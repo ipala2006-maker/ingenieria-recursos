@@ -59,6 +59,10 @@
     if(!window.EstudiemosAccount?.getUser()){main.innerHTML=`${view==='list'?'':closeStep('Cerrar creación de materia')}<div class="classroom-empty"><h3>Tus materias, en Estudiemos</h3><button type="button" data-class-login>Iniciar sesión</button></div>`;return;}
     const course=current();
     if(view==='list'){
+      if(!api.snapshot()&&!api.status?.().failed){
+        main.innerHTML='<div class="classroom-empty" role="status">Cargando tus materias…</div>';
+        return;
+      }
       main.innerHTML=`<div class="classroom-empty">${icon('graduation-cap')}<h3>${courses().length?'Elegí una materia':'¿Con qué materia empezamos?'}</h3><div class="classroom-actions">${standalone?'':'<button type="button" class="classroom-primary" data-class-join>Unirme a una materia</button>'}<button type="button" ${standalone?'class="classroom-primary"':''} data-class-create>${standalone?'Crear materia':'Crear espacio de materia'}</button></div><button type="button" data-class-refresh>${icon('refresh-cw')}Actualizar</button></div>`;return;
     }
     if(view==='settings'&&!teacher())view='class';
@@ -253,24 +257,31 @@
       if(version===sequence)status(error.name==='AbortError'?'La conexión tardó demasiado. Volvé a intentar.':error.message,true);
     }}finally{if(version===sequence)lock(false);}
   }
-  function refresh(){
+  function refresh(background=false){
     if(busy)return Promise.resolve();
     if(refreshing?.version===sequence)return refreshing.task;
     const read={version:sequence};refreshing=read;
     const currentRead=()=>read.version===sequence&&isOpen()&&!busy;
     const initialView=view;
-    status('Actualizando…');
+    const previous=api.snapshot();
+    if(!background&&(previous||view!=='list'))status('Actualizando…');
     read.task=(async()=>{
       try{
-        await api.refresh(true);
+        await api.refresh(!background);
         if(!currentRead())return;
+        if(background&&api.status?.().failed)status('No se pudieron actualizar las materias. Revisá tu conexión.',true);
         if(selected&&current()&&view==='class')await loadDetail(selected);
         else if(view===initialView&&view==='list'){
           if(selected&&current()){view='class';draw();await loadDetail(selected);}
-          else draw();
+          else if(previous!==api.snapshot())draw();
         }
         if(currentRead()&&q('.classroom-status').textContent==='Actualizando…')status('');
-      }catch(error){if(currentRead())status(error.message,true);}
+      }catch(error){
+        if(currentRead()){
+          if(view==='list'&&!api.snapshot())draw();
+          status(error.message,true);
+        }
+      }
       finally{if(refreshing===read)refreshing=null;}
     })();
     return read.task;
@@ -420,10 +431,15 @@
     sequence++;selected='';detail=null;uploaded=null;document.querySelectorAll('.classroom-confirm[open]').forEach(node=>node.close());
     view=joinCode?'join':resume&&owner&&view==='create'?'create':'list';busy=false;draw();lock(false);
     if((resume||standalone||autoJoin)&&owner){if(resume&&autoJoin)window.EstudiemosAccount?.close?.();resume=false;showHost();if(autoJoin&&joinCode)joinInvitation();else refresh();}
+    else if(owner&&isOpen()&&view==='list')refresh(Boolean(api.snapshot()));
   });
   window.addEventListener('estudiemos:classes-updated',event=>{
     if(!isOpen()||accountId()!==accountOwner)return;
     if(event.detail?.calendarVisibility){updateCalendarVisibility();return;}
+    if(view==='list'&&!busy){
+      if(refreshing?.version!==sequence)draw();
+      return;
+    }
     if(view!=='class'||busy){sidebar();return;}
     if(!current()){view='list';selected='';detail=null;draw();}
     else loadDetail(selected);
@@ -436,6 +452,7 @@
     if(options.promptAccount&&autoJoin&&joinCode&&!accountId()){resume=true;window.EstudiemosAccount?.open();return;}
     showHost();draw();if(options.joinForm)q('[name=code]')?.focus();
     if(autoJoin&&joinCode&&accountId()){joinInvitation();return;}
-    if(window.EstudiemosAccount?.getUser())refresh().then(()=>{if(!isOpen())return;if(options.id&&current()&&view==='list'){view='class';draw();}const saveId=options.upload?window.EstudiemosCourseDrive?.resumeSave(selected):'';if(saveId&&detail?.materials.some(item=>item.id===saveId)){savingMaterial=saveId;view='save-material';draw();}else if(options.upload&&can('filesAdd')){view='material';editing='';uploaded=null;materialDraftId=crypto.randomUUID();draw();}joinInvitation();});
+    const background=!standalone&&!options.id&&!options.upload&&view==='list'&&Boolean(api.snapshot());
+    if(window.EstudiemosAccount?.getUser())refresh(background).then(()=>{if(!isOpen())return;if(options.id&&current()&&view==='list'){view='class';draw();}const saveId=options.upload?window.EstudiemosCourseDrive?.resumeSave(selected):'';if(saveId&&detail?.materials.some(item=>item.id===saveId)){savingMaterial=saveId;view='save-material';draw();}else if(options.upload&&can('filesAdd')){view='material';editing='';uploaded=null;materialDraftId=crypto.randomUUID();draw();}joinInvitation();});
   }});
 })();

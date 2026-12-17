@@ -57,6 +57,20 @@
   root.dataset.homeRuntime = workspace ? 'loading' : 'welcome';
   if (workspace) loadStyles();
   function initialize() {
+    // Keep real links for no-JS and new tabs. A first visit can start the
+    // workspace in place; tool-screens restores the route as it becomes ready.
+    window.addEventListener('click', event => {
+      const link = event.target.closest('a[data-nav-key="classes"], .home-public-tools a[href="/?pantalla=catedras"]');
+      if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (window.EstudiemosClasses) {
+        event.preventDefault();
+        window.EstudiemosClasses.open();
+      } else if (!started && root.classList.contains('workspace-frame')) {
+        event.preventDefault();
+        history.pushState({...history.state, estudiemosUi:null, estudiemosScreen:'classes', estudiemosScreenEntry:true, estudiemosSecondary:false}, '', link.href);
+        start();
+      }
+    });
     if (workspace) { start(); return; }
     root.dataset.homeRuntime = 'welcome';
     window.EstudiemosHomeBoot?.release();

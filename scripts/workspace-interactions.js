@@ -9,6 +9,8 @@
     const touring = () => document.body.classList.contains('driver-active');
     function enter(panel) {
       if (!panel?.getClientRects().length || reduced.matches || touring() || typeof panel.animate !== 'function') return;
+      // The screen already animates its shell. Don't replay it for list updates.
+      if (panel.matches('.workspace-tool-screen[data-view="list"] .classroom-main')) return;
       const previous = animations.get(panel), style = previous?.playState === 'running' ? getComputedStyle(panel) : null;
       const from = style ? {opacity:style.opacity,translate:style.translate} : {opacity:.82,translate:'0 3px'};
       previous?.cancel();
