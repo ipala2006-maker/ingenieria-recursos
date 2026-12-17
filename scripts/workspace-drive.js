@@ -114,13 +114,17 @@
     if (!account) { await new Promise(resolve => { const timer=setTimeout(resolve,10000);window.addEventListener('estudiemos:account-ready',()=>{clearTimeout(timer);resolve();},{once:true}); }); account=window.EstudiemosAccount; }
     if (!account) {initializing=false;return show('No pudimos preparar Mi espacio','Revis\u00e1 tu conexi\u00f3n.', '<button class="workspace-btn" data-drive-retry>Reintentar</button>');}
     await account.whenReady();if(initialEpoch!==epoch)return; owner=account.getUser()?.id||'';
+    if (!owner) {
+      configReady=true;initializing=false;browseEnabled=false;
+      return renderDisconnected();
+    }
     const id=owner, version=epoch;
     try {
       const session=account.getSession();
       const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);let config;
       try{const response=await fetch('/api/account-config?drive=config',{signal:controller.signal,cache:'no-store',credentials:'same-origin',headers:owner&&session?.access_token?{Authorization:'Bearer '+session.access_token}:{}});if(!response.ok)throw new Error('No pudimos comprobar la conexión de Drive.');config=await response.json();if(typeof config.enabled!=='boolean')throw new Error('La conexión de Drive no respondió correctamente.');}finally{clearTimeout(timeout);}
       if(epoch!==version)return;configReady=true;enabled=config.enabled===true;browseEnabled=config.browseEnabled===true;
-      if (!owner || !enabled) return renderDisconnected();
+      if (!enabled) return renderDisconnected();
       if (connectAfterLogin) {connectAfterLogin=false;return connect(browseEnabled);}
       await load();
       if (signal==='cancelled')message('No se conect\u00f3 Drive. Pod\u00e9s hacerlo m\u00e1s adelante.');

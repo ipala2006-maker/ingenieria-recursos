@@ -29,7 +29,7 @@ test('a restored page initializes once after a task was saved in another documen
 });
 test('private entry pages and tool queries cannot become indexed app copies',async()=>{
   const worker=(await import('../cloudflare/frontdoor.mjs')).default;
-  for(const route of ['/?pantalla=cuenta','/mi-espacio','/materias.html']){
+  for(const route of ['/?pantalla=cuenta','/?materias=1&unir=1','/mi-espacio','/materias.html']){
     const response=await worker.fetch(new Request('https://estudiemos.ar'+route),{ASSETS:{fetch:()=>new Response('app',{headers:{'Content-Type':'text/html'}})}});
     assert.equal(response.headers.get('x-robots-tag'),'noindex, follow');assert.match(response.headers.get('cache-control'),/no-transform/);
   }

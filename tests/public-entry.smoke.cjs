@@ -29,6 +29,7 @@ const {createPreview}=require('./helpers/workspace-preview.cjs');
           await page.locator('.home-public-tools a[href*="pomodoro"]').click();
           await page.waitForFunction(()=>document.documentElement.dataset.homeRuntime==='ready');
           await page.locator('.pomodoro-menu[aria-hidden="false"]').waitFor();
+          assert.ok(!requests.some(url=>url.includes('drive=config')),'a guest cannot have a Drive connection to check');
           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
           await page.keyboard.press('Escape');
           if(width===390){

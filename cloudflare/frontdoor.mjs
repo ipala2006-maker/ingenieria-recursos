@@ -75,7 +75,7 @@ export default {
           if (key === 'Content-Security-Policy') headers.set(key, withCmp(value));
           else if (!headers.has(key)) headers.set(key, value);
         }
-        if (url.searchParams.has('pantalla') || /^\/mi-espacio(?:\.html|\/)?$/.test(url.pathname) || /^\/materias(?:\.html|\/)?$/.test(url.pathname)) headers.set('X-Robots-Tag', 'noindex, follow');
+        if (['pantalla', 'materia', 'materias', 'clase', 'unir', 'unirme', 'tutorial'].some(key => url.searchParams.has(key)) || /^\/(?:mi-espacio|materias)(?:\.html|\/)?$/.test(url.pathname)) headers.set('X-Robots-Tag', 'noindex, follow');
       }
       const cache = headers.get('Cache-Control') || 'public, max-age=0, must-revalidate';
       if (!/\bno-transform\b/.test(cache)) headers.set('Cache-Control', cache + ', no-transform');
