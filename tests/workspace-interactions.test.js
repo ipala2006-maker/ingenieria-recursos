@@ -20,10 +20,10 @@ test('reference display/body typography stays local and preserves Estudiemos bra
   assert.ok(read('assets/fonts/Gabarito-OFL.txt').includes('SIL OPEN FONT LICENSE'));
   assert.ok(fs.statSync(path.join(__dirname,'../assets/fonts/gabarito-latin.woff2')).size<40000);
 });
-test('compact defaults preserve explicit navigation preferences and use the same geometry at boot',()=>{
+test('desktop reserves the expanded rail even with a stale compact preference',()=>{
   const theme=read('scripts/theme-init.js'),chrome=read('styles/workspace-chrome.css'),boot=read('scripts/home-boot.js');
-  assert.match(theme,/=== 'expanded' \? 'expanded' : 'collapsed'/);
-  assert.match(chrome,/--workspace-rail-width:68px/);assert.match(boot,/Math\.min\(1400,innerWidth-rail/);
+  assert.doesNotMatch(theme,/estudiemos_workspace_navigation_v1/);
+  assert.match(chrome,/--workspace-rail-width:232px/);assert.match(boot,/Math\.min\(1400,innerWidth-rail/);
   assert.match(chrome,/font-family:var\(--font-ui\); font-size:14\.5px/);
 });
 test('home tool frames stay separate from the canvas without discarding layout editing affordances',()=>{

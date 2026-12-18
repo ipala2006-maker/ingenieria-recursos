@@ -17,7 +17,7 @@
       return;
     }
     const framed=root.classList.contains('workspace-frame'),compact=matchMedia('(max-width:900px), (hover:none) and (pointer:coarse)').matches;
-    const rail=framed&&!compact?(root.dataset.workspaceNavigation==='collapsed'?68:232):0;
+    const rail=framed&&!compact?parseFloat(getComputedStyle(root).getPropertyValue('--workspace-rail-width'))||232:0;
     const caption=framed&&root.classList.contains('has-window-controls-overlay')?(parseFloat(getComputedStyle(root).getPropertyValue('--workspace-caption-height'))||32):0;
     const headerOffset=framed?92:54;
     const bottom=framed&&compact?(parseFloat(getComputedStyle(body).paddingBottom)||88):0;

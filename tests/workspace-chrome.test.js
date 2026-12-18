@@ -7,17 +7,17 @@ test('workspace navigation reuses real controls without account/network or timer
   assert.match(source,/key === 'account' \? accountSlot : sections\.get\(section\)/);
   assert.match(source,/inertBefore\.get\(main\)/);
 });
-test('navigation respects release gates, reduced motion and its own local preference',()=>{
+test('navigation respects release gates and reduced motion without a collapse switch',()=>{
   const css=read('styles/workspace-chrome.css'),source=read('scripts/workspace-chrome.js');
   assert.match(css,/\[data-nav-label\]\[data-release-unavailable\]/);
   assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/flex-wrap:nowrap/);
-  assert.match(css,/backdrop-filter:none/);assert.match(source,/estudiemos_workspace_navigation_v1/);
+  assert.match(css,/backdrop-filter:none/);assert.doesNotMatch(source,/workspace-nav-pin|estudiemos_workspace_navigation_v1/);
   assert.doesNotMatch(source,/bandeja_agenda|drive_connections|estudiemos_home_layout_local/);
 });
 test('native widgets remain separate and initial home geometry reserves the sidebar',()=>{
   const source=read('scripts/theme-init.js'),boot=read('scripts/home-boot.js');
   assert.match(source,/widget\(\?:/);assert.match(source,/workspaceFrameMetrics/);
-  assert.match(boot,/innerWidth-rail-\(compact\?24:64\)/);assert.match(boot,/workspaceNavigation==='collapsed'\?68:232/);
+  assert.match(boot,/innerWidth-rail-\(compact\?24:64\)/);assert.match(boot,/getPropertyValue\('--workspace-rail-width'\)/);
   assert.match(source,/loadWorkspaceChrome\(\);\s*applyTheme\(readTheme\(\), false\);/);
 });
 test('a missing design asset falls back instead of leaving a half-mounted navigation',()=>{
@@ -42,7 +42,7 @@ test('mobile navigation exposes real labeled controls, safe insets and optional 
   assert.match(source,/observer\.observe\(dock, observe\)/);assert.match(source,/visualViewport\?\.addEventListener\('resize'/);
   assert.doesNotMatch(source,/addEventListener\(['"]touch|\.click\(\)/);
   assert.match(css,/workspace-mobile-dock[^]*?grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
-  assert.match(css,/workspace-nav-label\) \{ opacity:1!important; translate:none!important/);
+  assert.match(css,/\.workspace-rail \.workspace-nav-label \{ display:block!important; opacity:1!important; visibility:visible!important/);
   assert.match(css,/workspace-keyboard-open .workspace-mobile-dock/);
   for(const code of [source,theme,boot,css])assert.ok(code.includes('(hover:none) and (pointer:coarse)'));
   assert.match(theme,/--workspace-dock-space:calc\(88px/);

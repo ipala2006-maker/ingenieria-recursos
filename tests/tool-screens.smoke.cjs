@@ -16,7 +16,7 @@ const path=require('node:path');
       await context.addInitScript(theme=>{
         localStorage.setItem('estudiemos_theme',theme);
         localStorage.setItem('estudiemos_onboarding_v1','{"status":"completed"}');
-        localStorage.setItem('estudiemos_workspace_navigation_v1','expanded');
+        localStorage.setItem('estudiemos_workspace_navigation_v1','collapsed');
       },theme);
       await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
       const page=await context.newPage(),errors=[],writes=[];
@@ -40,6 +40,11 @@ const path=require('node:path');
         assert.equal(await surface.count(),1,'one tool screen, not a stack of overlays');
         assert.equal(await surface.evaluate(node=>node.matches(':modal')),false,'main tools do not trap the navigation in the modal top layer');
         const box=await surface.boundingBox();
+        if(width>900){
+          const rail=await page.locator('.workspace-rail').boundingBox();
+          assert.equal(box.x,rail.x+rail.width,'tool starts after navigation');
+          assert.equal(box.x+box.width,width,'tool uses the remaining viewport');
+        }
         assert.ok(box.x>=-1&&box.y>=-1&&box.x+box.width<=width+1&&box.y+box.height<=height+1,JSON.stringify({box,style:await surface.evaluate(node=>{const s=getComputedStyle(node);return {class:node.className,inset:s.inset,transform:s.transform,translate:s.translate,transition:s.transition,viewport:[innerWidth,innerHeight]};})}));
         assert.equal(await page.locator('main').first().evaluate(node=>getComputedStyle(node).visibility),'hidden');
         assert.equal(await surface.evaluate(node=>node.inert),false);
@@ -63,6 +68,12 @@ const path=require('node:path');
       await note.locator('[name=title]').fill('Conservar mi borrador al cambiar de pantalla');
       await page.screenshot({path:path.join('tmp/tool-screens',prefix+'-note.png')});
       await action('[data-pomodoro-open]');await screen('pomodoro');
+      if(width<=900){
+        await page.locator('[data-workspace-menu-toggle]').click();
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('[data-workspace-menu-toggle]').getAttribute('aria-expanded'),'false');
+        await screen('pomodoro');
+      }
       const dial=page.locator('.workspace-tool-screen .pomodoro-timer'),bounds=await dial.boundingBox();
       assert.ok(bounds.width>=(width>=800?235:175)&&Math.abs(bounds.height-bounds.width)<2,JSON.stringify(bounds));
       const settings=page.locator('[data-pomodoro-config-toggle]');await settings.click();
@@ -119,11 +130,17 @@ const path=require('node:path');
       if(width===1440){
         await page.goto(base);
         await page.waitForFunction(()=>window.EstudiemosWorkspaceNav&&window.EstudiemosScreens&&document.querySelector('[data-quick-panel=note]'));
-        await page.locator('.workspace-nav-pin').click();
+        assert.equal(await page.locator('.workspace-nav-pin').count(),0);
         await page.locator('.topbar [data-quick-note-open]').click();await screen('note');
         await action('[data-nav-key=home]');
         await page.waitForFunction(()=>!document.documentElement.classList.contains('workspace-screen-active'));
-        assert.equal(await page.locator('html').evaluate(node=>node.dataset.workspaceNavigation),'collapsed','selecting a tool does not rewrite the sidebar preference');
+        assert.equal((await page.locator('.workspace-rail').boundingBox()).width,232);
+        await page.locator('.topbar [data-classes-open]').press('Enter');await screen('classes');
+        const title=page.locator('[data-screen-bar] > span');
+        await title.focus();
+        assert.equal(await title.evaluate(node=>getComputedStyle(node).outlineStyle),'none');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(()=>document.activeElement.matches(':focus-visible')&&getComputedStyle(document.activeElement).outlineStyle!=='none'),true);
         for(const [value,key] of [['catedras','classes'],['cuenta','account'],['calendario','calendar'],['dia','day'],['herramientas','tools'],['amigos','friends'],['progreso','progress'],['pomodoro','pomodoro']]){
           await page.goto(base+'/?pantalla='+value);await screen(key);
           if(['day','tools'].includes(key))await page.locator('[data-screen-back]').click();else await action('[data-nav-key=home]');

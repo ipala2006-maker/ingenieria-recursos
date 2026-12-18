@@ -1,7 +1,6 @@
 (function () {
   const source = document.currentScript;
   const root = new URL('../', source.src);
-  const KEY = 'estudiemos_workspace_navigation_v1';
   function initialize() {
     if (document.documentElement.dataset.workspaceChromeUnavailable === 'true') return;
     const sheet = document.querySelector('link[rel="stylesheet"][href*="styles/workspace-chrome.css"]');
@@ -57,17 +56,11 @@
     toggle.dataset.workspaceMenuToggle = '';
     toggle.setAttribute('aria-controls', nav.id);
     toggle.append(image('panel-left'));
-    nav.before(toggle);
     const backdrop = document.createElement('button');
     backdrop.type = 'button'; backdrop.className = 'workspace-menu-backdrop';
     backdrop.setAttribute('aria-label', 'Cerrar herramientas');
     backdrop.tabIndex = -1; backdrop.hidden = true;
     header.after(backdrop);
-    const pin = document.createElement('button');
-    pin.type = 'button'; pin.className = 'workspace-nav-pin';
-    pin.append(image('pin'));
-    const pinLabel = document.createElement('span'); pinLabel.textContent = 'Mantener abierto'; pin.append(pinLabel);
-    header.append(pin);
     const accountSlot = document.createElement('div'); accountSlot.className = 'workspace-nav-account';
     header.append(accountSlot);
     const dock = document.createElement('nav'); dock.className = 'workspace-mobile-dock';
@@ -137,7 +130,7 @@
         if (accountSlot.parentElement !== nav) nav.insertBefore(accountSlot, moreTitle.nextSibling);
       } else {
         for (const node of [...dock.children].reverse()) {
-          if (node === toggle) { nav.before(toggle); continue; }
+          if (node === toggle) { toggle.remove(); continue; }
           if (node.hasAttribute('data-dock-fallback')) { node.remove(); continue; }
           const origin = dockOrigins.get(node);
           if (origin?.parent.isConnected) origin.parent.insertBefore(node, origin.next?.parentNode === origin.parent ? origin.next : null);
@@ -210,13 +203,10 @@
       nav.inert = mobile.matches && !open && !preview;
       accountSlot.inert = nav.inert;
       lock(mobile.matches && open && !preview);
-      const pinned = html.dataset.workspaceNavigation !== 'collapsed';
-      toggle.setAttribute('aria-expanded', String(mobile.matches ? open : pinned));
-      const label = mobile.matches ? open ? 'Cerrar herramientas' : 'Abrir herramientas' : pinned ? 'Contraer herramientas' : 'Expandir herramientas';
+      toggle.setAttribute('aria-expanded', String(open));
+      const label = open ? 'Cerrar herramientas' : 'Abrir herramientas';
       toggle.setAttribute('aria-label', label); toggle.title = label;
       if (toggle.hasAttribute('data-nav-active') !== (mobile.matches && open)) toggle.toggleAttribute('data-nav-active', mobile.matches && open);
-      pin.setAttribute('aria-pressed', String(pinned));
-      pin.title = pinned ? 'Contraer herramientas' : 'Mantener herramientas abiertas';
     }
     function setOpen(value, restoreFocus = false) {
       const next=Boolean(value),entering=next&&!open;
@@ -224,31 +214,23 @@
       if(entering)nav.scrollTop=0;
       if (restoreFocus) toggle.focus({preventScroll:true});
     }
-    function setPinned() {
-      const value = html.dataset.workspaceNavigation === 'collapsed' ? 'expanded' : 'collapsed';
-      html.dataset.workspaceNavigation = value;
-      try { localStorage.setItem(KEY, value); } catch (_) {}
-      render();
-    }
-    toggle.addEventListener('click', () => mobile.matches ? setOpen(!open) : setPinned());
-    pin.addEventListener('click', setPinned);
+    toggle.addEventListener('click', () => setOpen(!open));
     backdrop.addEventListener('click', () => setOpen(false, true));
-    header.addEventListener('pointerleave', () => header.removeAttribute('data-workspace-dismissed'));
-    header.addEventListener('focusin', () => header.removeAttribute('data-workspace-dismissed'));
     header.addEventListener('click', event => {
       if (!mobile.matches || !open || !event.target.closest('[data-nav-label],.brand')) return;
       if (event.target.closest('[data-theme-toggle]')) return;
       setOpen(false);
     }, true);
-    document.addEventListener('keydown', event => {
-      if (!mobile.matches || !open) return;
+    // Consume Escape before the underlying tool's document handlers can close it too.
+    window.addEventListener('keydown', event => {
+      if (!mobile.matches || !open || document.querySelector('dialog:modal')) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false, true); return; }
       if (event.key !== 'Tab') return;
       const controls = [...header.querySelectorAll('a[href],button:not([disabled]),input')].filter(node => !node.inert && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden');
       const first = controls[0], last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    });
+    }, true);
     document.addEventListener('close', () => {
       if (!mobile.matches || open) return;
       queueMicrotask(() => { if (document.activeElement === document.body) toggle.focus({preventScroll:true}); });
@@ -276,10 +258,7 @@
     collect(); render();
     window.EstudiemosWorkspaceNav = Object.freeze({
       preview(target) { const next = Boolean(target && (mobile.matches ? nav.contains(target) : header.contains(target))); if (preview === next) return; preview = next; render(); },
-      close() {
-        setOpen(false);
-        if (!mobile.matches && html.dataset.workspaceNavigation === 'collapsed') header.dataset.workspaceDismissed = 'true';
-      }
+      close() { setOpen(false); }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('readystatechange', function ready() {
