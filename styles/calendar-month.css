@@ -14,10 +14,10 @@ html .workspace-home .dashboard-calendar[data-view="month"] .dashboard-calendar_
   flex: 1;
   min-height: 0;
   margin: 0;
-  gap: 0;
+  gap: 3px;
   grid-auto-rows: unset;
   grid-template-rows: repeat(var(--calendar-weeks, 6), minmax(20px, 1fr));
-  border-top: 1px solid var(--border, var(--line));
+  border-top: 0;
   align-content: stretch;
 }
 html .workspace-home .dashboard-calendar[data-view="month"] .dashboard-calendar__day {
@@ -29,10 +29,9 @@ html .workspace-home .dashboard-calendar[data-view="month"] .dashboard-calendar_
   justify-content: flex-start;
   gap: 2px;
   padding: 4px;
-  border-radius: 0;
-  border-bottom: 1px solid var(--border, var(--line));
-  border-right: 1px solid color-mix(in srgb, var(--border, var(--line)) 65%, transparent);
-  background: transparent;
+  border-radius: 10px;
+  border: 0;
+  background: var(--home-control);
   color: var(--text);
   box-shadow: none;
   overflow: hidden;
@@ -142,8 +141,8 @@ html .workspace-home .dashboard-calendar[data-view="week"] .dashboard-calendar__
 html .workspace-home .dashboard-calendar[data-view="week"] .dashboard-calendar__day {
   grid-template-columns: 42px minmax(0, 1fr) auto;
   min-height: 44px; height: auto; padding: 6px; gap: 10px;
-  border: 0; border-bottom: 1px solid var(--border); border-radius: 4px;
-  background: transparent; color: var(--text); box-shadow: none; text-align: left;
+  border: 0; border-radius: 12px;
+  background: var(--home-control); color: var(--text); box-shadow: none; text-align: left;
 }
 html .workspace-home .dashboard-calendar[data-view="week"] .dashboard-calendar__day.is-selected { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 html .workspace-home .dashboard-calendar[data-view="week"] .dashboard-calendar__day.is-today::before {

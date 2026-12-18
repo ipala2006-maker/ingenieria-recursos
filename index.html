@@ -53,7 +53,7 @@
     <link rel="stylesheet" href="./styles/home-boot.css?v=20261027-stable-start" />
     <noscript>
       <style>
-        .workspace-home :is([data-public-tool]:not([data-public-tool="install"]), .study-home__head-actions, .home-start-secondary, .home-first-note, .home-public-tools, [data-cmp-preferences]) { display:none !important; }
+        .workspace-home :is([data-public-tool]:not([data-public-tool="install"]), [data-onboarding-replay], .study-home__head-actions, .home-start-secondary, .home-first-note, .home-public-tools, [data-cmp-preferences]) { display:none !important; }
       </style>
     </noscript>
     <script src="./shared/home-layout-storage.js?v=20261027-light"></script>
@@ -96,7 +96,7 @@
       <div class="home-panels" id="home-panel-overview" data-stacked>
       <section class="study-home" aria-labelledby="studyHomeTitle" data-study-home>
         <header class="study-home__head">
-          <div><div class="study-home__meta"><p class="workspace-eyebrow" data-home-date>Estudiemos · Organizador universitario</p><a href="/planificador">Planificador</a></div><h1 id="studyHomeTitle">Tu día, en orden.</h1></div>
+          <div><div class="study-home__meta"><p class="workspace-eyebrow" data-home-date>Estudiemos · Organizador universitario</p><a href="/?tutorial=1" data-onboarding-replay>Tutorial</a><a href="/planificador">Planificador</a></div><h1 id="studyHomeTitle">Tu día, en orden.</h1></div>
           <div class="study-home__head-actions">
             <span class="study-home__presence" data-home-presence>Hoy, a tu ritmo</span>
             <button class="study-home__customize" type="button" data-home-customize aria-label="Personalizar pantalla de inicio" title="Personalizar inicio">
@@ -106,13 +106,15 @@
         </header>
         <section class="home-empty home-first-start" data-home-empty aria-label="Empezá tu cursada">
           <h2>¿Cómo querés empezar?</h2>
-          <p>Probá el Planificador sin registrarte: sumá las horas de cursada y detectá qué materias se superponen antes de pasar el horario a tu Agenda.</p>
+          <p>Armá tu semana y detectá cruces antes de pasarla a tu Agenda.</p>
           <div class="home-empty__actions">
-            <a href="/planificador" class="home-start-primary"><img src="./assets/icons/calendar-days.svg" width="18" height="18" alt="">Armá tu horario</a>
+            <a href="/?pantalla=anotar" class="home-first-note home-start-primary"><img src="./assets/icons/plus.svg" width="18" height="18" alt="">Crear una tarea</a>
             <a href="?materias=1&amp;unir=1" data-home-join-code class="home-start-secondary"><img src="./assets/icons/graduation-cap.svg" width="18" height="18" alt="">Tengo un código</a>
           </div>
-          <a href="/?pantalla=anotar" class="home-first-note">Crear una tarea</a>
-          <a href="/?tutorial=1" class="home-first-note" data-onboarding-replay>Tutorial</a>
+          <nav class="home-guides" aria-label="Primeros pasos">
+            <a href="/?tutorial=1" class="home-first-note" data-onboarding-replay>Tutorial</a>
+            <a href="/planificador"><img src="./assets/icons/calendar-days.svg" width="16" height="16" alt="">Planificador</a>
+          </nav>
           <nav class="home-public-tools" aria-label="Herramientas para tu cursada">
             <a href="/?pantalla=calendario"><img src="./assets/icons/calendar-days.svg" width="20" height="20" alt=""><span>Agenda<small>Tareas y fechas</small></span></a>
             <a href="/?pantalla=pomodoro"><img src="./assets/icons/timer.svg" width="20" height="20" alt=""><span>Pomodoro<small>Tiempo de estudio</small></span></a>

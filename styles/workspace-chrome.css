@@ -436,7 +436,7 @@ html.workspace-ui.workspace-frame input[type=checkbox][role=switch]:checked { ba
 html.workspace-ui.workspace-frame input[type=checkbox][role=switch]:checked::after { transform:translateX(16px); background:#fff; }
 html.workspace-ui.workspace-frame input[type=checkbox][role=switch]:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 
-html.workspace-ui.workspace-frame :is(.dashboard-calendar__event,.dashboard-calendar__month-event,.calendar-activity,.dashboard-agenda__item,.agenda-item,.classroom-items > .classroom-row,.classroom-sidebar .classroom-course,.classroom-role-options > button,.workspace-item) {
+html.workspace-ui.workspace-frame :is(.dashboard-calendar__event,.dashboard-calendar__month-event,.calendar-activity,.dashboard-agenda__item,.agenda-item,.workspace-item) {
   --component-color:var(--timetable-color,var(--class-color,var(--event-color,var(--ui-blue))));
   background:linear-gradient(165deg,color-mix(in srgb,var(--component-color) 16%,var(--bg)),color-mix(in srgb,var(--component-color) 5%,var(--bg)));
   border:1px solid color-mix(in srgb,var(--component-color) 36%,transparent); border-radius:8px;
@@ -455,7 +455,15 @@ html.workspace-ui.workspace-frame [data-class-role-choice=teacher] { --component
 html.workspace-ui.workspace-frame [data-class-role-choice=student] { --component-color:var(--ui-teal); }
 html.workspace-ui.workspace-frame .classroom-role-options strong { font-family:var(--font-display); font-weight:900; }
 html.workspace-ui.workspace-frame :is(.drive-actions > button,.friends-row-menu > button,.classroom-settings-actions > button,.workspace-breadcrumbs button) { border-radius:8px; border-color:transparent; font-weight:700; }
-html.workspace-ui.workspace-frame .classroom-sidebar .classroom-course[aria-current=page] { background:linear-gradient(165deg,color-mix(in srgb,var(--class-color) 27%,var(--bg)),color-mix(in srgb,var(--class-color) 11%,var(--bg))); border:1px solid var(--class-color); box-shadow:var(--ui-inset),0 10px 24px -17px var(--class-color); }
+html.workspace-ui.workspace-frame :is(.classroom-items > .classroom-row,.classroom-sidebar .classroom-course,.classroom-role-options > button) {
+  border:1px solid var(--home-tool-edge); border-radius:var(--home-field);
+  background:var(--home-tool-surface); box-shadow:none;
+}
+html.workspace-ui.workspace-frame :is(.classroom-sidebar .classroom-course,.classroom-role-options > button):hover { background:var(--ui-control-hover); }
+html.workspace-ui.workspace-frame .classroom-sidebar .classroom-course[aria-current=page] {
+  background:color-mix(in srgb,var(--class-color) 9%,var(--home-tool-surface));
+  border-color:color-mix(in srgb,var(--class-color) 28%,var(--home-tool-edge));
+}
 html.workspace-ui.workspace-frame :is(.dashboard-calendar__event,.dashboard-calendar__month-event,.calendar-activity,.agenda-item).is-done:not(.is-colored),
 html.workspace-ui.workspace-frame .dashboard-agenda__item:not(.is-colored):has(input:checked) {
   --text:#04200e; --muted:#0a2b15; --muted-2:#0a2b15; --component-color:#22c55e;
@@ -505,7 +513,7 @@ html.workspace-ui.workspace-frame .workspace-rail .brand__mark img { box-shadow:
 @media (hover:hover) and (pointer:fine) {
   html.workspace-ui.workspace-frame :is(.workspace-btn,.home-start-secondary,[data-home-connect-drive],.home-suggestions button,.classroom-actions > button,.account-group button,.drive-dialog footer button):hover:not(:disabled) { background-color:var(--ui-control-hover); border-color:var(--ui-control-border); }
   html.workspace-ui.workspace-frame :is(.study-start,.home-start-primary,.workspace-btn--primary,.classroom-primary,.friends-primary,.account-primary,.quick-panel__submit,.study-session__done,.drive-connect,.classroom-dialog button[type=submit],.friends-dialog button[type=submit]):hover:not(:disabled) { background:var(--workspace-active); color:var(--workspace-active-ink); border-color:transparent; }
-  html.workspace-ui.workspace-frame :is(.workspace-item,.classroom-course,.classroom-role-options > button,.classroom-items > .classroom-row,.calendar-activity,.dashboard-agenda__item):hover { border-color:var(--component-color); box-shadow:var(--ui-inset),0 14px 36px -12px color-mix(in srgb,var(--component-color) 75%,transparent); }
+  html.workspace-ui.workspace-frame :is(.workspace-item,.calendar-activity,.dashboard-agenda__item):hover { border-color:var(--component-color); box-shadow:var(--ui-inset); }
   html.workspace-ui.workspace-frame .friends-row:hover { background:var(--ui-control-bg); border-radius:8px; }
   html.workspace-ui.workspace-frame :is(.study-icon,.workspace-tool-icon,.classroom-icon,.friends-icon,.calendar-expand,.dashboard-widget__action,.workspace-item__menu,.inbox-alarm-button,.note-color-trigger):hover { background:var(--ui-control-hover); color:var(--text); }
   html.workspace-ui.workspace-frame .dashboard-calendar__day:hover { outline:1px solid var(--ui-control-border); outline-offset:-1px; }
@@ -514,7 +522,7 @@ html.workspace-ui.workspace-frame .workspace-rail .brand__mark img { box-shadow:
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   html.workspace-ui.workspace-frame :is(.workspace-btn,.home-start-primary,.home-start-secondary,[data-home-connect-drive],.home-suggestions button,.classroom-actions > button,.classroom-primary,.friends-primary,.account-primary,.quick-panel__submit,.study-start,.drive-connect,.study-session__done):hover:not(:disabled) { translate:0 -1px; box-shadow:var(--ui-raised); }
-  html.workspace-ui.workspace-frame :is(.classroom-course,.classroom-role-options > button,.classroom-items > .classroom-row,.calendar-activity,.dashboard-agenda__item):hover { translate:0 -2px; }
+  html.workspace-ui.workspace-frame :is(.calendar-activity,.dashboard-agenda__item):hover { translate:0 -2px; }
   html.workspace-ui.workspace-frame :is(.study-icon,.workspace-tool-icon,.classroom-icon,.friends-icon,.calendar-expand,.dashboard-widget__action):hover { scale:1.06; }
   html.workspace-ui.workspace-frame .note-color-option:hover > span { scale:1.18; }
 }
@@ -806,7 +814,27 @@ html.workspace-ui.workspace-frame .workspace-tool-screen .quick-note-preview:has
 }
 html.workspace-ui.workspace-frame.theme-light .workspace-tool-screen .quick-note-preview:has(~ form [name=noteColor][value=""]:checked) img { filter:brightness(0); }
 html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar {
-  gap:12px; flex-wrap:wrap; padding:0 0 16px;
+  gap:12px; flex-wrap:wrap; padding:0 0 16px; border:0;
+}
+html.workspace-ui .agenda-layout { gap:16px; }
+html.workspace-ui .agenda-layout .agenda-calendar { border:0; background:transparent!important; }
+html.workspace-ui .agenda-calendar :is(.agenda-weekdays,.agenda-weekdays span) { border:0; }
+html.workspace-ui .agenda-calendar :is(.agenda-weekdays,.agenda-calendar__grid) { gap:6px; }
+html.workspace-ui .agenda-calendar .agenda-day {
+  border:0; background:var(--home-tool-surface)!important; border-radius:14px;
+  box-shadow:inset 0 0 0 1px var(--home-tool-edge)!important;
+}
+html.workspace-ui .agenda-calendar .agenda-day.is-outside { background:var(--home-control)!important; color:var(--muted); }
+html.workspace-ui .agenda-calendar .agenda-day:hover { background:var(--home-hover)!important; }
+html.workspace-ui .agenda-calendar .agenda-day.is-selected {
+  background:color-mix(in srgb,var(--ui-blue) 10%,var(--home-surface))!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ui-blue) 45%,transparent)!important;
+}
+html.workspace-ui .agenda-calendar .agenda-day:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+@media(max-width:980px),(pointer:coarse) {
+  html.workspace-ui .agenda-calendar :is(.agenda-weekdays,.agenda-calendar__grid) { gap:3px; }
+  html.workspace-ui .agenda-calendar .agenda-day { border-radius:10px; }
+  html.workspace-ui .agenda-layout { gap:12px; }
 }
 html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar__main { align-items:center; min-width:0; }
 html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar h2 { font:var(--home-section); }

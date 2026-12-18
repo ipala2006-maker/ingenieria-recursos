@@ -31,7 +31,7 @@
       node.alt = ''; node.width = 20; node.height = 20;
       return node;
     };
-    const icons = {home:teacher?'graduation-cap':'house',planner:'calendar-days',calendar:'calendar-days',note:'file-text',space:'folder',pomodoro:'timer',progress:'flame',assistant:'book-open',classes:'graduation-cap',friends:'users-round',account:'user-round',theme:'settings-2',install:'download',androidWidgets:'panel-left',notifications:'bell',resources:'book-open',suggestions:'message-square',about:'book-open'};
+    const icons = {home:teacher?'graduation-cap':'house',calendar:'calendar-days',note:'file-text',space:'folder',pomodoro:'timer',progress:'flame',assistant:'book-open',classes:'graduation-cap',friends:'users-round',account:'user-round',theme:'settings-2',install:'download',androidWidgets:'panel-left',notifications:'bell',resources:'book-open',suggestions:'message-square',about:'book-open'};
     function decorate(node) {
       for (const text of [...node.childNodes]) if (text.nodeType === Node.TEXT_NODE && text.textContent.trim()) text.remove();
       let icon = node.querySelector('.workspace-nav-icon');
@@ -95,7 +95,6 @@
       window.dispatchEvent(new CustomEvent('estudiemos:home-navigate',{detail:{view:'overview'}}));
       const panels = document.querySelector('.home-panels'); panels.scrollTop = 0;
     });
-    if (!teacher && !nav.querySelector('a[href$="/planificador"]')) link('Planificador', 'calendar-days', 'planificador', 'organize', 'planner');
     if (!nav.querySelector('a[href*="about"]')) link('Acerca de Estudiemos', 'book-open', 'about', 'personal', 'about');
     if (html.dataset.homeRuntime === 'welcome' && /Android/i.test(navigator.userAgent)) {
       const widgets = link('Widgets de Android', 'panel-left', './?pantalla=cuenta&widgets=1', 'personal', 'androidWidgets');
@@ -159,7 +158,8 @@
         else if (child.matches('a[href]')) {
           const target = path(child.href);
           if (target === path(root.href)) { child.remove(); continue; }
-          key = target === path('planificador') ? 'planner' : target === path('about') ? 'about' : '';
+          if (target === path('planificador')) { child.remove(); continue; }
+          key = target === path('about') ? 'about' : '';
           label = child.textContent.trim(); section = key === 'about' ? 'personal' : 'organize';
         } else { sections.get('personal').append(child); continue; }
         if (key) for (const previous of header.querySelectorAll('[data-nav-key="' + key + '"]')) if (previous !== child) previous.remove();

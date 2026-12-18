@@ -27,7 +27,8 @@ const server=require('./helpers/workspace-preview.cjs').createPreview({built:pro
       await page.locator('[data-class-create]').first().click();await page.locator('[data-class-role-choice=student]').waitFor();
       const close=page.locator('[data-class-back]');assert.equal(await close.innerText(),'');assert.equal(await close.getAttribute('aria-label'),'Cerrar selección de rol');
       await close.click();await page.locator('.classroom-example').waitFor();await page.keyboard.press('Escape');
-      await welcome.getByText('Armá tu horario').click();
+      assert.equal(await page.locator('.workspace-rail [data-nav-key="planner"]').count(),0);
+      await welcome.locator('.home-guides').getByRole('link',{name:'Planificador'}).click();
       await page.getByRole('button',{name:'Empezar en blanco'}).click();
       await page.locator('[data-planner-add]').click();
       await page.locator('[name=title]').fill('Mecánica · Comisión B');

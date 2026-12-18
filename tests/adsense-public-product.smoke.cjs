@@ -46,6 +46,9 @@ const headers=Object.fromEntries(require('../vercel.json').headers.find(rule=>ru
       assert.equal(await page.locator('[data-planner-hours]').innerText(),'11 h');
       assert.equal(await page.locator('[data-planner-days]').innerText(),'5');
       await page.getByRole('button',{name:'Usar este ejemplo',exact:true}).click();
+      await page.locator('[data-add-day="3"]').click();
+      assert.deepEqual(await page.locator('input[name="day"]:checked').evaluateAll(nodes=>nodes.map(node=>node.value)),['3']);
+      await page.keyboard.press('Escape');
       await page.getByRole('button',{name:'Agregar horario',exact:true}).click();
       await page.getByRole('textbox',{name:'Actividad',exact:true}).fill('Comisión alternativa');
       await page.locator('input[name="day"][value="1"]').uncheck();
@@ -54,6 +57,7 @@ const headers=Object.fromEntries(require('../vercel.json').headers.find(rule=>ru
       await page.getByRole('button',{name:'Guardar horario',exact:true}).click();
       assert.equal(await page.locator('[data-planner-hours]').innerText(),'11 h','overlap is not added twice');
       assert.equal(await page.locator('[data-planner-overlap]').innerText(),'1 h');
+      assert.equal(await page.locator('[data-planner-conflicts]').isVisible(),true);
       assert.match(await page.locator('[data-planner-conflicts]').innerText(),/Física I y Comisión alternativa/);
       await page.locator('[data-planner-from]').fill('2027-03-03');await page.locator('[data-planner-until]').fill('2027-03-02');
       let downloads=0;page.on('download',()=>downloads++);

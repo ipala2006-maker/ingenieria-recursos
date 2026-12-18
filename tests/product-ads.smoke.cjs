@@ -109,7 +109,7 @@ async function firstVisit(browser,width,name){
     await welcome.waitFor({state:'visible'});
     assert.equal(await page.locator('dialog[open]').count(),0,'Trying the tools must not require dismissing setup dialogs');
     assert.equal(await page.evaluate(()=>EstudiemosOnboarding.pending()),false);
-    assert.equal(await welcome.getByRole('link',{name:'Armá tu horario'}).getAttribute('href'),'/planificador');
+    assert.equal(await welcome.getByRole('link',{name:'Planificador'}).getAttribute('href'),'/planificador');
     await welcome.getByRole('link',{name:'Tutorial',exact:true}).click();
     const tour=page.locator('.onboarding-layer');
     await tour.waitFor({state:'visible'});

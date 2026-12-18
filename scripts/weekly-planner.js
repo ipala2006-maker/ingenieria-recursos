@@ -6,6 +6,7 @@
   const error=q('[data-planner-error]'), status=q('[data-planner-status]');
   const fromControl=q('[data-planner-from]'),untilControl=q('[data-planner-until]');
   const periodError=q('[data-planner-period-error]')||status;
+  document.querySelectorAll('.planner-more').forEach(section=>{section.open=false;});
   let draft=null, editing='', example=true;
   const periodKey=key+'_period';
   const first=views.week(new Date())[0];
@@ -36,12 +37,23 @@
     q('[data-planner-start]').textContent=draft?'Volver a mi semana':'Usar este ejemplo';
     q('[data-planner-blank]').hidden=!example||draft!==null;
     q('[data-planner-example]').hidden=example;
-    q('[data-planner-export]').hidden=example||!items.length;
-    if(q('[data-planner-agenda]'))q('[data-planner-agenda]').hidden=example||!items.length;
-    status.textContent=message||(example?'Ejemplo ficticio de una cursada de ingeniería.':'Tu horario se guarda en este navegador.');
+    const hasSchedule=!example&&items.length>0;
+    q('[data-planner-export]').hidden=!hasSchedule;
+    const dates=q('[data-planner-period]');
+    if(dates)dates.hidden=!hasSchedule;
+    if(q('[data-planner-agenda]'))q('[data-planner-agenda]').hidden=!hasSchedule;
+    status.textContent=message||(example?'Ejemplo sin guardar.':items.length?'Guardado en este navegador.':'Elegí un día para agregar tu primer horario.');
     grid.replaceChildren(...views.days.map(day=>{
       const cell=element('section'), list=element('ul');
-      cell.append(element('h2',views.names[day]));
+      const heading=element('h2',views.names[day]);
+      if(!example){
+        const add=element('button','+','planner-day-add');
+        add.type='button';add.dataset.addDay=String(day);
+        add.title='Agregar horario · '+views.names[day];
+        add.setAttribute('aria-label',add.title);
+        heading.append(add);
+      }
+      cell.append(heading);
       for(const item of rules.forDay(items,day)){
         const entry=element('li');
         const block=element(example?'div':'button','','study-event tone-'+item.color);
@@ -71,6 +83,8 @@
         return line;
       }));
       const conflicts=q('[data-planner-conflicts]');
+      const warning=q('[data-planner-warning]');
+      if(warning)warning.hidden=!result.conflicts.length;
       conflicts.replaceChildren(...result.conflicts.slice(0,8).map(row=>element('li',views.names[row.day]+' '+row.start+'–'+row.end+': '+row.titles.join(' y '))));
       q('[data-planner-conflict-label]').textContent=result.conflicts.length?'Revisá '+result.conflicts.length+' '+(result.conflicts.length===1?'cruce de horarios':'cruces de horarios')+(result.conflicts.length>8?'. Se muestran los primeros ocho.':'.'):(items.length?'No hay superposiciones en esta semana.':'Agregá horarios para calcular tu semana.');
     }
@@ -153,6 +167,8 @@
   });
   q('[data-planner-print]')?.addEventListener('click',()=>window.print());
   grid.addEventListener('click',event=>{
+    const add=event.target.closest('[data-add-day]');
+    if(add)return open(null,Number(add.dataset.addDay));
     const entry=event.target.closest('[data-planner-item]');
     const item=entry&&draft?.find(row=>row.id===entry.dataset.plannerItem);
     if(item)open(item,Number(entry.dataset.day));
@@ -160,9 +176,7 @@
   q('[data-planner-add]').hidden=false;
   q('[data-planner-course]').hidden=false;
   q('[data-planner-tools]').hidden=false;
-  for(const selector of ['[data-planner-period]','[data-planner-print]']){
-    const control=q(selector);
-    if(control)control.hidden=selector==='[data-planner-print]'&&(typeof window.print!=='function'||!!window.EstudiemosAndroid);
-  }
+  const print=q('[data-planner-print]');
+  if(print)print.hidden=typeof window.print!=='function'||!!window.EstudiemosAndroid;
   render();
 })();
