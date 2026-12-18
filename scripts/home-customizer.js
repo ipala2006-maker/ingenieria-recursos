@@ -198,6 +198,10 @@
     return true;
   }
   function openManager(){form();if(!window.EstudiemosScreens?.open(dialog,'tools',()=>dialog.close())&&!dialog.open)dialog.showModal();}
+  // The screen controller can restore the existing view as soon as the manager is exposed.
+  document.addEventListener('click',event=>{
+    if(event.target.closest('[data-home-tools-open]'))openManager();
+  });
   window.EstudiemosHomeCustomizer=Object.freeze({open:openManager,show(key){const shown=setVisible(key,true);if(!shown)openManager();return shown;}});
   list.addEventListener('input',e=>{
     if(e.target.dataset.box)return;

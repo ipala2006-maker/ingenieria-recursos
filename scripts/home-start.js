@@ -49,7 +49,6 @@
     }
   }
   document.addEventListener('click',event=>{
-    if (event.target.closest('[data-home-tools-open]')) window.EstudiemosHomeCustomizer?.open();
     const add=event.target.closest('[data-home-add-tool]');
     if (add && window.EstudiemosHomeCustomizer?.show(add.dataset.homeAddTool)) {
       window.dispatchEvent(new CustomEvent('estudiemos:home-navigate',{detail:{view:'overview'}}));

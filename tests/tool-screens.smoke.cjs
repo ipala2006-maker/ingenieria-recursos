@@ -93,7 +93,8 @@ const path=require('node:path');
       await action('[data-account-open]');const account=await screen('account');
       await page.screenshot({path:path.join('tmp/tool-screens',prefix+'-account.png')});
       await page.reload();await screen('account');
-      await page.locator('.account-panel h2').waitFor({state:'visible'});
+      await page.locator('.account-panel #accountTitle').waitFor({state:'visible'});
+      await page.locator('.account-panel #accountDeviceHeading').waitFor({state:'visible'});
       await page.goBack();await screen('calendar');
       await action('[data-quick-note-open]');await screen('note');
       if(width<=900){

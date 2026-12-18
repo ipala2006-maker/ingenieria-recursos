@@ -3,13 +3,13 @@ html.workspace-ui {
   --font-display:"Gabarito","Plus Jakarta Sans",sans-serif;
   --workspace-sidebar:#0a0a0a;
   --workspace-hover:#ffffff0e;
-  --workspace-active:#fff;
-  --workspace-active-ink:#0b0f1a;
+  --workspace-active:var(--home-active,#fff);
+  --workspace-active-ink:var(--home-active-ink,#0b0f1a);
   --workspace-ease:cubic-bezier(.22,1,.36,1);
   --workspace-rail-width:232px;
   --workspace-caption-height:0px;
   --home-tool-radius:22px;
-  --home-tool-surface:#121416;
+  --home-tool-surface:var(--home-surface,#121416);
   --home-tool-edge:#ffffff14;
   --radius:8px;
   --radius-sm:6px;
@@ -45,9 +45,9 @@ html.workspace-ui.theme-light {
   --ring:0 0 0 3px #315da830!important;
   --workspace-sidebar:#fff;
   --workspace-hover:#edf0f4;
-  --workspace-active:#1b222d;
-  --workspace-active-ink:#fff;
-  --home-tool-surface:#fff;
+  --workspace-active:var(--home-active,#1b222d);
+  --workspace-active-ink:var(--home-active-ink,#fff);
+  --home-tool-surface:var(--home-surface,#fff);
   --home-tool-edge:#19202b1a;
   --accent-contrast:#fff;
 }
@@ -55,7 +55,7 @@ html.workspace-ui body,
 html.workspace-ui.theme-dark body,
 html.workspace-ui.theme-light body.workspace-home { background:var(--bg)!important; color:var(--text); }
 html.workspace-ui body { font-family:var(--font); }
-html.workspace-ui :is(.workspace-rail,.classroom-dialog,.friends-dialog,.account-panel,.quick-panel,.workspace-section,.pomodoro-menu__panel,.streak-menu__panel) { --font:var(--font-ui); font-family:var(--font-ui); }
+html.workspace-ui :is(.workspace-rail,.workspace-section) { --font:var(--font-ui); font-family:var(--font-ui); }
 html.workspace-ui :is(button,a,input,select,textarea,summary) { -webkit-tap-highlight-color:transparent; }
 html.workspace-ui :is(button,a,summary) { touch-action:manipulation; }
 html.workspace-ui :is(h1,h2,h3) { font-family:var(--font-display); letter-spacing:0; }
@@ -377,7 +377,7 @@ html.workspace-ui.workspace-frame {
   --ui-inset:inset 0 1px 0 #ffffff12;
   --ui-elevation:var(--ui-inset),0 14px 32px -22px #000b;
   --ui-raised:var(--ui-inset),0 24px 60px -24px #000b;
-  --ui-control-bg:#ffffff0e; --ui-control-hover:#ffffff1a;
+  --ui-control-bg:var(--home-control,#ffffff0e); --ui-control-hover:var(--home-hover,#ffffff1a);
   --ui-control-border:#ffffff1a;
   --ui-panel-shadow:inset 0 1px 0 #ffffff14,0 28px 80px -20px #000b;
 }
@@ -387,7 +387,7 @@ html.workspace-ui.workspace-frame.theme-light {
   --ui-inset:inset 0 1px 0 #fff;
   --ui-elevation:var(--ui-inset),0 8px 20px -16px #26365245;
   --ui-raised:var(--ui-inset),0 14px 32px -22px #26365255;
-  --ui-control-bg:#18213508; --ui-control-hover:#18213510;
+  --ui-control-bg:var(--home-control,#18213508); --ui-control-hover:var(--home-hover,#18213510);
   --ui-control-border:#1821351c;
   --ui-panel-shadow:inset 0 1px 0 #fff,0 24px 64px -24px #26365245;
 }
@@ -528,8 +528,8 @@ html.workspace-ui.workspace-frame .workspace-rail .brand__mark img { box-shadow:
 body.driver-active :is(.workspace-item,.classroom-course,.calendar-activity,.dashboard-agenda__item,.workspace-btn,.study-icon,.workspace-tool-icon,.classroom-icon,.friends-icon,.note-color-option > span) { translate:none!important; scale:1!important; transition:none!important; }
 
 /* Three section accents; user-selected note/course colors remain independent. */
-html.workspace-ui.workspace-frame { --section-color:var(--ui-blue); --screen-bg:#0c1012; --workspace-divider:#ffffff0a; }
-html.workspace-ui.workspace-frame.theme-light { --screen-bg:#f4f6f7; --workspace-divider:#19202b12; }
+html.workspace-ui.workspace-frame { --section-color:var(--ui-blue); --screen-bg:var(--bg); --workspace-divider:#ffffff0a; }
+html.workspace-ui.workspace-frame.theme-light { --workspace-divider:#19202b12; }
 html.workspace-ui .workspace-nav-group[data-nav-section=study] { --section-color:var(--ui-amber); }
 html.workspace-ui .workspace-nav-group[data-nav-section=together] { --section-color:var(--ui-teal); }
 html.workspace-ui .workspace-rail [data-nav-active] .workspace-nav-icon { color:var(--section-color); }
@@ -538,15 +538,13 @@ html.workspace-ui :is(.study-focus,.study-progress) { --section-color:var(--ui-a
 html.workspace-ui.workspace-frame :is(.dashboard-widget__eyebrow,.study-tool-head > span,.workspace-eyebrow) { color:var(--section-color); }
 html.workspace-ui.workspace-frame body.workspace-home :is(.dashboard-widget__head,.study-tool-head) { background:transparent; box-shadow:none; }
 html.workspace-ui .home-empty__icon { background:color-mix(in srgb,var(--ui-teal) 12%,var(--bg)); border-radius:8px; }
-html.workspace-ui.workspace-frame .workspace-tool-screen[data-screen-accent=teal] { --section-color:var(--ui-teal); }
-html.workspace-ui.workspace-frame .workspace-tool-screen[data-screen-accent=amber] { --section-color:var(--ui-amber); }
 html.workspace-screen-active body { overflow:hidden!important; }
 html.workspace-screen-active body > main,html.workspace-screen-active body > footer { visibility:hidden; pointer-events:none; }
 html.workspace-ui.workspace-frame .workspace-tool-screen {
   position:fixed!important; inset:var(--workspace-caption-height) 0 0 var(--workspace-rail-width)!important;
   width:auto!important; height:calc(100dvh - var(--workspace-caption-height))!important;
   max-width:none!important; max-height:none!important; min-height:0; margin:0!important;
-  padding:24px 32px max(32px,env(safe-area-inset-bottom))!important; z-index:20!important;
+  padding:16px max(32px,calc((100% - var(--workspace-rail-width) - 1400px)/2)) max(32px,env(safe-area-inset-bottom))!important; z-index:20!important;
   display:block!important; overflow:auto!important; overscroll-behavior:contain; box-sizing:border-box;
   background:var(--screen-bg)!important; color:var(--text); border:0!important; border-radius:0!important;
   box-shadow:none!important; transform:none!important; translate:none!important; scale:1!important; transition:none!important; animation:none!important;
@@ -561,8 +559,9 @@ html.workspace-ui.workspace-frame [data-screen-accent]:not(.workspace-tool-scree
 }
 html.workspace-ui.workspace-frame .workspace-tool-screen:not([hidden]) { display:flex!important; flex-direction:column; container:tool-screen / inline-size; }
 html.workspace-ui.workspace-frame .workspace-tool-screen > :not(.workspace-screen-bar) { max-width:none; min-width:0; flex-shrink:0; }
-html.workspace-ui.workspace-frame .workspace-screen-bar { display:flex; flex:none; align-items:center; gap:16px; width:100%; box-sizing:border-box; min-height:44px; margin:0 0 24px; padding-bottom:16px; border-bottom:1px solid var(--workspace-divider); }
-html.workspace-ui .workspace-screen-bar > span { color:var(--section-color); font-size:13px; font-weight:700; }
+html.workspace-ui.workspace-frame .workspace-screen-bar { display:flex; flex:none; align-items:center; gap:16px; width:100%; box-sizing:border-box; min-height:20px; margin:0 0 4px; }
+html.workspace-ui .workspace-screen-bar > span { font:var(--home-label); color:var(--ui-blue); }
+html.workspace-ui .workspace-screen-bar > span:focus-visible { outline-offset:3px; border-radius:4px; }
 html.workspace-ui .workspace-tool-screen [data-screen-native-close] { display:none!important; }
 html.workspace-ui.workspace-frame .workspace-screen-bar .workspace-screen-close {
   display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; margin-inline-start:auto;
@@ -616,14 +615,14 @@ html.workspace-ui.workspace-frame .workspace-tool-screen .pomodoro-menu__panel {
   .workspace-tool-screen .streak-chart__plot { max-width:30rem; margin-inline:auto; }
 }
 html.workspace-ui.workspace-frame .workspace-tool-screen :is(.pomodoro-menu__panel,.streak-menu__panel,.agenda-board__panel) [role=dialog] { background:transparent; }
-html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel__form { overflow:visible; }
-html.workspace-ui.workspace-frame .workspace-tool-screen .quick-note-preview { border-radius:8px; }
+html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel__form { overflow:visible; padding:0; align-content:start; }
+html.workspace-ui.workspace-frame .workspace-tool-screen .quick-note-preview { border-radius:var(--home-tool-radius); }
 html.workspace-ui.workspace-frame .workspace-tool-screen .classroom-shell { flex:1 0 auto; min-height:0; }
 html.workspace-ui.workspace-frame .workspace-tool-screen.calendar-reader { display:flex!important; flex-direction:column; }
 html.workspace-ui.workspace-frame .workspace-tool-screen .calendar-reader__body { width:100%; }
 html.workspace-ui.workspace-frame .workspace-tool-screen .classroom-sidebar { background:transparent; }
 html.workspace-ui.workspace-frame .workspace-tool-screen .account-group:first-child { border-top:0; }
-html.workspace-ui.workspace-frame .workspace-tool-screen :is(.classroom-head,.friends-head,.account-head,.quick-panel__head,.pomodoro-head,.streak-menu__head,.agenda-board__head) { border-inline-start:0; padding:12px 0; background:transparent; }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.classroom-head,.friends-head,.account-head,.quick-panel__head,.pomodoro-head,.streak-menu__head,.agenda-board__head,.calendar-reader__head) { border-inline-start:0 solid transparent; padding:0 0 var(--home-space); background:transparent; }
 html.workspace-ui.workspace-frame .workspace-tool-screen.account-shell .workspace-screen-bar { max-inline-size:68rem; margin-inline:auto; }
 html.workspace-ui.workspace-frame .workspace-tool-screen :is(.classroom-head,.friends-head,.account-head,.quick-panel__head,.pomodoro-head,.streak-menu__head,.agenda-board__head) > div:first-child { min-width:0; overflow-wrap:anywhere; }
 html.workspace-ui.workspace-frame :is(.classroom-confirm,.drive-dialog,.inbox-alarm-dialog,.note-color-dialog,.calendar-tools-dialog,.home-customizer,.study-session-dialog,.calendar-reader,.quick-panel-shell,.account-shell)::backdrop { -webkit-backdrop-filter:none; backdrop-filter:none; }
@@ -636,16 +635,233 @@ html.workspace-ui.workspace-frame :is(.inbox-alarm-dialog,.calendar-tools-dialog
 html.workspace-ui.workspace-frame body:not(.driver-active) :is(.account-shell,.quick-panel-shell):modal { inset:var(--workspace-caption-height) 0 0; width:100%; height:calc(100dvh - var(--workspace-caption-height)); max-width:none; max-height:none; padding:32px max(24px,calc((100vw - 1000px)/2)); display:block; background:var(--screen-bg)!important; -webkit-backdrop-filter:none; backdrop-filter:none; }
 html.workspace-ui.workspace-frame body:not(.driver-active) :is(.account-shell,.quick-panel-shell):modal > :is(.account-panel,.quick-panel) { width:100%; max-height:none; height:auto; margin:0; padding:0; border:0; border-radius:0; background:transparent!important; box-shadow:none!important; }
 @media(min-width:901px) {
-  html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel { grid-template-columns:220px minmax(0,1fr); min-height:420px!important; }
+  html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel { grid-template-columns:220px minmax(0,1fr); grid-template-rows:auto auto; align-content:start; column-gap:var(--home-space); min-height:420px!important; }
 }
 @media(min-width:901px) and (max-height:540px) {
   html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel { grid-template-columns:minmax(0,1fr); min-height:0!important; }
 }
 @media(max-width:900px), (hover:none) and (pointer:coarse) {
   html.workspace-ui.workspace-frame .workspace-tool-screen { inset:calc(64px + var(--workspace-caption-height)) 0 calc(var(--workspace-dock-space) + var(--ad-banner-reserved,0px))!important; height:calc(100dvh - 64px - var(--workspace-caption-height) - var(--workspace-dock-space) - var(--ad-banner-reserved,0px))!important; padding:16px 16px 24px!important; }
-  html.workspace-ui.workspace-frame .workspace-screen-bar { margin-bottom:20px; gap:12px; }
+  html.workspace-ui.workspace-frame .workspace-screen-bar { gap:12px; }
   html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel { display:block; width:100%!important; }
   html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel__head { padding:0 0 20px; }
   html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel__form { padding:0; }
   html.workspace-ui.workspace-frame :is(.inbox-alarm-dialog,.calendar-tools-dialog,.drive-dialog,.windows-setup,.study-session-dialog,.study-goal-dialog) { padding:20px 16px max(24px,env(safe-area-inset-bottom)); }
+}
+
+/* The dashboard stays independent. Tool screens, their editors and secondary
+   dialogs inherit the same type, action hierarchy and surfaces as Inicio. */
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-library-page .workspace-section,
+  .classroom-confirm,.drive-dialog,.inbox-alarm-dialog,.calendar-tools-dialog,.note-color-dialog,
+  .windows-setup,.home-customizer,.study-goal-dialog,.study-session-dialog,.account-shell,.quick-panel-shell,.planner-import) {
+  --font:var(--home-copy);
+  --font-ui:var(--home-copy);
+  font-family:var(--font);
+  letter-spacing:0;
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-library-page) :is(
+  .classroom-head,.friends-head,.pomodoro-head,.streak-menu__head,.quick-panel__head,
+  .account-head,.calendar-reader__head) h2,
+html.workspace-ui.workspace-frame .workspace-tool-screen.home-customizer header h2 {
+  font:var(--home-title);
+  line-height:1.2;
+  margin:0;
+  letter-spacing:0;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace) :is(
+  .tray-kicker,.quick-panel__head p,.classroom-example .classroom-rank,.friends-head p,.home-customizer header span) {
+  font:var(--home-label);
+  text-transform:none;
+  color:var(--muted);
+  letter-spacing:0;
+  margin:0 0 4px;
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-library-page) :is(
+  .classroom-main h3,.friends-dialog h3,.account-device-head h2,.agenda-selected-day h3,
+  .calendar-reader__day-head h3,.workspace-state h3,.home-customizer h3) {
+  font:var(--home-section);
+  color:var(--text);
+  letter-spacing:0;
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-library-page) :is(
+  .tray-empty,.account-intro,.friends-caption,.classroom-muted,.calendar-reader__empty,
+  .classroom-example p,.workspace-state p,.friends-dialog [data-signed-out] p,.friends-empty,.streak-menu__message) {
+  font:var(--home-body);
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-library-page,.account-shell,.quick-panel-shell) :is(
+  .account-form label,.quick-panel__field,.note-colors legend,.classroom-form label,.friends-dialog label,
+  .inbox-alarm-switch strong,.agenda-form .tray-field,.inbox-alarm-fields label) {
+  font:var(--home-label);
+  letter-spacing:0;
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.classroom-dialog,.friends-dialog,.account-panel,.quick-panel,.drive-dialog,
+  .windows-setup,.home-customizer,.inbox-alarm-dialog,.calendar-tools-dialog,.study-goal-dialog,.study-session-dialog)
+  :is(input:not([type]),input:is([type=text],[type=password],[type=email],[type=tel],[type=search],[type=url],[type=date],[type=time]),textarea,select) {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  border-radius:var(--home-field);
+  background-color:var(--ui-control-bg);
+  border-color:var(--ui-control-border);
+  color:var(--text);
+  font:500 16px/1.4 var(--home-copy);
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-dialog,.windows-setup,.home-customizer) :is(input,textarea)::placeholder {
+  color:var(--muted); opacity:1;
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-dialog,.windows-setup,.home-customizer) select option {
+  color:var(--text); background:var(--panel);
+}
+
+/* Commands only: leave toggles, calendar cells, file tiles and icon targets alone. */
+html.workspace-ui.workspace-frame :is(.account-form .account-secondary,.account-actions .account-secondary,
+  .classroom-example [data-example-guide],.classroom-empty button,.classroom-confirm button,
+  .classroom-actions > button:not(.classroom-icon),.friends-share-actions > button,.friends-install-actions > button,
+  .calendar-reader__edit,.study-calendar-today,.agenda-toolbar__today,.agenda-create-btn,.streak-goal-edit,
+  .study-goal-dialog footer button,.drive-dialog footer button,.inbox-alarm-dialog footer button,
+  .windows-setup footer button,.calendar-tools-dialog footer button,.home-customizer footer button) {
+  font:var(--home-secondary);
+  border:1px solid var(--ui-control-border);
+  border-radius:var(--home-pill);
+  background:var(--ui-control-bg);
+  box-shadow:var(--ui-elevation);
+  color:var(--text);
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.account-panel,.quick-panel,.drive-library-page,
+  .study-goal-dialog,.windows-setup,.classroom-confirm,.inbox-alarm-dialog,.calendar-tools-dialog,.drive-dialog,.study-session-dialog,.planner-import)
+  :is(.account-primary,.classroom-primary,.friends-primary,.workspace-btn--primary,.quick-panel__submit,
+    .pomodoro-start-btn:not(.is-alarm),.agenda-save-btn,.windows-setup__primary,.study-session__done,.study-goal-save,.planner-import button,footer button[type=submit]) {
+  font:var(--home-primary);
+  border-radius:var(--home-pill);
+  border-color:transparent;
+  color:var(--workspace-active-ink);
+  background:var(--workspace-active);
+  box-shadow:var(--ui-raised);
+}
+html.workspace-ui.workspace-frame :is(.classroom-dialog,.classroom-confirm,.drive-dialog,.friends-dialog) :is(.is-danger,[data-class-delete],[data-class-delete-course],.friends-danger,.drive-danger) { color:var(--danger); }
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-library-page) :is(
+  .account-form button[type=submit],.account-form .account-secondary,.pomodoro-start-btn,
+  .classroom-example [data-example-guide],.quick-panel__submit,.classroom-primary,.friends-primary) {
+  min-height:var(--home-target); height:auto; padding:10px 14px; box-sizing:border-box;
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-library-page) :is(
+  .friends-tabs,.friends-views,.classroom-tabs,.classroom-settings-tabs,.calendar-reader__tabs,
+  .agenda-view-switch,.workspace-view-toggle,.streak-chart__range,.dashboard-calendar__views) {
+  background:var(--ui-control-bg);
+  border-color:var(--ui-control-border);
+  border-radius:var(--home-pill);
+}
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-library-page) :is(
+  .streak-chart__range button,.agenda-view-switch button,[data-motion-tabs] > button) { border-radius:var(--home-pill); }
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace,.drive-library-page) [data-motion-tabs]::before { border-radius:var(--home-pill); }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.agenda-view-switch,.streak-chart__range) button {
+  font:var(--home-label); min-height:32px; border:0;
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.agenda-view-switch,.streak-chart__range) button.is-active {
+  background:var(--workspace-active); color:var(--workspace-active-ink);
+}
+html.workspace-ui.workspace-frame :is(.classroom-confirm,.note-color-dialog,.planner-import,.friends-row-menu,.drive-actions) {
+  border-color:var(--home-tool-edge);
+  border-radius:var(--home-round);
+  background-color:var(--home-tool-surface);
+  color:var(--text);
+  box-shadow:var(--ui-panel-shadow);
+}
+html.workspace-ui.workspace-frame :is(.classroom-confirm,.drive-dialog,.inbox-alarm-dialog,.calendar-tools-dialog,
+  .windows-setup,.study-session-dialog,.study-goal-dialog,.note-color-dialog,.planner-import) h2,
+html.workspace-ui.workspace-frame .classroom-confirm h3 { font:var(--home-section); }
+@media (hover:hover) and (pointer:fine) {
+  html.workspace-ui.workspace-frame :is(.classroom-example [data-example-guide],.account-form .account-secondary,.calendar-reader__edit,
+    .streak-goal-edit,.agenda-create-btn,.pomodoro-settings-toggle,.classroom-confirm button):hover:not(:disabled) {
+    background:var(--ui-control-hover);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace) :is(.pomodoro-start-btn,
+    .pomodoro-settings-toggle,.streak-goal-edit,.calendar-reader__edit,.classroom-example button,.account-secondary) {
+    transition:background-color var(--home-transition),box-shadow var(--home-transition),scale var(--home-transition);
+  }
+  html.workspace-ui.workspace-frame :is(.pomodoro-start-btn,.calendar-reader__edit,.classroom-example button,.account-secondary):active:not(:disabled) { scale:.97; }
+}
+
+/* Preserve each tool's geometry: calendar grids, the dial and compact day
+   labels need different sizing from a page title or a form action. */
+html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel__note-fields {
+  overflow:visible; align-content:start; gap:14px; padding:0;
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel__form--note {
+  gap:16px; min-width:0; align-self:start;
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen .quick-panel__note-footer {
+  align-items:center; gap:var(--home-gap); align-content:start;
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen .note-entry-next { border-radius:50%; height:44px; }
+html.workspace-ui.workspace-frame .workspace-tool-screen .quick-note-preview:has(~ form [name=noteColor][value=""]:checked) {
+  background:var(--home-tool-surface); color:var(--text); box-shadow:var(--ui-inset);
+  border:1px solid var(--home-tool-edge);
+}
+html.workspace-ui.workspace-frame.theme-light .workspace-tool-screen .quick-note-preview:has(~ form [name=noteColor][value=""]:checked) img { filter:brightness(0); }
+html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar {
+  gap:12px; flex-wrap:wrap; padding:0 0 16px;
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar__main { align-items:center; min-width:0; }
+html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar h2 { font:var(--home-section); }
+html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar__actions { gap:var(--home-gap); flex-wrap:wrap; }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.agenda-editor,.agenda-manual,.account-device .account-widget-installer,
+  .account-device .account-update,.pomodoro-settings-toggle,.pomodoro-streak,.pomodoro-cycle-status,
+  .pomodoro-session-group,.pomodoro-alarm-panel,.streak-goal-edit,.streak-menu__summary,.streak-calendar,.streak-chart) {
+  background:var(--home-tool-surface);
+  border:1px solid var(--home-tool-edge);
+  border-radius:var(--home-field);
+  box-shadow:var(--ui-inset);
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.streak-chart,.streak-calendar) {
+  padding:var(--home-space); border-radius:var(--home-tool-radius); margin-block:0;
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.streak-calendar__head strong,.streak-chart__head strong,
+  .streak-menu__main strong,.streak-time-summary strong,.account-group h3) {
+  font:800 18px/1.25 var(--font-display);
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.pomodoro-streak__copy strong,.pomodoro-settings-toggle,
+  .pomodoro-cycle-status,.streak-goal-edit,.streak-chart__selection,.streak-menu__footer) { font:var(--home-label); }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.streak-calendar__day,.streak-calendar__weekdays span,
+  .streak-time-summary small,.streak-menu__progress,.streak-menu__main small,.streak-chart__head small,
+  .pomodoro-streak__copy small,.pomodoro-streak__today,.pomodoro-cycle-status strong,.pomodoro-time span) {
+  font-size:12px; line-height:1.4; letter-spacing:0; text-transform:none;
+}
+html.workspace-ui.workspace-frame .workspace-tool-screen .pomodoro-time strong { font-family:var(--font-display); font-weight:900; }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.pomodoro-streak,.pomodoro-cycle-status,.streak-menu__summary) { padding:12px 16px; gap:var(--home-gap); }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.pomodoro-settings-toggle,.streak-goal-edit) { min-height:44px; padding:10px 16px; }
+html.workspace-ui.workspace-frame .workspace-tool-screen .pomodoro-settings-toggle.is-open { background:var(--ui-control-hover); }
+html.workspace-ui.workspace-frame .workspace-tool-screen .account-device .account-secondary { border-radius:var(--home-pill); }
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace) .classroom-head { flex-wrap:wrap; gap:16px; }
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace) .classroom-example { margin:0; gap:var(--home-space); }
+html.workspace-ui.workspace-frame .teacher-workspace .is-course-sample .classroom-main { padding-inline:var(--home-space); }
+html.workspace-ui.workspace-frame .workspace-tool-screen.is-course-sample .classroom-main { padding-inline:0; }
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace) .classroom-example .classroom-row { padding:0 0 16px; }
+html.workspace-ui.workspace-frame :is(.workspace-tool-screen,.teacher-workspace) .classroom-example .classroom-row :is(p,small) { margin:0; }
+html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-selected-day h3 { font-size:18px; text-wrap:balance; }
+html.workspace-ui.workspace-frame .workspace-tool-screen .account-link:not(.is-step-close) { font:var(--home-label); }
+html.workspace-ui.workspace-frame .workspace-tool-screen.home-customizer form { padding:0; min-width:0; }
+html.workspace-ui.workspace-frame .workspace-tool-screen.home-customizer header { margin-bottom:var(--home-space); }
+html.workspace-ui.workspace-frame .workspace-tool-screen.home-customizer fieldset { min-width:0; }
+html.workspace-ui.workspace-frame .workspace-tool-screen.home-customizer footer { bottom:0; background:var(--bg); border-top:1px solid var(--border); }
+html.workspace-ui.workspace-frame .workspace-tool-screen.home-customizer footer button { flex-basis:fit-content; white-space:normal; }
+html.workspace-ui.workspace-frame .workspace-tool-screen :is(.account-device .account-widget-installer,.account-device .account-update,.streak-goal-edit,.pomodoro-settings-toggle):hover:not(:disabled) {
+  background:var(--ui-control-hover); border-color:var(--border);
+}
+@container tool-screen (max-width:699px) {
+  .workspace-tool-screen .streak-menu__panel { display:flex; flex-direction:column; gap:12px; }
+  .workspace-tool-screen .streak-menu__panel > * { margin-block:0; }
+  .workspace-tool-screen .streak-menu__panel > :is(.streak-chart,.streak-calendar) { width:100%; }
+}
+@container tool-screen (max-width:410px) {
+  html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar h2 { font-size:17px; }
+  html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar__main { flex-wrap:wrap; }
+  html.workspace-ui.workspace-frame .workspace-tool-screen .agenda-toolbar__main > div:last-child { order:-1; flex-basis:100%; }
+  html.workspace-ui.workspace-frame .workspace-tool-screen :is(.streak-chart,.streak-calendar,.pomodoro-streak,.streak-menu__summary) { padding:12px; }
 }

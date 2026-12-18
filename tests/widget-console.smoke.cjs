@@ -65,8 +65,15 @@ async function pixels(page,selector){
         await page.locator('[data-widget-calendar-view=week]').click();
         const rows=await page.locator('.calendar-day').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().y));
         assert.ok(rows.every((y,i)=>!i||y>rows[i-1]));
+      }else if(view==='workspace'&&!require('../shared/release.js').enabled('workspace')){
+        assert.equal(await page.locator('.widget-workspace .empty').innerText(),'Próximamente');
+        assert.equal(await page.locator('.workspace-widget-list').count(),0);
       }else{
         const selector=view==='inbox'?'.task-list':'.workspace-widget-list';
+        if(view==='inbox')assert.ok(await page.locator('.task-row').evaluateAll(rows=>rows.length>0&&rows.every(row=>{
+          const box=row.getBoundingClientRect(),detail=row.querySelector('small').getBoundingClientRect();
+          return detail.bottom<=box.bottom && row.scrollWidth<=row.clientWidth+1;
+        })),'long titles keep metadata inside the row');
         await page.locator(selector).evaluate(n=>n.scrollTop=180);
         await page.evaluate(()=>{const items=JSON.parse(localStorage.getItem('bandeja_agenda'));items[0].title='Cambio remoto';localStorage.setItem('bandeja_agenda',JSON.stringify(items));window.dispatchEvent(new Event('estudiemos:data-change'));});
         await page.waitForTimeout(600);assert.ok(await page.locator(selector).evaluate(n=>n.scrollTop)>50,'keep list position');

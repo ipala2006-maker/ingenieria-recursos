@@ -34,3 +34,42 @@
 :root { --font: "Geist", "Plus Jakarta Sans", sans-serif; --font-display:"Gabarito",sans-serif; --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 :where(button, input, select, textarea) { font-family: inherit; }
 :where(h1,h2,h3) { font-family:var(--font-display); }
+
+/* Shared by the workspace and the standalone study tools. No extra font requests. */
+:root {
+  --home-copy:"Geist","Plus Jakarta Sans",sans-serif;
+  --home-title:900 44px/46px var(--font-display);
+  --home-section:700 22px/1.25 var(--font-display);
+  --home-body:400 14px/1.6 var(--home-copy);
+  --home-label:600 13px/1.4 var(--home-copy);
+  --home-primary:900 14px/1.4 var(--home-copy);
+  --home-secondary:800 13px/1.4 var(--home-copy);
+  --home-pill:999px;
+  --home-field:16px;
+  --home-round:22px;
+  --home-target:44px;
+  --home-gap:10px;
+  --home-space:24px;
+  --home-transition:.16s cubic-bezier(.22,1,.36,1);
+  --home-canvas:#0a0a0a;
+  --home-ink:#f8fafc;
+  --home-muted:#a1a1a1;
+  --home-surface:#121416;
+  --home-active:#fff;
+  --home-active-ink:#0b0f1a;
+  --home-control:#ffffff0e;
+  --home-hover:#ffffff1a;
+}
+:root:is(.theme-light,[data-theme=light]) {
+  --home-canvas:#f4f5f7;
+  --home-ink:#19202b;
+  --home-muted:#525f70;
+  --home-surface:#fff;
+  --home-active:#1b222d;
+  --home-active-ink:#fff;
+  --home-control:#18213508;
+  --home-hover:#18213510;
+}
+@media (max-width:900px), (hover:none) and (pointer:coarse) {
+  :root { --home-title:900 30px/36px var(--font-display); --home-space:16px; }
+}

@@ -28,8 +28,12 @@ test('file surfaces are derived only from MIME metadata with a fixed safe vocabu
 test('section headings stay unframed while functional colors and geometry are preserved',()=>{
   const css=read('styles/workspace-chrome.css');
   assert.match(css,/body\.workspace-home :is\(\.dashboard-widget__head,\.study-tool-head\) \{ background:transparent; box-shadow:none; \}/);
-  assert.match(css,/\.workspace-screen-bar \{[^}]*border-bottom:1px solid var\(--workspace-divider\)/);
+  assert.match(css,/\.workspace-screen-bar > span \{ font:var\(--home-label\); color:var\(--ui-blue\)/);
   assert.match(css,/--workspace-divider:#ffffff0a/);assert.match(css,/--workspace-divider:#19202b12/);
-  assert.match(css,/\.workspace-tool-screen :is\(\.classroom-head[^}]*border-inline-start:3px solid transparent; padding-inline-start:16px; padding-block:12px; background:transparent/);
+  assert.match(css,/\.workspace-tool-screen :is\(\.classroom-head[^}]*border-inline-start:0 solid transparent; padding:0 0 var\(--home-space\); background:transparent/);
+  for(const file of ['styles/workspace-chrome.css','styles/study-views.css']){
+    const styles=read(file);
+    for(const token of ['home-title','home-section','home-primary','home-secondary','home-field','home-pill'])assert.ok(styles.includes('var(--'+token+')'),file+' uses '+token);
+  }
   assert.match(css,/workspace-eyebrow\) \{ color:var\(--section-color\)/);
 });
