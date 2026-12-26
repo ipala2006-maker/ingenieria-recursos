@@ -1,9 +1,10 @@
 import * as THREE from './vendor/three/three.module.min.js';
+import { createDepthRenderer } from './depth-renderer.js';
 
 // A single assembly with three tool modules; the ordinary links stay outside the canvas.
 export function createOrganizerDepth(host, {onOpen, motion = true} = {}) {
   const doc=host.ownerDocument, win=doc.defaultView;
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});
+  const renderer = createDepthRenderer(doc);
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
   renderer.setPixelRatio(Math.min(win.devicePixelRatio || 1,1.5));
   const surface=doc.createElement('canvas');surface.dataset.organizerScene='';

@@ -101,10 +101,13 @@ const headers=Object.fromEntries(require('../vercel.json').headers.find(rule=>ru
     });
     await page.goto(origin+'/planificador');
     assert.equal(await page.locator('[data-planner-hours]').innerText(),'11 h');
+    await page.locator('.planner-more summary').first().click();
+    assert.ok(await page.locator('[data-planner-analysis]').isVisible());
     assert.match(await page.locator('[data-planner-analysis]').innerText(),/Lunes/);
+    await page.getByText('Guardado y exportación',{exact:true}).click();
     assert.match(await page.locator('main').innerText(),/No es una sincronización continua/i);
     await context.close();
-    console.log('PASS public publisher content is readable without login, JavaScript or user interaction');
+    console.log('PASS public schedule, load and export details are accessible without login or JavaScript');
     if(!live){
       const legacy=await browser.newContext({serviceWorkers:'block',acceptDownloads:true}),page=await legacy.newPage(),failures=[];
       const html=await page.evaluate(html=>{

@@ -204,9 +204,9 @@
   function openPomodoroFromUrl() {
     const url = new URL(window.location.href);
     if (url.searchParams.get("pomodoro") !== "1") return;
-    openMenu();
     url.searchParams.delete("pomodoro");
     history.replaceState(history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    openMenu();
   }
 
   function addStreakButton() {

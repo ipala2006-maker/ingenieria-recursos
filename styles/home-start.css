@@ -57,9 +57,16 @@ body:not(.home-layout-editing):not(:has(.onboarding-layer[open])) .home-panels:h
 .home-first-start .home-no-script,.home-first-start .home-load-error { margin-top:16px;font-size:13px; }
 .home-first-start .home-load-error[hidden] { display:none; }
 html:not([data-home-runtime="ready"]) .home-first-start { max-height:calc(100dvh - 160px - var(--workspace-dock-space,0px));overflow:auto;scrollbar-width:thin; }
-html[data-home-runtime="welcome"] .home-board .home-first-start { position:relative;inset:auto; }
+/* The first visit has no dashboard: keep its tools and legal links in one scroll area. */
+html[data-home-runtime="welcome"] .workspace-home .workspace-page { overflow-y:auto; }
+html[data-home-runtime="welcome"] .workspace-home :is(.home-layout,.study-home__tools) { display:none; }
+html[data-home-runtime="welcome"] .workspace-home .home-first-start { position:relative; inset:auto; max-height:none; overflow:visible; }
+html[data-home-runtime="welcome"] .workspace-home .study-home { overflow:visible; height:auto; }
+html[data-home-runtime="welcome"] .workspace-home .footer { padding-bottom:16px; }
 html[data-home-runtime="welcome"] .home-panels { height:auto;min-height:0;overflow:visible; }
 html[data-home-runtime="loading"] .home-first-start { display:none; }
+.home-opening-classes { position:fixed; inset:44% 0 auto; margin:0; text-align:center; color:var(--muted); font-size:15px; }
+.home-opening-classes + main.workspace-page { visibility:hidden; }
 @media(max-width:420px) { .home-public-tools { gap:4px 8px; }.home-public-tools a { gap:8px;padding:8px 2px; } }
 body.home-layout-editing .home-first-start,body:has(.onboarding-layer[open]) .home-first-start { display:none; }
 .home-empty__icon { opacity:.8; }

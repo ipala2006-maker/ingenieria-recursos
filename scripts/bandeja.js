@@ -33,6 +33,12 @@
   addAgendaPanel();
   addAgendaButton();
   bindTray();
+  if (document.querySelector('[data-saved-resources]')) {
+    window.addEventListener('estudiemos:account-ready', renderTray);
+    window.addEventListener('estudiemos:account-change', renderTray);
+    window.addEventListener('estudiemos:cloud-restored', renderTray);
+    renderTray();
+  }
   trackRecentTopic();
   refreshPageActions();
   restoreTrayState();
@@ -71,15 +77,19 @@
   window.addEventListener('estudiemos:note-colors-ready', renderAgenda);
   window.addEventListener('storage', event => { if (event.key === 'bandeja_horarios') renderAgenda(); });
 
-  function addTray() {
-    const shell = document.createElement("aside");
-    shell.className = "tray-shell";
-    shell.setAttribute("aria-hidden", "true");
-    const resourceSections = workspaceHome ? "" : `
+  function resourceLists() {
+    return `
           ${traySection("favorites", "Favoritos", "Recursos marcados para volver rápido.", "favoritesList", "trayStar")}
           ${traySection("subjects", "Mis materias", "Acceso rápido a tus materias elegidas.", "mySubjectsQuick", "trayBook")}
           ${traySection("recent", "Recientes", "Últimos temas visitados.", "recentList", "trayClock")}
           ${traySection("saved", "Guardados para después", "Material para revisar después.", "savedList", "trayBookmark")}`;
+  }
+
+  function addTray() {
+    const shell = document.createElement("aside");
+    shell.className = "tray-shell";
+    shell.setAttribute("aria-hidden", "true");
+    const resourceSections = workspaceHome ? "" : resourceLists();
     const installedApp = Boolean(window.EstudiemosAndroid)
       || window.navigator.standalone === true
       || ["standalone", "window-controls-overlay", "fullscreen"].some((mode) => window.matchMedia?.(`(display-mode: ${mode})`).matches);
@@ -314,7 +324,7 @@
       }
     });
 
-    document.querySelector(".tray-shell")?.addEventListener("click", (event) => {
+    document.querySelector(".tray-shell, [data-saved-resources]")?.addEventListener("click", (event) => {
       const trigger = event.target.closest(".tray-accordion__trigger");
       const close = event.target.closest("[data-tray-close]");
       const remove = event.target.closest("[data-bandeja-remove]");
@@ -358,6 +368,7 @@
       if (remove) {
         event.preventDefault();
         event.stopPropagation();
+        if (remove.closest('[data-saved-resources]') && !window.EstudiemosAccount?.canSaveLocalNotes()) return;
         removeItem(remove.dataset.bandejaRemove, remove.dataset.bandejaRemoveId);
       }
     });
@@ -693,7 +704,7 @@
     }
 
     document.querySelectorAll(".topic-card, .video-card").forEach((card) => {
-      if (card.closest(".tray-shell")) return;
+      if (card.closest(".tray-shell, [data-saved-resources]")) return;
       if (card.querySelector(".bandeja-mini-actions")) return;
 
       const item = itemFromCard(card, currentTopic);
@@ -747,6 +758,14 @@
   }
 
   function renderTray() {
+    const savedPage = document.querySelector('[data-saved-resources]');
+    if (savedPage) {
+      if (!window.EstudiemosAccount?.canSaveLocalNotes()) {
+        savedPage.textContent = 'Para consultar listas de una cuenta, abrí Mi cuenta y verificá tu sesión.';
+        return;
+      }
+      if (!savedPage.querySelector('.tray-accordion')) savedPage.innerHTML = resourceLists();
+    }
     const favorites = readList(STORAGE_KEYS.favorites);
     const saved = readList(STORAGE_KEYS.saved);
     const recent = readList(STORAGE_KEYS.recent);
@@ -1698,15 +1717,17 @@
     }
 
     container.innerHTML = items.map((item) => `
-      <a class="topic-card bandeja-list-card" href="${escapeAttr(createInternalUrl(item.url))}" target="${item.target || "_self"}" rel="noopener noreferrer">
+      <div class="bandeja-list-row">
+        <a class="topic-card bandeja-list-card" href="${escapeAttr(createInternalUrl(item.url))}" target="${item.target === "_blank" ? "_blank" : "_self"}" rel="noopener noreferrer">
         <div>
           <p class="topic-card__title">${escapeHtml(item.title)}</p>
           ${item.topic ? `<p class="global-search__meta">Tema: ${escapeHtml(item.topic)}</p>` : ""}
           ${item.subject ? `<p class="global-search__meta">Materia: ${escapeHtml(item.subject)}</p>` : ""}
         </div>
         <span class="global-search__tag">${escapeHtml(item.type)}</span>
+        </a>
         <button class="bandeja-remove-btn" type="button" data-bandeja-remove="${escapeAttr(key)}" data-bandeja-remove-id="${escapeAttr(item.id)}" aria-label="Quitar ${escapeAttr(item.title)}">${icon("close")}</button>
-      </a>
+      </div>
     `).join("");
   }
 
@@ -1917,11 +1938,11 @@
     const url = new URL(window.location.href);
     if (url.searchParams.get("agenda") !== "1") return;
     const date = url.searchParams.get("date") || "";
-    openAgendaBoard({ history: false });
-    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) selectAgendaDate(date);
     url.searchParams.delete("agenda");
     url.searchParams.delete("date");
     history.replaceState(history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    openAgendaBoard({ history: false });
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) selectAgendaDate(date);
   }
 
   function importSharedInboxItemFromUrl() {

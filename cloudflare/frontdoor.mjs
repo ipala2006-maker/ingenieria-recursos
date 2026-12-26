@@ -75,7 +75,9 @@ export default {
           if (key === 'Content-Security-Policy') headers.set(key, withCmp(value));
           else if (!headers.has(key)) headers.set(key, value);
         }
-        if (['pantalla', 'materia', 'materias', 'clase', 'unir', 'unirme', 'tutorial'].some(key => url.searchParams.has(key)) || /^\/(?:mi-espacio|materias)(?:\.html|\/)?$/.test(url.pathname)) headers.set('X-Robots-Tag', 'noindex, follow');
+        const toolEntry = ['pantalla', 'materia', 'materias', 'clase', 'unir', 'unirme', 'tutorial',
+          'agenda', 'pomodoro', 'importarHorario', 'shared', 'embed', 'setup-widget'].some(key => url.searchParams.has(key));
+        if (toolEntry || /^\/(?:mi-espacio|materias)(?:\.html|\/)?$/.test(url.pathname)) headers.set('X-Robots-Tag', 'noindex, follow');
       }
       const cache = headers.get('Cache-Control') || 'public, max-age=0, must-revalidate';
       if (!/\bno-transform\b/.test(cache)) headers.set('Cache-Control', cache + ', no-transform');

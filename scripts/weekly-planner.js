@@ -6,7 +6,6 @@
   const error=q('[data-planner-error]'), status=q('[data-planner-status]');
   const fromControl=q('[data-planner-from]'),untilControl=q('[data-planner-until]');
   const periodError=q('[data-planner-period-error]')||status;
-  document.querySelectorAll('.planner-more').forEach(section=>{section.open=false;});
   let draft=null, editing='', example=true;
   const periodKey=key+'_period';
   const first=views.week(new Date())[0];

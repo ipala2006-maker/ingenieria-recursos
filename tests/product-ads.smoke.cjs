@@ -65,10 +65,11 @@ async function planner(browser,width,name){
   try{
     assert.equal((await page.goto(origin+'/planificador')).status(),200);
     await page.getByRole('button',{name:'Empezar en blanco'}).click();
+    await page.getByText('Probar con una materia de ejemplo',{exact:true}).click();
     await page.getByRole('button',{name:'Agregar laboratorio'}).click();
     await page.getByRole('button',{name:'Guardar horario'}).click();
     assert.equal(await page.getByRole('button',{name:/Editar Física I · .*10:00/}).count(),2);
-    await page.getByRole('button',{name:'Agregar horario'}).click();
+    await page.getByRole('button',{name:'Agregar horario',exact:true}).click();
     await page.getByRole('textbox',{name:'Actividad'}).fill('Álgebra práctica');
     await page.getByText('Mar',{exact:true}).click();
     await page.locator('[name=start]').fill('10:30');
@@ -93,7 +94,7 @@ async function planner(browser,width,name){
   const noJs=await fixture(browser,width,{scripts:false});
   try{
     await noJs.page.goto(origin+'/');
-    await noJs.page.locator('.study-home__head').getByRole('link',{name:'Planificador'}).click();
+    await noJs.page.locator('.home-guides').getByRole('link',{name:'Planificador'}).click();
     assert.equal(new URL(noJs.page.url()).pathname,'/planificador');
     await noJs.page.getByText('Física I',{exact:true}).first().waitFor();
   }finally{await noJs.context.close();}
@@ -104,11 +105,11 @@ async function firstVisit(browser,width,name){
   const f=await fixture(browser,width),{page}=f;
   try{
     await page.goto(origin+'/');
-    await page.waitForFunction(()=>window.EstudiemosAccount&&window.EstudiemosStudy&&window.EstudiemosOnboarding);
+    await page.waitForFunction(()=>document.documentElement.dataset.homeRuntime==='welcome');
     const welcome=page.locator('[data-home-empty]');
     await welcome.waitFor({state:'visible'});
     assert.equal(await page.locator('dialog[open]').count(),0,'Trying the tools must not require dismissing setup dialogs');
-    assert.equal(await page.evaluate(()=>EstudiemosOnboarding.pending()),false);
+    assert.equal(await page.evaluate(()=>!!window.EstudiemosAccount),false);
     assert.equal(await welcome.getByRole('link',{name:'Planificador'}).getAttribute('href'),'/planificador');
     await welcome.getByRole('link',{name:'Tutorial',exact:true}).click();
     const tour=page.locator('.onboarding-layer');
@@ -116,7 +117,7 @@ async function firstVisit(browser,width,name){
     await tour.getByRole('button',{name:'Omitir',exact:true}).click();
     await tour.waitFor({state:'hidden'});
     assert.equal(await page.locator('dialog[open]').count(),0,'The optional tutorial must not be followed by an automatic goal prompt');
-    await welcome.getByRole('button',{name:'Crear una tarea'}).click();
+    await welcome.getByRole('link',{name:'Crear una tarea'}).click();
     const title=page.locator('[data-quick-panel=note] [name=title]');
     await title.fill('Preparar el parcial');await title.press('Enter');
     await welcome.waitFor({state:'hidden'});
@@ -175,6 +176,21 @@ async function adPolicy(browser){
     assert.equal(f.ads(),1);
     assert.deepEqual(f.errors,[]);
   }finally{await f.context.close();}
+  // A dialog can open while the external script is still loading.
+  const interrupted=await fixture(browser,1280,{member:true,ad:true});
+  try{
+    const {page}=interrupted;
+    await page.route('https://pagead2.googlesyndication.com/**',route=>route.fulfill({contentType:'text/javascript',body:`
+      const dialog=document.createElement('dialog');document.body.append(dialog);dialog.showModal();
+      window.adsbygoogle={push(){window.mockImpressions=1;}};
+    `}));
+    await page.goto(origin+'/semana');
+    await page.locator('dialog:modal').waitFor({timeout:5000});
+    await page.waitForLoadState('networkidle');
+    assert.equal(await page.evaluate(()=>window.mockImpressions||0),0);
+    assert.equal(await page.locator('ins.adsbygoogle').count(),0);
+  }finally{await interrupted.context.close();}
+
   for(const options of [{pro:true},{consent:'denied'},{consent:'unknown'},{empty:true},{member:false},{native:true},{adult:false}]){
     const no=await fixture(browser,1280,{member:true,ad:true,...options});
     try{

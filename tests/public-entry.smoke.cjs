@@ -11,6 +11,14 @@ const {createPreview}=require('./helpers/workspace-preview.cjs');
         const context=await browser.newContext({viewport:{width,height:900},locale:'es-AR',javaScriptEnabled,serviceWorkers:'block'});
         await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
         const page=await context.newPage(),requests=[],errors=[];page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
+        if(javaScriptEnabled && width===320) await page.addInitScript(()=>{
+          const get=HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext=function(kind,...args){
+            if(kind!=='webgl2')return get.call(this,kind,...args);
+            setTimeout(()=>this.dispatchEvent(new Event('webglcontextrestored')),0);
+            return null;
+          };
+        });
         await page.goto(base);await page.locator('[data-home-empty]').waitFor();
         assert.ok(await page.getByText('Estudiemos · Organizador universitario',{exact:true}).isVisible());
         assert.equal(await page.locator('[data-home-space=inbox]').isVisible(),false);
@@ -24,6 +32,7 @@ const {createPreview}=require('./helpers/workspace-preview.cjs');
           await page.evaluate(()=>{window.entryMarker=true;});
           await page.locator('.home-public-tools a[href*="catedras"]').click();
           await page.locator('.classroom-dialog[open] [data-example-guide]').waitFor();
+          assert.equal(await page.locator('.home-opening-classes, main[inert]').count(),0);
           assert.equal(await page.evaluate(()=>window.entryMarker),true);
           await page.goBack();
           await page.locator('[data-home-empty]').waitFor();

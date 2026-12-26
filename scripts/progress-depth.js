@@ -1,11 +1,12 @@
 import * as THREE from './vendor/three/three.module.min.js';
+import { createDepthRenderer } from './depth-renderer.js';
 
 export function createProgressDepth(host, onSelect) {
   const document=host.ownerDocument, window=document.defaultView;
   const {ResizeObserver,IntersectionObserver,MutationObserver}=window;
   const requestAnimationFrame=window.requestAnimationFrame.bind(window), cancelAnimationFrame=window.cancelAnimationFrame.bind(window);
   const getComputedStyle=window.getComputedStyle.bind(window), devicePixelRatio=window.devicePixelRatio;
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});
+  const renderer = createDepthRenderer(document);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1,1.5));
   const surface=document.createElement('canvas');
   surface.dataset.progressScene=''; surface.setAttribute('aria-hidden','true');

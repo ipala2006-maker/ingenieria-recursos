@@ -100,6 +100,12 @@ button.study-event:hover { outline: 1px solid var(--tone); }
 .planner-day-add:hover { background:var(--home-hover); }
 .study-week h2:has(.planner-day-add) { align-items:center; gap:4px; }
 .planner-extras { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:16px 0; }
+/* Keep the example in place until the deferred planner can accept input. */
+@media screen and (scripting:enabled) {
+  [data-planner-add][hidden] { display:inline-flex!important; visibility:hidden; }
+  [data-planner-tools][hidden] { display:flex!important; visibility:hidden; }
+  .planner-extras:has([data-planner-print]) { min-height:var(--home-target); }
+}
 .planner-extras [data-planner-print] { border:0; padding-inline:4px; background:none; color:var(--muted); }
 .planner-period .study-status:empty { display:none; }
 .planner-period .study-form-pair { max-width:100%; }

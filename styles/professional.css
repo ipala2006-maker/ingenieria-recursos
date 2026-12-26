@@ -604,6 +604,10 @@ html.theme-dark .bandeja-action-btn.is-active{
   box-shadow:0 0 0 3px rgba(138,180,248,.10);
 }
 
+.bandeja-list-row { position:relative; min-width:0; overflow-wrap:anywhere; }
+.bandeja-list-row .bandeja-list-card { padding-inline-end:56px; flex-wrap:wrap; }
+.bandeja-list-row .bandeja-remove-btn { width:40px; height:40px; inset:6px 6px auto auto; }
+[data-saved-resources] { margin-top:16px; }
 .bandeja-list-card{
   position:relative;
   align-items:flex-start;

@@ -22,12 +22,14 @@ if (host && marker && placement() && browser() && typeof IntersectionObserver===
   };
   const allowed=()=>Boolean(placement()&&browser()&&owner()&&owner()!=='guest'&&consent?.getStatus()==='granted');
   const eligible=()=>allowed()&&window.EstudiemosReport?.hasContent();
+  const inView=()=>nearViewport&&!document.hidden&&innerWidth>=360&&innerHeight>=620&&
+    !document.querySelector('dialog[open],[aria-modal="true"]:not([aria-hidden="true"])');
   async function update(){
     if(sdkStarted&&(!allowed()||adOwner!==owner())){
       sdkStarted=false;stop();location.reload();return;
     }
     if(!eligible()){stop();return;}
-    if(attempted||active||!nearViewport||document.hidden||innerWidth<360||innerHeight<620)return;
+    if(attempted||active||!inView())return;
     attempted=true;
     const controller=new AbortController();
     active=controller;
@@ -35,7 +37,7 @@ if (host && marker && placement() && browser() && typeof IntersectionObserver===
     try{
       const session=window.EstudiemosReportSession;
       const user=await session.verifyUser(controller.signal);
-      if(controller.signal.aborted||!eligible()||document.hidden||user?.id!==session.identity()||
+      if(controller.signal.aborted||!eligible()||!inView()||user?.id!==session.identity()||
           !inPilotAudience(user)||
           !rules.eligible({enabled:true,user,consent:consent.getStatus()}))return;
       adOwner=user.id;
@@ -54,7 +56,7 @@ if (host && marker && placement() && browser() && typeof IntersectionObserver===
         script.onload=()=>{
           controller.signal.removeEventListener('abort',abort);
           try{
-            if(!controller.signal.aborted&&eligible()&&!document.hidden){
+            if(!controller.signal.aborted&&eligible()&&inView()&&adOwner===owner()){
               host.append(unit);host.hidden=false;
               (window.adsbygoogle=window.adsbygoogle||[]).push({});
             }
@@ -84,7 +86,7 @@ if (host && marker && placement() && browser() && typeof IntersectionObserver===
   const observer=new IntersectionObserver(entries=>{
     nearViewport=entries.some(entry=>entry.isIntersecting);
     update();
-  },{rootMargin:'160px'});
+  });
   observer.observe(marker);
   // The existing CMP writes its own consent; never synthesize a signal or treat false as opt-in.
   const cmp=document.createElement('script');

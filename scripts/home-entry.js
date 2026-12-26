@@ -26,6 +26,29 @@
     } catch (_) { return true; }
     return false;
   }
+  // Keep the dashboard's intermediate layouts out of the first in-place navigation.
+  function pendingClasses() {
+    const main = document.querySelector('main.workspace-page');
+    const status = document.createElement('p');
+    status.className = 'home-opening-classes';
+    status.setAttribute('role', 'status');
+    status.textContent = 'Abriendo Cátedras…';
+    main.before(status);
+    main.inert = true;
+    const observer = new MutationObserver(() => {
+      if (root.dataset.workspaceScreen || root.dataset.homeRuntime === 'failed') finish();
+    });
+    const timeout = setTimeout(finish, 15000);
+    function finish() {
+      clearTimeout(timeout);
+      observer.disconnect();
+      window.removeEventListener('popstate', finish);
+      status.remove();
+      main.inert = false;
+    }
+    observer.observe(root, {attributes:true, attributeFilter:['data-workspace-screen','data-home-runtime']});
+    window.addEventListener('popstate', finish);
+  }
   function start() {
     if (started) return;
     const runtime = document.querySelector('template[data-home-runtime]');
@@ -68,6 +91,7 @@
       } else if (!started && root.classList.contains('workspace-frame')) {
         event.preventDefault();
         history.pushState({...history.state, estudiemosUi:null, estudiemosScreen:'classes', estudiemosScreenEntry:true, estudiemosSecondary:false}, '', link.href);
+        pendingClasses();
         start();
       }
     });

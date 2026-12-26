@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three/three.module.min.js';
+import { createDepthRenderer } from './depth-renderer.js';
 
 // Both timers use the same pixel geometry as the input, never a separately tilted dial.
 export function createTimerDepth(host, {home = false} = {}) {
@@ -7,7 +8,7 @@ export function createTimerDepth(host, {home = false} = {}) {
   const requestAnimationFrame=window.requestAnimationFrame.bind(window), cancelAnimationFrame=window.cancelAnimationFrame.bind(window);
   const getComputedStyle=window.getComputedStyle.bind(window), devicePixelRatio=window.devicePixelRatio;
   const dial = host.querySelector('.study-dial');
-  const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});
+  const renderer = createDepthRenderer(document);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1,1.5));
   const surface = document.createElement('canvas');
   const context = surface.getContext('2d');
